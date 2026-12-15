@@ -1,0 +1,879 @@
+{
+  "version": 2,
+  "exportedAt": "2026-12-15T04:29:39.174Z",
+  "chromaKeyStripped": true,
+  "tileSize": 256,
+  "sheets": {
+    "0-99": "assets/sheets/sheet_0-99.png",
+    "100-199": "assets/sheets/sheet_100-199.png",
+    "200-299": "assets/sheets/sheet_200-299.png",
+    "300-399": "assets/sheets/sheet_300-399.png",
+    "400-499": "assets/sheets/sheet_400-499.png"
+  },
+  "atlases": {
+    "monsters": "assets/sheets/monsters_atlas.png",
+    "items": "assets/sheets/items_atlas.png"
+  },
+  "sprites": {
+    "ping": {
+      "file": "assets/sprites/characters/ping.png",
+      "isWalkSheet": true
+    },
+    "mallow": {
+      "file": "assets/sprites/characters/mallow.png",
+      "isWalkSheet": true
+    },
+    "pippin": {
+      "file": "assets/sprites/characters/pippin.png",
+      "isWalkSheet": true
+    },
+    "bramble": {
+      "file": "assets/sprites/characters/bramble.png",
+      "isWalkSheet": true
+    },
+    "barnaby": {
+      "file": "assets/sprites/characters/barnaby.png",
+      "isWalkSheet": true
+    },
+    "fizz": {
+      "file": "assets/sprites/characters/fizz.png",
+      "isWalkSheet": true
+    },
+    "tusker": {
+      "file": "assets/sprites/characters/tusker.png",
+      "isWalkSheet": true
+    },
+    "prism": {
+      "file": "assets/sprites/characters/prism.png",
+      "isWalkSheet": true
+    },
+    "puddles": {
+      "file": "assets/sprites/characters/puddles.png",
+      "isWalkSheet": true
+    },
+    "fern": {
+      "file": "assets/sprites/characters/fern.png",
+      "isWalkSheet": true
+    },
+    "thornton": {
+      "file": "assets/sprites/characters/thornton.png",
+      "isWalkSheet": true
+    },
+    "marina": {
+      "file": "assets/sprites/characters/marina.png",
+      "isWalkSheet": true
+    },
+    "coral": {
+      "file": "assets/sprites/characters/coral.png",
+      "isWalkSheet": true
+    },
+    "gulliver": {
+      "file": "assets/sprites/characters/gulliver.png",
+      "isWalkSheet": true
+    },
+    "vesper": {
+      "file": "assets/sprites/characters/vesper.png",
+      "isWalkSheet": true
+    },
+    "mordecai": {
+      "file": "assets/sprites/characters/mordecai.png",
+      "isWalkSheet": true
+    },
+    "cinder": {
+      "file": "assets/sprites/characters/cinder.png",
+      "isWalkSheet": true
+    },
+    "basalt": {
+      "file": "assets/sprites/characters/basalt.png",
+      "isWalkSheet": true
+    },
+    "guildmaster": {
+      "file": "assets/sprites/characters/guildmaster.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_18": {
+      "file": "assets/sprites/characters/npc_slot_18.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_19": {
+      "file": "assets/sprites/characters/npc_slot_19.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_20": {
+      "file": "assets/sprites/characters/npc_slot_20.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_21": {
+      "file": "assets/sprites/characters/npc_slot_21.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_22": {
+      "file": "assets/sprites/characters/npc_slot_22.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_23": {
+      "file": "assets/sprites/characters/npc_slot_23.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_24": {
+      "file": "assets/sprites/characters/npc_slot_24.png",
+      "isWalkSheet": true
+    },
+    "mon_01": {
+      "atlas": "monsters",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "mon_02": {
+      "atlas": "monsters",
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "mon_03": {
+      "atlas": "monsters",
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "mon_04": {
+      "atlas": "monsters",
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "mon_05": {
+      "atlas": "monsters",
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "mon_06": {
+      "atlas": "monsters",
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "mon_07": {
+      "atlas": "monsters",
+      "x": 1536,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "mon_08": {
+      "atlas": "monsters",
+      "x": 1792,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "mon_09": {
+      "atlas": "monsters",
+      "x": 0,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "mon_10": {
+      "atlas": "monsters",
+      "x": 256,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "mon_11": {
+      "atlas": "monsters",
+      "x": 512,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "mon_12": {
+      "atlas": "monsters",
+      "x": 768,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "mon_13": {
+      "atlas": "monsters",
+      "x": 1024,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "mon_14": {
+      "atlas": "monsters",
+      "x": 1280,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "mon_15": {
+      "atlas": "monsters",
+      "x": 1536,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "mon_16": {
+      "atlas": "monsters",
+      "x": 1792,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "mon_17": {
+      "atlas": "monsters",
+      "x": 0,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "mon_18": {
+      "atlas": "monsters",
+      "x": 256,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "mon_19": {
+      "atlas": "monsters",
+      "x": 512,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "mon_20": {
+      "atlas": "monsters",
+      "x": 768,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "mon_21": {
+      "atlas": "monsters",
+      "x": 1024,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "mon_22": {
+      "atlas": "monsters",
+      "x": 1280,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "mon_23": {
+      "atlas": "monsters",
+      "x": 1536,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "mon_24": {
+      "atlas": "monsters",
+      "x": 1792,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "mon_25": {
+      "atlas": "monsters",
+      "x": 0,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "mon_26": {
+      "atlas": "monsters",
+      "x": 256,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "mon_27": {
+      "atlas": "monsters",
+      "x": 512,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "mon_28": {
+      "atlas": "monsters",
+      "x": 768,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "mon_29": {
+      "atlas": "monsters",
+      "x": 1024,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "mon_30": {
+      "atlas": "monsters",
+      "x": 1280,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "mon_31": {
+      "atlas": "monsters",
+      "x": 1536,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "mon_32": {
+      "atlas": "monsters",
+      "x": 1792,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "mon_33": {
+      "atlas": "monsters",
+      "x": 0,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "mon_34": {
+      "atlas": "monsters",
+      "x": 256,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "mon_35": {
+      "atlas": "monsters",
+      "x": 512,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "mon_36": {
+      "atlas": "monsters",
+      "x": 768,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "mon_37": {
+      "atlas": "monsters",
+      "x": 1024,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "mon_38": {
+      "atlas": "monsters",
+      "x": 1280,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "mon_39": {
+      "atlas": "monsters",
+      "x": 1536,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "mon_40": {
+      "atlas": "monsters",
+      "x": 1792,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "mini_01": {
+      "atlas": "monsters",
+      "x": 0,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "mini_02": {
+      "atlas": "monsters",
+      "x": 256,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "mini_03": {
+      "atlas": "monsters",
+      "x": 512,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "mini_04": {
+      "atlas": "monsters",
+      "x": 768,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "mini_05": {
+      "atlas": "monsters",
+      "x": 1024,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "mini_06": {
+      "atlas": "monsters",
+      "x": 1280,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "mini_07": {
+      "atlas": "monsters",
+      "x": 1536,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "boss_01": {
+      "atlas": "monsters",
+      "x": 1792,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "boss_02": {
+      "atlas": "monsters",
+      "x": 0,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "boss_03": {
+      "atlas": "monsters",
+      "x": 256,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "boss_04": {
+      "atlas": "monsters",
+      "x": 512,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "boss_05": {
+      "atlas": "monsters",
+      "x": 768,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "gorgonette": {
+      "atlas": "monsters",
+      "x": 1024,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "capkin": {
+      "atlas": "monsters",
+      "x": 1280,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "gourdwood": {
+      "atlas": "monsters",
+      "x": 1536,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "pip_eye": {
+      "atlas": "monsters",
+      "x": 1792,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "gloopkin": {
+      "atlas": "monsters",
+      "x": 0,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "wispmaw": {
+      "atlas": "monsters",
+      "x": 256,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "flitwing": {
+      "atlas": "monsters",
+      "x": 512,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "wyvern_jerky": {
+      "atlas": "items",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "boar_skewer": {
+      "atlas": "items",
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "hunters_stew": {
+      "atlas": "items",
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "trail_mix": {
+      "atlas": "items",
+      "x": 384,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "hardtack": {
+      "atlas": "items",
+      "x": 512,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "vital_draught": {
+      "atlas": "items",
+      "x": 640,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "swiftwind_tonic": {
+      "atlas": "items",
+      "x": 768,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "ironbark_elixir": {
+      "atlas": "items",
+      "x": 896,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "antidote_vial": {
+      "atlas": "items",
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "soul_ember_draft": {
+      "atlas": "items",
+      "x": 128,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "consecrated_salt": {
+      "atlas": "items",
+      "x": 256,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "sun_ash_incense": {
+      "atlas": "items",
+      "x": 384,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "reliquary_charm": {
+      "atlas": "items",
+      "x": 512,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "cleansing_holy_water": {
+      "atlas": "items",
+      "x": 640,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "snare_trap": {
+      "atlas": "items",
+      "x": 768,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "flash_bomb": {
+      "atlas": "items",
+      "x": 896,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "scent_lure": {
+      "atlas": "items",
+      "x": 0,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "blade_oil_whetstone": {
+      "atlas": "items",
+      "x": 128,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "bandage_kit": {
+      "atlas": "items",
+      "x": 256,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "spirit_jar": {
+      "atlas": "items",
+      "x": 384,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "hearth_pie": {
+      "atlas": "items",
+      "x": 512,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "spiced_cider": {
+      "atlas": "items",
+      "x": 640,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "moonleaf_brew": {
+      "atlas": "items",
+      "x": 768,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "phantom_veil_potion": {
+      "atlas": "items",
+      "x": 896,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "silver_ward_bell": {
+      "atlas": "items",
+      "x": 0,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "master_snare_rig": {
+      "atlas": "items",
+      "x": 128,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "ember_flare_bomb": {
+      "atlas": "items",
+      "x": 256,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "spirit_lantern_relic": {
+      "atlas": "items",
+      "x": 384,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "banquet_feast_crate": {
+      "atlas": "items",
+      "x": 512,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "apex_lure_censer": {
+      "atlas": "items",
+      "x": 640,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "sovereign_elixir": {
+      "atlas": "items",
+      "x": 768,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "bones": {
+      "atlas": "items",
+      "x": 896,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "ectoplasm": {
+      "atlas": "items",
+      "x": 0,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "monster_pelt": {
+      "atlas": "items",
+      "x": 128,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "venom_gland": {
+      "atlas": "items",
+      "x": 256,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "cinder_ash": {
+      "atlas": "items",
+      "x": 384,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "shadow_fang": {
+      "atlas": "items",
+      "x": 512,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "ooze_core": {
+      "atlas": "items",
+      "x": 640,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "wardens_bell_clapper": {
+      "atlas": "items",
+      "x": 768,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "bogheart_moss": {
+      "atlas": "items",
+      "x": 896,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "ember_glass_shard": {
+      "atlas": "items",
+      "x": 0,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "grave_iron_spur": {
+      "atlas": "items",
+      "x": 128,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "alpha_mane_clasp": {
+      "atlas": "items",
+      "x": 256,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "venom_crystal_fang": {
+      "atlas": "items",
+      "x": 384,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "spore_crown_mycelium": {
+      "atlas": "items",
+      "x": 512,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "leviathan_scale_plate": {
+      "atlas": "items",
+      "x": 640,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "hexlords_soul_gem": {
+      "atlas": "items",
+      "x": 768,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "sovereigns_reliquary_core": {
+      "atlas": "items",
+      "x": 896,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "caldera_heartstone": {
+      "atlas": "items",
+      "x": 0,
+      "y": 768,
+      "w": 128,
+      "h": 128
+    }
+  }
+}
