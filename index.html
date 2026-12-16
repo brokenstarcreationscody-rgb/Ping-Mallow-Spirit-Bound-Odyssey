@@ -1324,7 +1324,7 @@ const QUESTS_DATA = [
       "Mallow: \"You got reckless on the third one, Ping. Good thing you're still in one piece.\"",
       "Cutter: \"Loud, messy, and standing. Take a couple snares—let's see if you can bind them next.\""
     ],
-    rewards: { gold: 70, xp: 85, itemId: "snare_trap", itemQty: 2 }
+    rewards: { gold: 70, xp: 85, itemId: "snare_trap", itemQty: 3 }
   },
   {
     id: "q_tut_3_bind_3",
@@ -1332,7 +1332,7 @@ const QUESTS_DATA = [
     town: "Havenbrook",
     giverId: "cutter",
     turnInId: "cutter",
-    unlocksStarterPool: true,
+    unlocksQuestId: "q_guild_1_sell_3",
     desc: "Catch/bind 3 monsters, then report back to Cutter.",
     type: "capture",
     required: 3,
@@ -1344,6 +1344,70 @@ const QUESTS_DATA = [
     ],
     rewards: { gold: 95, xp: 120, itemId: "snare_trap", itemQty: 3 }
   },
+
+  // --- Havenbrook Guildmaster 3-Part Chain ---
+  {
+    id: "q_guild_1_sell_3",
+    title: "Guild Appraisal",
+    town: "Havenbrook",
+    giverId: "guildmaster",
+    turnInId: "guildmaster",
+    unlocksQuestId: "q_guild_2_craft_jar",
+    desc: "Sell 3 bound monsters to the Guildmaster via the Monster Collector Guild, then speak with him.",
+    type: "sell_bound_monster",
+    required: 3,
+    storyBeat: "The Monster Collector Guild takes bound specimens off hunters' hands—paying coin to relocate and study them safely.",
+    activeDialogue: "Guildmaster: \"Cutter sent word. Open the Collector Guild ledger and sell me 3 of the bound monsters you brought in.\"",
+    turnInDialogue: [
+      "Guildmaster: \"Clean bindings, steady temperament. Not bad at all for a pair of newcomers.\"",
+      "Mallow: \"Better they're here under lock and ward than loose in the brush.\"",
+      "Guildmaster: \"True—though hauling live monsters three at a time slows a hunter down. Let me show you how we pack them properly.\""
+    ],
+    rewards: {
+      gold: 65,
+      xp: 90,
+      drops: { ooze_core: 1, ectoplasm: 1, bones: 1 }
+    }
+  },
+  {
+    id: "q_guild_2_craft_jar",
+    title: "Vessel of Containment",
+    town: "Havenbrook",
+    giverId: "guildmaster",
+    turnInId: "guildmaster",
+    unlocksQuestId: "q_guild_3_sell_jar",
+    desc: "Open your Backpack and craft 1 Spirit Jar using 1 Ooze Core, 1 Ectoplasm, and 1 Bones, then report to the Guildmaster.",
+    type: "craft_spirit_jar",
+    required: 1,
+    storyBeat: "A Spirit Jar binds a monster's essence into glass—letting hunters store specimens beyond the three-slot party limit.",
+    activeDialogue: "Guildmaster: \"Open your Backpack to craft a Spirit Jar—it takes 1 Ooze Core, 1 Ectoplasm, and 1 Bones. I handed you a starter set of reagents to get started.\"",
+    turnInDialogue: [
+      "Ping: \"Glass holds together better than I expected. Doesn't even rattle.\"",
+      "Guildmaster: \"That's because the ectoplasm seals the rim. Now comes the real field test—putting a monster inside one.\""
+    ],
+    rewards: { gold: 75, xp: 110, itemId: "snare_trap", itemQty: 1 }
+  },
+  {
+    id: "q_guild_3_sell_jar",
+    title: "Sealed for Transit",
+    town: "Havenbrook",
+    giverId: "guildmaster",
+    turnInId: "guildmaster",
+    unlocksStarterPool: true,
+    desc: "Seal a bound monster into your Spirit Jar from your Backpack, then sell the sealed Spirit Jar to the Guildmaster.",
+    type: "sell_spirit_jar",
+    required: 1,
+    storyBeat: "Once sealed in a Spirit Jar, a monster can't return to the party—making it strictly a high-value Guild trade.",
+    activeDialogue: "Guildmaster: \"Catch a wild monster, seal it inside your Spirit Jar from the Backpack, and sell me the sealed jar. Remember—jarring is permanent.\"",
+    turnInDialogue: [
+      "Guildmaster: \"Intact seal, steady glow. You two have officially earned full Guild standing in Havenbrook.\"",
+      "Mallow: \"Looks like the roads out of town are open to us now, Ping.\"",
+      "Guildmaster: \"Check your Quest Log—other settlements need reliable hunters. Good hunting out there.\""
+    ],
+    rewards: { gold: 110, xp: 150, itemId: "flash_bomb", itemQty: 1 }
+  },
+
+  // --- Regional Starter Quests ---
   {
     id: "q_starter_briarwood",
     title: "Into Briarwood Hollow",
@@ -1499,150 +1563,7 @@ function advanceQuestProgress(questId, amount = 1) {
   if (!def || !entry || entry.status !== "active") return false;
 
   const req = Number(def.required) || 1;
-  entry.progress = Math.min(req, (Number(entry.progress) || 0) + Math.max(0, Number(amount) || 0));
-  setQuestReadyIfComplete(questId);
-  updateQuestTrackerHud();
-  return true;
-}
-
-function completeAndTurnInQuest(questId) {
-  const def = getQuestDef(questId);
-  const entry = getPlayerQuest(questId);
-  if (!def || !entry || entry.status !== "ready") return false;
-
-  entry.status = "completed";
-  entry.progress = Number(def.required) || 1;
-
-  const rewards = def.rewards || {};
-  if (rewards.gold) {
-    state.gold = (Number(state.gold) || 0) + Number(rewards.gold);
-  }
-  if (rewards.itemId && state.inventory && typeof state.inventory === "object") {
-    const qty = Number(rewards.itemQty) || 1;
-    state.inventory[rewards.itemId] = (Number(state.inventory[rewards.itemId]) || 0) + qty;
-  }
-  if (rewards.xp && Array.isArray(state.party)) {
-    const xpGain = Number(rewards.xp);
-    state.party.forEach((m) => {
-      m.xp = (Number(m.xp) || 0) + xpGain;
-      while (m.xp >= m.level * 45) {
-        m.xp -= m.level * 45;
-        m.level += 1;
-        m.maxHp += 6;
-        m.hp = m.maxHp;
-        m.atk += 2;
-        m.def += 2;
-        m.spd += 1;
-      }
-    });
-  }
-
-  const itemObj = ITEMS_DATA.find((i) => i.id === rewards.itemId);
-  const rewardParts = [];
-  if (rewards.gold) rewardParts.push(`+${rewards.gold}G`);
-  if (rewards.xp) rewardParts.push(`+${rewards.xp} XP`);
-  if (itemObj) rewardParts.push(`+${rewards.itemQty || 1} ${itemObj.name}`);
-  const rewardStr = rewardParts.join(", ");
-
-  showToast(`Completed: ${def.title}!`);
-  logEvent(`Turned in "${def.title}"${rewardStr ? ` (${rewardStr})` : ""}.`, "#68d391");
-
-  if (def.unlocksQuestId) {
-    startQuest(def.unlocksQuestId);
-  }
-  if (def.unlocksStarterPool) {
-    QUESTS_DATA.filter((q) => q.starterQuest).forEach((sq) => startQuest(sq.id));
-  }
-
-  updateHudParty();
-  updateQuestTrackerHud();
-  return true;
-}
-
-function syncVisitTownQuests(townName) {
-  if (!townName) return;
-  ensureQuestStateShape();
-  let changed = false;
-  for (const def of QUESTS_DATA) {
-    if (def.type !== "visit_town" || def.targetTown !== townName) continue;
-    const entry = getPlayerQuest(def.id);
-    if (entry && entry.status === "active") {
-      entry.progress = Number(def.required) || 1;
-      setQuestReadyIfComplete(def.id);
-      changed = true;
-    }
-  }
-  if (changed) updateQuestTrackerHud();
-}
-
-function getReadyQuestForNpc(npcId) {
-  ensureQuestStateShape();
-  const npc = NPCS_DATA.find((n) => n.id === npcId);
-  if (npc?.completesQuestId) {
-    const q = getPlayerQuest(npc.completesQuestId);
-    if (q?.status === "ready") return getQuestDef(npc.completesQuestId);
-  }
-  return QUESTS_DATA.find((def) => def.turnInId === npcId && getPlayerQuest(def.id)?.status === "ready") || null;
-}
-
-function getAvailableQuestForNpc(npcId) {
-  ensureQuestStateShape();
-  const npc = NPCS_DATA.find((n) => n.id === npcId);
-  if (npc?.givesQuestId && !getPlayerQuest(npc.givesQuestId)) {
-    return getQuestDef(npc.givesQuestId);
-  }
-  if (npcId === "cutter") {
-    const nextTutId = ["q_tut_1_intros", "q_tut_2_cull_5", "q_tut_3_bind_3"].find((id) => !getPlayerQuest(id));
-    if (nextTutId) return getQuestDef(nextTutId);
-  }
-  return QUESTS_DATA.find((def) => def.giverId === npcId && !def.starterQuest && !getPlayerQuest(def.id)) || null;
-}
-
-function handleCutterQuestDialogue(npc) {
-  if (!npc) return null;
-  ensureQuestStateShape();
-
-  const introQuest = getPlayerQuest("q_tut_1_intros");
-  const introDef = getQuestDef("q_tut_1_intros");
-  if (
-    introQuest &&
-    introQuest.status === "active" &&
-    Array.isArray(introDef?.targetIds) &&
-    introDef.targetIds.includes(npc.id) &&
-    !introQuest.talkedIds.includes(npc.id)
-  ) {
-    introQuest.talkedIds.push(npc.id);
-    advanceQuestProgress("q_tut_1_intros", 1);
-  }
-
-  if (npc.id === "cutter") {
-    const readyQuest = getReadyQuestForNpc("cutter");
-    if (readyQuest) {
-      const lines = Array.isArray(readyQuest.turnInDialogue) && readyQuest.turnInDialogue.length
-        ? readyQuest.turnInDialogue.join(" ")
-        : `Cutter nods: "You've got the job done. Claim what you earned."`;
-      return lines;
-    }
-
-    const activeTut = ["q_tut_1_intros", "q_tut_2_cull_5", "q_tut_3_bind_3"]
-      .map((id) => ({ id, q: getPlayerQuest(id), def: getQuestDef(id) }))
-      .find((item) => item.q?.status === "active");
-
-    if (activeTut) {
-      const req = Number(activeTut.def?.required) || 1;
-      return `Cutter: "Still working on ${activeTut.def?.title} (${activeTut.q.progress}/${req})."`;
-    }
-
-    if (!getPlayerQuest("q_tut_1_intros")) {
-      startQuest("q_tut_1_intros");
-      return `Cutter: "Make the rounds in Havenbrook first so folks know who's watching their backs, then report back here."`;
-    }
-
-    return `Cutter: "You've cleared my trials—keep pushing out across the towns and wilds."`;
-  }
-
-  return null;
-}
+  entry
 
 const NICE_ENCOUNTERS_DATA = [
   { id: "gorgonette", name: "Gorgonette", color: "#9f7aea", giftItem: "Reliquary Charm", gold: 25, buff: "Warding Aura (+20% Def)", text: "Gorgonette braids a protective charm from stone-blossoms and gifts it to you!" },
@@ -1721,78 +1642,79 @@ const QUEST_BOSSES_DATA = [
 const ALL_MONSTERS = [...WILD_MONSTER_POOL, ...MINI_BOSSES_DATA, ...QUEST_BOSSES_DATA];
 
 const ITEMS_DATA = [
-  { id: "wyvern_jerky", name: "Wyvern Jerky", category: "food", price: 32, desc: "Restores 45 HP to an ally.", effect: { type: "heal", amount: 45 }, color: "#c53030" },
-  { id: "boar_skewer", name: "Boar Skewer", category: "food", price: 24, desc: "Restores 30 HP & boosts Atk slightly.", effect: { type: "heal", amount: 30, atkBoost: 2 }, color: "#dd6b20" },
-  { id: "hunters_stew", name: "Hunter's Stew", category: "food", price: 45, desc: "Restores 35 HP to the entire party.", effect: { type: "healAll", amount: 35 }, color: "#d69e2e" },
-  { id: "trail_mix", name: "Trail Mix", category: "food", price: 14, desc: "Restores 18 HP to an ally.", effect: { type: "heal", amount: 18 }, color: "#b7791f" },
-  { id: "hardtack", name: "Hardtack", category: "food", price: 10, desc: "Sturdy ration; restores 12 HP.", effect: { type: "heal", amount: 12 }, color: "#ecc94b" },
+  // Food (8)
+  { id: "hardtack", name: "Hardtack", category: "food", price: 12, desc: "Sturdy ration; restores 12 HP.", effect: { type: "heal", amount: 12 }, color: "#ecc94b" },
+  { id: "trail_mix", name: "Trail Mix", category: "food", price: 18, desc: "Restores 18 HP to an ally.", effect: { type: "heal", amount: 18 }, color: "#b7791f" },
+  { id: "boar_skewer", name: "Boar Skewer", category: "food", price: 30, desc: "Restores 30 HP & boosts Atk slightly.", effect: { type: "heal", amount: 30, atkBoost: 2 }, color: "#dd6b20" },
+  { id: "spiced_cider", name: "Spiced Cider Flask", category: "food", price: 35, desc: "Restores 25 HP & grants +3 Atk in battle.", effect: { type: "heal", amount: 25, atkBoost: 3 }, color: "#dd6b20" },
+  { id: "wyvern_jerky", name: "Wyvern Jerky", category: "food", price: 40, desc: "Restores 45 HP to an ally.", effect: { type: "heal", amount: 45 }, color: "#c53030" },
+  { id: "hearth_pie", name: "Hearth Berry Pie", category: "food", price: 52, desc: "Restores 55 HP to an ally.", effect: { type: "heal", amount: 55 }, color: "#b83280" },
+  { id: "hunters_stew", name: "Hunter's Stew", category: "food", price: 55, desc: "Restores 35 HP to the entire party.", effect: { type: "healAll", amount: 35 }, color: "#d69e2e" },
+  { id: "banquet_feast_crate", name: "Hunter's Feast Crate", category: "food", price: 115, desc: "Restores 65 HP to the entire party.", effect: { type: "healAll", amount: 65 }, color: "#68d391" },
 
-  { id: "vital_draught", name: "Vital Draught", category: "potions", price: 38, desc: "Restores 60 HP to an ally.", effect: { type: "heal", amount: 60 }, color: "#f56565" },
-  { id: "swiftwind_tonic", name: "Swiftwind Tonic", category: "potions", price: 30, desc: "Boosts Speed in battle (+5 Spd).", effect: { type: "buff", stat: "spd", amount: 5 }, color: "#4fd1c5" },
-  { id: "ironbark_elixir", name: "Ironbark Elixir", category: "potions", price: 34, desc: "Hardens Defense in battle (+5 Def).", effect: { type: "buff", stat: "def", amount: 5 }, color: "#68d391" },
-  { id: "antidote_vial", name: "Antidote Vial", category: "potions", price: 20, desc: "Cures poison & restores 15 HP.", effect: { type: "cure", amount: 15 }, color: "#48bb78" },
-  { id: "soul_ember_draft", name: "Soul-Ember Draft", category: "potions", price: 52, desc: "Restores 85 HP & empowers Spirit skills.", effect: { type: "heal", amount: 85, atkBoost: 3 }, color: "#63b3ed" },
+  // Potions (8)
+  { id: "antidote_vial", name: "Antidote Vial", category: "potions", price: 24, desc: "Cures poison & restores 15 HP.", effect: { type: "cure", amount: 15 }, color: "#48bb78" },
+  { id: "swiftwind_tonic", name: "Swiftwind Tonic", category: "potions", price: 36, desc: "Boosts Speed in battle (+5 Spd).", effect: { type: "buff", stat: "spd", amount: 5 }, color: "#4fd1c5" },
+  { id: "ironbark_elixir", name: "Ironbark Elixir", category: "potions", price: 42, desc: "Hardens Defense in battle (+5 Def).", effect: { type: "buff", stat: "def", amount: 5 }, color: "#68d391" },
+  { id: "vital_draught", name: "Vital Draught", category: "potions", price: 46, desc: "Restores 60 HP to an ally.", effect: { type: "heal", amount: 60 }, color: "#f56565" },
+  { id: "phantom_veil_potion", name: "Phantom Veil Potion", category: "potions", price: 56, desc: "Boosts Speed (+6 Spd) & cures poison (+20 HP).", effect: { type: "cure", amount: 20 }, color: "#9f7aea" },
+  { id: "soul_ember_draft", name: "Soul-Ember Draft", category: "potions", price: 65, desc: "Restores 85 HP & empowers Spirit skills.", effect: { type: "heal", amount: 85, atkBoost: 3 }, color: "#63b3ed" },
+  { id: "moonleaf_brew", name: "Moonleaf Brew", category: "potions", price: 75, desc: "Restores 95 HP to an ally.", effect: { type: "heal", amount: 95 }, color: "#4fd1c5" },
+  { id: "sovereign_elixir", name: "Sovereign Elixir", category: "potions", price: 170, desc: "Restores 120 HP & boosts Attack (+4).", effect: { type: "heal", amount: 120, atkBoost: 4 }, color: "#63b3ed" },
 
-  { id: "consecrated_salt", name: "Consecrated Salt", category: "warding", price: 28, desc: "Deals 32 pure warding damage to wild foes.", effect: { type: "damage", amount: 32 }, color: "#edf2f7" },
-  { id: "sun_ash_incense", name: "Sun-Ash Incense", category: "warding", price: 36, desc: "Wards off weak ambushes & heals party 20 HP.", effect: { type: "healAll", amount: 20 }, color: "#f6ad55" },
-  { id: "reliquary_charm", name: "Reliquary Charm", category: "warding", price: 48, desc: "Grants +6 Defense & +4 Attack in battle.", effect: { type: "buff", stat: "def", amount: 6 }, color: "#b794f4" },
-  { id: "cleansing_holy_water", name: "Cleansing Holy Water", category: "warding", price: 42, desc: "Deals 45 radiant damage to demonic/spectral foes.", effect: { type: "damage", amount: 45 }, color: "#90cdf4" },
+  // Warding (6)
+  { id: "consecrated_salt", name: "Consecrated Salt", category: "warding", price: 34, desc: "Deals 32 pure warding damage to wild foes.", effect: { type: "damage", amount: 32 }, color: "#edf2f7" },
+  { id: "sun_ash_incense", name: "Sun-Ash Incense", category: "warding", price: 44, desc: "Wards off weak ambushes & heals party 20 HP.", effect: { type: "healAll", amount: 20 }, color: "#f6ad55" },
+  { id: "cleansing_holy_water", name: "Cleansing Holy Water", category: "warding", price: 52, desc: "Deals 45 radiant damage to demonic/spectral foes.", effect: { type: "damage", amount: 45 }, color: "#90cdf4" },
+  { id: "reliquary_charm", name: "Reliquary Charm", category: "warding", price: 58, desc: "Grants +6 Defense & +4 Attack in battle.", effect: { type: "buff", stat: "def", amount: 6 }, color: "#b794f4" },
+  { id: "silver_ward_bell", name: "Silver Ward Bell", category: "warding", price: 68, desc: "Deals 52 warding damage to wild/boss foes.", effect: { type: "damage", amount: 52 }, color: "#e2e8f0" },
+  { id: "spirit_lantern_relic", name: "Spirit Lantern Relic", category: "warding", price: 145, desc: "Deals 75 radiant damage in battle.", effect: { type: "damage", amount: 75 }, color: "#f6e05e" },
 
-  { id: "snare_trap", name: "Snare Trap", category: "hunting", price: 25, desc: "Binds a weakened wild monster into your party (max 3 bound).", effect: { type: "capture" }, color: "#ed8936" },
-  { id: "flash_bomb", name: "Flash Bomb", category: "hunting", price: 26, desc: "Stuns & softens a wild monster (+25% capture chance).", effect: { type: "stun" }, color: "#faf089" },
-  { id: "scent_lure", name: "Scent Lure", category: "hunting", price: 30, desc: "Attracts wild monsters & increases rare hue odds for 25 steps.", effect: { type: "lure" }, color: "#f687b3" },
-  { id: "blade_oil_whetstone", name: "Blade Oil & Whetstone", category: "hunting", price: 35, desc: "Sharpens weapons (+6 Attack in battle).", effect: { type: "buff", stat: "atk", amount: 6 }, color: "#cbd5e0" },
-  { id: "bandage_kit", name: "Bandage Kit", category: "hunting", price: 22, desc: "Quick field dressing; restores 28 HP.", effect: { type: "heal", amount: 28 }, color: "#fc8181" },
-
+  // Hunting (9)
+  { id: "bandage_kit", name: "Bandage Kit", category: "hunting", price: 28, desc: "Quick field dressing; restores 28 HP.", effect: { type: "heal", amount: 28 }, color: "#fc8181" },
+  { id: "scent_lure", name: "Scent Lure", category: "hunting", price: 38, desc: "Attracts wild monsters & increases rare hue odds for 25 steps.", effect: { type: "lure" }, color: "#f687b3" },
+  { id: "flash_bomb", name: "Flash Bomb", category: "hunting", price: 40, desc: "Stuns & softens a wild monster (+25% capture chance).", effect: { type: "stun" }, color: "#faf089" },
+  { id: "snare_trap", name: "Snare Trap", category: "hunting", price: 42, desc: "Binds a weakened wild monster into your party (max 3 bound).", effect: { type: "capture" }, color: "#ed8936" },
+  { id: "blade_oil_whetstone", name: "Blade Oil & Whetstone", category: "hunting", price: 44, desc: "Sharpens weapons (+6 Attack in battle).", effect: { type: "buff", stat: "atk", amount: 6 }, color: "#cbd5e0" },
   {
     id: "spirit_jar",
     name: "Spirit Jar",
     category: "hunting",
-    price: 35,
+    price: 45,
     craftRecipe: { ooze_core: 1, ectoplasm: 1, bones: 1 },
     desc: "Craftable vessel. Seals a caught monster permanently to sell—once jarred, it cannot be released.",
     effect: { type: "jar_monster" },
     color: "#4fd1c5"
   },
-
-  { id: "hearth_pie", name: "Hearth Berry Pie", category: "food", price: 42, desc: "Restores 55 HP to an ally.", effect: { type: "heal", amount: 55 }, color: "#b83280" },
-  { id: "spiced_cider", name: "Spiced Cider Flask", category: "food", price: 28, desc: "Restores 25 HP & grants +3 Atk in battle.", effect: { type: "heal", amount: 25, atkBoost: 3 }, color: "#dd6b20" },
-  { id: "moonleaf_brew", name: "Moonleaf Brew", category: "potions", price: 60, desc: "Restores 95 HP to an ally.", effect: { type: "heal", amount: 95 }, color: "#4fd1c5" },
-  { id: "phantom_veil_potion", name: "Phantom Veil Potion", category: "potions", price: 46, desc: "Boosts Speed (+6 Spd) & cures poison (+20 HP).", effect: { type: "cure", amount: 20 }, color: "#9f7aea" },
-  { id: "silver_ward_bell", name: "Silver Ward Bell", category: "warding", price: 55, desc: "Deals 52 warding damage to wild/boss foes.", effect: { type: "damage", amount: 52 }, color: "#e2e8f0" },
-  { id: "master_snare_rig", name: "Master Snare Rig", category: "hunting", price: 65, desc: "High-grade snare trap for binding tough monsters.", effect: { type: "capture" }, color: "#f6ad55" },
-  { id: "ember_flare_bomb", name: "Ember Flare Bomb", category: "hunting", price: 38, desc: "Blinds & stuns a monster to boost capture odds.", effect: { type: "stun" }, color: "#f56565" },
-
-  { id: "spirit_lantern_relic", name: "Spirit Lantern Relic", category: "warding", price: 120, desc: "Quest Relic: Deals 75 radiant damage in battle.", effect: { type: "damage", amount: 75 }, color: "#f6e05e" },
-  { id: "banquet_feast_crate", name: "Hunter's Feast Crate", category: "food", price: 95, desc: "Quest Reward: Restores 65 HP to the entire party.", effect: { type: "healAll", amount: 65 }, color: "#68d391" },
-  { id: "apex_lure_censer", name: "Apex Lure Censer", category: "hunting", price: 85, desc: "Quest Reward: Attracts encounters & rare hues for 75 steps.", effect: { type: "lure" }, color: "#ed64a6" },
-  { id: "sovereign_elixir", name: "Sovereign Elixir", category: "potions", price: 140, desc: "Quest Reward: Restores 120 HP & boosts Attack (+4).", effect: { type: "heal", amount: 120, atkBoost: 4 }, color: "#63b3ed" }
+  { id: "ember_flare_bomb", name: "Ember Flare Bomb", category: "hunting", price: 62, desc: "Blinds & stuns a monster to boost capture odds.", effect: { type: "stun" }, color: "#f56565" },
+  { id: "master_snare_rig", name: "Master Snare Rig", category: "hunting", price: 105, desc: "High-grade snare trap for binding tough monsters.", effect: { type: "capture" }, color: "#f6ad55" },
+  { id: "apex_lure_censer", name: "Apex Lure Censer", category: "hunting", price: 105, desc: "Attracts encounters & rare hues for 75 steps.", effect: { type: "lure" }, color: "#ed64a6" }
 ];
 
 const DROPS_DATA = [
   // Standard Drops (7)
-  { id: "bones", name: "Bones", sellPrice: 14, color: "#e2e8f0", desc: "Bleached monster bones prized by craftsmen." },
-  { id: "ectoplasm", name: "Ectoplasm", sellPrice: 22, color: "#63b3ed", desc: "Luminous spectral residue." },
-  { id: "monster_pelt", name: "Monster Pelt", sellPrice: 18, color: "#b7791f", desc: "Thick, resilient beast hide." },
-  { id: "venom_gland", name: "Venom Gland", sellPrice: 24, color: "#48bb78", desc: "Potent toxin sac harvested from venomous foes." },
-  { id: "cinder_ash", name: "Cinder Ash", sellPrice: 20, color: "#ed8936", desc: "Warm volcanic soot infused with ember energy." },
-  { id: "shadow_fang", name: "Shadow Fang", sellPrice: 28, color: "#805ad5", desc: "Razor-sharp fang pulsing with dark mist." },
-  { id: "ooze_core", name: "Ooze Core", sellPrice: 25, color: "#38b2ac", desc: "Condensed gelatinous nucleus." },
+  { id: "bones", name: "Bones", sellPrice: 12, color: "#e2e8f0", desc: "Bleached monster bones prized by craftsmen." },
+  { id: "ectoplasm", name: "Ectoplasm", sellPrice: 18, color: "#63b3ed", desc: "Luminous spectral residue." },
+  { id: "monster_pelt", name: "Monster Pelt", sellPrice: 15, color: "#b7791f", desc: "Thick, resilient beast hide." },
+  { id: "venom_gland", name: "Venom Gland", sellPrice: 20, color: "#48bb78", desc: "Potent toxin sac harvested from venomous foes." },
+  { id: "cinder_ash", name: "Cinder Ash", sellPrice: 16, color: "#ed8936", desc: "Warm volcanic soot infused with ember energy." },
+  { id: "shadow_fang", name: "Shadow Fang", sellPrice: 24, color: "#805ad5", desc: "Razor-sharp fang pulsing with dark mist." },
+  { id: "ooze_core", name: "Ooze Core", sellPrice: 22, color: "#38b2ac", desc: "Condensed gelatinous nucleus." },
 
   // Mini Boss Special Drops (6)
-  { id: "wardens_bell_clapper", name: "Warden's Bell-Clapper", sellPrice: 48, color: "#cbd5e0", desc: "Tarnished iron clapper humming with low ward resonance." },
-  { id: "bogheart_moss", name: "Bogheart Moss", sellPrice: 52, color: "#48bb78", desc: "Dense, glowing swamp growth holding spirit energy." },
-  { id: "ember_glass_shard", name: "Ember-Glass Shard", sellPrice: 55, color: "#f6ad55", desc: "Fused volcanic glass with a warm core." },
-  { id: "grave_iron_spur", name: "Grave-Iron Spur", sellPrice: 50, color: "#a0aec0", desc: "Heavy etched iron taken from old tombs." },
-  { id: "alpha_mane_clasp", name: "Alpha Mane-Clasp", sellPrice: 46, color: "#d69e2e", desc: "Notched bone-and-hide clasp worn by pack leaders." },
-  { id: "venom_crystal_fang", name: "Venom-Crystal Fang", sellPrice: 58, color: "#38b2ac", desc: "Calcified toxin crystal harvested from venomous alphas." },
+  { id: "wardens_bell_clapper", name: "Warden's Bell-Clapper", sellPrice: 110, color: "#cbd5e0", desc: "Tarnished iron clapper humming with low ward resonance." },
+  { id: "bogheart_moss", name: "Bogheart Moss", sellPrice: 120, color: "#48bb78", desc: "Dense, glowing swamp growth holding spirit energy." },
+  { id: "ember_glass_shard", name: "Ember-Glass Shard", sellPrice: 125, color: "#f6ad55", desc: "Fused volcanic glass with a warm core." },
+  { id: "grave_iron_spur", name: "Grave-Iron Spur", sellPrice: 115, color: "#a0aec0", desc: "Heavy etched iron taken from old tombs." },
+  { id: "alpha_mane_clasp", name: "Alpha Mane-Clasp", sellPrice: 105, color: "#d69e2e", desc: "Notched bone-and-hide clasp worn by pack leaders." },
+  { id: "venom_crystal_fang", name: "Venom-Crystal Fang", sellPrice: 135, color: "#38b2ac", desc: "Calcified toxin crystal harvested from venomous alphas." },
 
- // Quest Boss Special Drops (5)
-  { id: "spore_crown_mycelium", name: "Spore-Crown Mycelium", sellPrice: 85, color: "#9f7aea", desc: "Bioluminescent cap cluster pulsing with ancient growth." },
-  { id: "leviathan_scale_plate", name: "Leviathan Scale-Plate", sellPrice: 95, color: "#4fd1c5", desc: "Iridescent armor-grade shell plate from a sea boss." },
-  { id: "hexlords_soul_gem", name: "Hexlord's Soul-Gem", sellPrice: 100, color: "#b794f4", desc: "Dark glass holding swirling violet mist." },
-  { id: "sovereigns_reliquary_core", name: "Sovereign's Reliquary Core", sellPrice: 105, color: "#f6e05e", desc: "Ornate tarnished metal housing a steady ember." },
-  { id: "caldera_heartstone", name: "Caldera Heartstone", sellPrice: 115, color: "#f56565", desc: "Scorched ore radiating steady heat." }
+  // Quest Boss Special Drops (5)
+  { id: "spore_crown_mycelium", name: "Spore-Crown Mycelium", sellPrice: 500, color: "#9f7aea", desc: "Bioluminescent cap cluster pulsing with ancient growth." },
+  { id: "leviathan_scale_plate", name: "Leviathan Scale-Plate", sellPrice: 560, color: "#4fd1c5", desc: "Iridescent armor-grade shell plate from a sea boss." },
+  { id: "hexlords_soul_gem", name: "Hexlord's Soul-Gem", sellPrice: 620, color: "#b794f4", desc: "Dark glass holding swirling violet mist." },
+  { id: "sovereigns_reliquary_core", name: "Sovereign's Reliquary Core", sellPrice: 680, color: "#f6e05e", desc: "Ornate tarnished metal housing a steady ember." },
+  { id: "caldera_heartstone", name: "Caldera Heartstone", sellPrice: 750, color: "#f56565", desc: "Scorched ore radiating steady heat." }
 ];
 
 // ============================================================================
@@ -1826,6 +1748,9 @@ function craftSpiritJar(qty = 1) {
   }
 
   if (crafted > 0) {
+    if (typeof advanceQuestProgress === "function") {
+      advanceQuestProgress("q_guild_2_craft_jar", crafted);
+    }
     logEvent(`Crafted ${crafted}x Spirit Jar.`, "#4fd1c5");
     showToast(`Crafted ${crafted}x Spirit Jar!`);
     updateHudParty();
@@ -1897,6 +1822,10 @@ function sellSealedSpiritJar(jarIndex) {
 
   state.spiritJars.splice(jarIndex, 1);
   state.gold = (state.gold || 0) + jar.sellValue;
+
+  if (typeof advanceQuestProgress === "function") {
+    advanceQuestProgress("q_guild_3_sell_jar", 1);
+  }
 
   logEvent(`Sold Spirit Jar (${jar.name} Lv.${jar.level}) for +${jar.sellValue}G!`, "#68d391");
   showToast(`Sold ${jar.name} Jar for +${jar.sellValue}G!`);
@@ -5080,7 +5009,7 @@ function openCollectorGuildModal() {
   if (boundMonsters.length > 0) {
     html += `<h3 style="font-size:14px; margin:8px 0;">General Guild Appraisals (Sell Any Bound Monster)</h3><div class="grid-cards">`;
     boundMonsters.forEach(m => {
-      const val = 35 + m.level * 8 + (m.hue ? 65 : 0);
+      const val = 25 + m.level * 6 + (m.hue ? 55 : 0);
       const icon = getHueShiftedDataUrl(m.id, m.hue || 0);
       html += `
         <div class="item-card">
@@ -5088,6 +5017,7 @@ function openCollectorGuildModal() {
             <img src="${icon}" alt="${m.name}" />
             <div>
               <div style="font-weight:700;">${m.name} (Lv.${m.level})</div>
+              ${m.isPermanent ? `<span class="badge rare">Permanent Bond</span>` : ""}
               <div style="font-size:12px; color:var(--accent-gold);">Appraisal: ${val} Gold</div>
             </div>
           </div>
@@ -5118,6 +5048,11 @@ function fulfillCollectorRequest(reqId) {
   state.gold += req.reward;
   state.collectorRequests.splice(reqIdx, 1);
   if (state.collectorRequests.length === 0) generateCollectorRequests();
+
+  if (typeof advanceQuestProgress === "function") {
+    advanceQuestProgress("q_guild_1_sell_3", 1);
+  }
+
   updateHudParty();
   logEvent(`Delivered ${sold.name} to the Collector Guild for ${req.reward}G!`, "#f6ad55");
   openCollectorGuildModal();
@@ -5131,6 +5066,11 @@ function sellBoundDirect(uid, value) {
     state.battleLeadUid = state.party[0].uid;
   }
   state.gold += value;
+
+  if (typeof advanceQuestProgress === "function") {
+    advanceQuestProgress("q_guild_1_sell_3", 1);
+  }
+
   updateHudParty();
   logEvent(`Sold ${sold.name} to the Guild for ${value}G.`, "#f6ad55");
   openCollectorGuildModal();
