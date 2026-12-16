@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "exportedAt": "2026-12-15T04:29:39.174Z",
+  "exportedAt": "2026-12-16T02:16:59.359Z",
   "chromaKeyStripped": true,
   "tileSize": 256,
   "sheets": {
@@ -51,12 +51,40 @@
       "file": "assets/sprites/characters/puddles.png",
       "isWalkSheet": true
     },
+    "guildmaster": {
+      "file": "assets/sprites/characters/guildmaster.png",
+      "isWalkSheet": true
+    },
+    "cutter": {
+      "file": "assets/sprites/characters/cutter.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_23": {
+      "file": "assets/sprites/characters/npc_slot_23.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_35": {
+      "file": "assets/sprites/characters/npc_slot_35.png",
+      "isWalkSheet": true
+    },
     "fern": {
       "file": "assets/sprites/characters/fern.png",
       "isWalkSheet": true
     },
     "thornton": {
       "file": "assets/sprites/characters/thornton.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_19": {
+      "file": "assets/sprites/characters/npc_slot_19.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_24": {
+      "file": "assets/sprites/characters/npc_slot_24.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_36": {
+      "file": "assets/sprites/characters/npc_slot_36.png",
       "isWalkSheet": true
     },
     "marina": {
@@ -71,12 +99,28 @@
       "file": "assets/sprites/characters/gulliver.png",
       "isWalkSheet": true
     },
+    "npc_slot_20": {
+      "file": "assets/sprites/characters/npc_slot_20.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_37": {
+      "file": "assets/sprites/characters/npc_slot_37.png",
+      "isWalkSheet": true
+    },
     "vesper": {
       "file": "assets/sprites/characters/vesper.png",
       "isWalkSheet": true
     },
     "mordecai": {
       "file": "assets/sprites/characters/mordecai.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_21": {
+      "file": "assets/sprites/characters/npc_slot_21.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_38": {
+      "file": "assets/sprites/characters/npc_slot_38.png",
       "isWalkSheet": true
     },
     "cinder": {
@@ -87,36 +131,112 @@
       "file": "assets/sprites/characters/basalt.png",
       "isWalkSheet": true
     },
-    "guildmaster": {
-      "file": "assets/sprites/characters/guildmaster.png",
-      "isWalkSheet": true
-    },
-    "npc_slot_18": {
-      "file": "assets/sprites/characters/npc_slot_18.png",
-      "isWalkSheet": true
-    },
-    "npc_slot_19": {
-      "file": "assets/sprites/characters/npc_slot_19.png",
-      "isWalkSheet": true
-    },
-    "npc_slot_20": {
-      "file": "assets/sprites/characters/npc_slot_20.png",
-      "isWalkSheet": true
-    },
-    "npc_slot_21": {
-      "file": "assets/sprites/characters/npc_slot_21.png",
-      "isWalkSheet": true
-    },
     "npc_slot_22": {
       "file": "assets/sprites/characters/npc_slot_22.png",
       "isWalkSheet": true
     },
-    "npc_slot_23": {
-      "file": "assets/sprites/characters/npc_slot_23.png",
+    "npc_slot_39": {
+      "file": "assets/sprites/characters/npc_slot_39.png",
       "isWalkSheet": true
     },
-    "npc_slot_24": {
-      "file": "assets/sprites/characters/npc_slot_24.png",
+    "frost_warden": {
+      "file": "assets/sprites/characters/frost_warden.png",
+      "isWalkSheet": true
+    },
+    "frost_healer": {
+      "file": "assets/sprites/characters/frost_healer.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_25": {
+      "file": "assets/sprites/characters/npc_slot_25.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_26": {
+      "file": "assets/sprites/characters/npc_slot_26.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_40": {
+      "file": "assets/sprites/characters/npc_slot_40.png",
+      "isWalkSheet": true
+    },
+    "thorn_trader": {
+      "file": "assets/sprites/characters/thorn_trader.png",
+      "isWalkSheet": true
+    },
+    "thorn_curio": {
+      "file": "assets/sprites/characters/thorn_curio.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_27": {
+      "file": "assets/sprites/characters/npc_slot_27.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_28": {
+      "file": "assets/sprites/characters/npc_slot_28.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_41": {
+      "file": "assets/sprites/characters/npc_slot_41.png",
+      "isWalkSheet": true
+    },
+    "mire_alchemist": {
+      "file": "assets/sprites/characters/mire_alchemist.png",
+      "isWalkSheet": true
+    },
+    "mire_guide": {
+      "file": "assets/sprites/characters/mire_guide.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_29": {
+      "file": "assets/sprites/characters/npc_slot_29.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_30": {
+      "file": "assets/sprites/characters/npc_slot_30.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_42": {
+      "file": "assets/sprites/characters/npc_slot_42.png",
+      "isWalkSheet": true
+    },
+    "sun_warder": {
+      "file": "assets/sprites/characters/sun_warder.png",
+      "isWalkSheet": true
+    },
+    "sun_healer": {
+      "file": "assets/sprites/characters/sun_healer.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_31": {
+      "file": "assets/sprites/characters/npc_slot_31.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_32": {
+      "file": "assets/sprites/characters/npc_slot_32.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_43": {
+      "file": "assets/sprites/characters/npc_slot_43.png",
+      "isWalkSheet": true
+    },
+    "cinder_smith": {
+      "file": "assets/sprites/characters/cinder_smith.png",
+      "isWalkSheet": true
+    },
+    "cinder_odd": {
+      "file": "assets/sprites/characters/cinder_odd.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_33": {
+      "file": "assets/sprites/characters/npc_slot_33.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_34": {
+      "file": "assets/sprites/characters/npc_slot_34.png",
+      "isWalkSheet": true
+    },
+    "npc_slot_44": {
+      "file": "assets/sprites/characters/npc_slot_44.png",
       "isWalkSheet": true
     },
     "mon_01": {
@@ -149,10 +269,10 @@
     },
     "mon_05": {
       "atlas": "monsters",
-      "x": 1024,
-      "y": 0,
-      "w": 256,
-      "h": 256
+      "x": 1056,
+      "y": 32,
+      "w": 192,
+      "h": 192
     },
     "mon_06": {
       "atlas": "monsters",
@@ -485,52 +605,52 @@
     },
     "gorgonette": {
       "atlas": "monsters",
-      "x": 1024,
-      "y": 1536,
-      "w": 256,
-      "h": 256
+      "x": 1056,
+      "y": 1568,
+      "w": 192,
+      "h": 192
     },
     "capkin": {
       "atlas": "monsters",
-      "x": 1280,
-      "y": 1536,
-      "w": 256,
-      "h": 256
+      "x": 1312,
+      "y": 1568,
+      "w": 192,
+      "h": 192
     },
     "gourdwood": {
       "atlas": "monsters",
-      "x": 1536,
-      "y": 1536,
-      "w": 256,
-      "h": 256
+      "x": 1568,
+      "y": 1568,
+      "w": 192,
+      "h": 192
     },
     "pip_eye": {
       "atlas": "monsters",
-      "x": 1792,
-      "y": 1536,
-      "w": 256,
-      "h": 256
+      "x": 1824,
+      "y": 1568,
+      "w": 192,
+      "h": 192
     },
     "gloopkin": {
       "atlas": "monsters",
-      "x": 0,
-      "y": 1792,
-      "w": 256,
-      "h": 256
+      "x": 32,
+      "y": 1824,
+      "w": 192,
+      "h": 192
     },
     "wispmaw": {
       "atlas": "monsters",
-      "x": 256,
-      "y": 1792,
-      "w": 256,
-      "h": 256
+      "x": 288,
+      "y": 1824,
+      "w": 192,
+      "h": 192
     },
     "flitwing": {
       "atlas": "monsters",
-      "x": 512,
-      "y": 1792,
-      "w": 256,
-      "h": 256
+      "x": 544,
+      "y": 1824,
+      "w": 192,
+      "h": 192
     },
     "wyvern_jerky": {
       "atlas": "items",
