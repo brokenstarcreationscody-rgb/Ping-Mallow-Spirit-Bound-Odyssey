@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "savedAt": "2026-12-15T23:43:31.329Z",
+  "savedAt": "2026-12-16T02:43:08.145Z",
   "base": [
     [
       0,
@@ -56117,8 +56117,36 @@
       "interiorY": null
     },
     "puddles": {
-      "x": 19,
+      "x": 14,
+      "y": 8,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "guildmaster": {
+      "x": 17,
       "y": 11,
+      "interiorId": "bldg_5_monster_collector_guild",
+      "interiorX": 6,
+      "interiorY": 3
+    },
+    "cutter": {
+      "x": 6,
+      "y": 8,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_23": {
+      "x": 14,
+      "y": 7,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_35": {
+      "x": 8,
+      "y": 12,
       "interiorId": null,
       "interiorX": null,
       "interiorY": null
@@ -56136,6 +56164,27 @@
       "interiorId": "bldg_7_thornton_s_cedar_lodge",
       "interiorX": 6,
       "interiorY": 3
+    },
+    "npc_slot_19": {
+      "x": 13,
+      "y": 48,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_24": {
+      "x": 15,
+      "y": 47,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_36": {
+      "x": 17,
+      "y": 49,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
     },
     "marina": {
       "x": 45,
@@ -56158,6 +56207,20 @@
       "interiorX": null,
       "interiorY": null
     },
+    "npc_slot_20": {
+      "x": 47,
+      "y": 49,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_37": {
+      "x": 50,
+      "y": 50,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
     "vesper": {
       "x": 65,
       "y": 12,
@@ -56171,6 +56234,20 @@
       "interiorId": "bldg_11_mordecai_s_sanctuary",
       "interiorX": 6,
       "interiorY": 3
+    },
+    "npc_slot_21": {
+      "x": 69,
+      "y": 14,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_38": {
+      "x": 72,
+      "y": 16,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
     },
     "cinder": {
       "x": 78,
@@ -56186,41 +56263,6 @@
       "interiorX": 6,
       "interiorY": 3
     },
-    "guildmaster": {
-      "x": 17,
-      "y": 11,
-      "interiorId": "bldg_5_monster_collector_guild",
-      "interiorX": 6,
-      "interiorY": 3
-    },
-    "npc_slot_18": {
-      "x": 6,
-      "y": 8,
-      "interiorId": null,
-      "interiorX": null,
-      "interiorY": null
-    },
-    "npc_slot_19": {
-      "x": 13,
-      "y": 48,
-      "interiorId": null,
-      "interiorX": null,
-      "interiorY": null
-    },
-    "npc_slot_20": {
-      "x": 47,
-      "y": 49,
-      "interiorId": null,
-      "interiorX": null,
-      "interiorY": null
-    },
-    "npc_slot_21": {
-      "x": 69,
-      "y": 14,
-      "interiorId": null,
-      "interiorX": null,
-      "interiorY": null
-    },
     "npc_slot_22": {
       "x": 81,
       "y": 43,
@@ -56228,16 +56270,9 @@
       "interiorX": null,
       "interiorY": null
     },
-    "npc_slot_23": {
-      "x": 14,
-      "y": 7,
-      "interiorId": null,
-      "interiorX": null,
-      "interiorY": null
-    },
-    "npc_slot_24": {
-      "x": 15,
-      "y": 47,
+    "npc_slot_39": {
+      "x": 84,
+      "y": 45,
       "interiorId": null,
       "interiorX": null,
       "interiorY": null
@@ -56256,6 +56291,27 @@
       "interiorX": 6,
       "interiorY": 3
     },
+    "npc_slot_25": {
+      "x": 112,
+      "y": 14,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_26": {
+      "x": 116,
+      "y": 15,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_40": {
+      "x": 114,
+      "y": 18,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
     "thorn_trader": {
       "x": 123,
       "y": 50,
@@ -56269,6 +56325,27 @@
       "interiorId": "bldg_17_thornwick_wayfarer_inn",
       "interiorX": 6,
       "interiorY": 3
+    },
+    "npc_slot_27": {
+      "x": 38,
+      "y": 74,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_28": {
+      "x": 42,
+      "y": 75,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_41": {
+      "x": 40,
+      "y": 78,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
     },
     "mire_alchemist": {
       "x": 11,
@@ -56284,6 +56361,27 @@
       "interiorX": 6,
       "interiorY": 3
     },
+    "npc_slot_29": {
+      "x": 74,
+      "y": 76,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_30": {
+      "x": 78,
+      "y": 77,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_42": {
+      "x": 76,
+      "y": 80,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
     "sun_warder": {
       "x": 65,
       "y": 83,
@@ -56298,6 +56396,27 @@
       "interiorX": 6,
       "interiorY": 3
     },
+    "npc_slot_31": {
+      "x": 112,
+      "y": 46,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_32": {
+      "x": 116,
+      "y": 47,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_43": {
+      "x": 114,
+      "y": 50,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
     "cinder_smith": {
       "x": 124,
       "y": 83,
@@ -56311,6 +56430,27 @@
       "interiorId": "bldg_23_cinderfall_ward_post",
       "interiorX": 6,
       "interiorY": 3
+    },
+    "npc_slot_33": {
+      "x": 114,
+      "y": 78,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_34": {
+      "x": 118,
+      "y": 79,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
+    },
+    "npc_slot_44": {
+      "x": 116,
+      "y": 82,
+      "interiorId": null,
+      "interiorX": null,
+      "interiorY": null
     }
   },
   "interiors": {
