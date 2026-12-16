@@ -5508,7 +5508,66 @@ function startBattleWithEnemy(enemy) {
     enemy.isRareHue ? "Rare-Hue " : "";
 
   document.getElementById("battle-log").innerHTML = "";
-  appendBattleLog(`A ${prefix}${enemy.name} (Lv.${enemy.level}) appeared! Go, ${state.party[activeIdx].name}!`);
+  appendBattleLog((() => {
+    const lead = state.party[activeIdx];
+    const leadId = String(lead?.id || "").toLowerCase();
+    const leadName = lead?.name || "the lead";
+    const enemyName = enemy?.name || "that thing";
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    // Mallow is leading -> Ping cheers Mallow on (10 lines)
+    const pingCheeringMallow = [
+      `Ping: "Go get 'em, Mallow! Try not to set anything on fire this time!"`,
+      `Ping: "You got this, Mallow! Just don't let ${enemyName} out-attitude you."`,
+      `Ping: "All yours, Mallow! Make ${enemyName} regret waking up today."`,
+      `Ping: "Show ${enemyName} what happens when you don't get enough sleep, Mallow!"`,
+      `Ping: "Watch your back, Mallow—and try not to look too cool while you wreck ${enemyName}!"`,
+      `Ping: "I've got the snare ready, Mallow! Give ${enemyName} the business!"`,
+      `Ping: "Go on, Mallow! Keep ${enemyName} guessing before it figures out what's happening!"`,
+      `Ping: "You've got this, Mallow! Just save a piece of ${enemyName} for me if it gets mouthy!"`,
+      `Ping: "Step up, Mallow! Let's remind ${enemyName} who's actually in charge out here!"`,
+      `Ping: "Go get 'em, Mallow! Don't let ${enemyName} ruin the vibe!"`
+    ];
+
+    // Ping is leading -> Mallow cheers Ping on (10 lines)
+    const mallowCheeringPing = [
+      `Mallow: "You got this, Ping! Don't trip over your own drama."`,
+      `Mallow: "Go get 'em, Ping! Hit ${enemyName} before it remembers how to blink."`,
+      `Mallow: "You got this, Ping! Try to look cool while you're swinging."`,
+      `Mallow: "Alright, Ping, make ${enemyName} wish it stayed in the brush."`,
+      `Mallow: "Go on, Ping! Just don't get dramatic if ${enemyName} lands a hit!"`,
+      `Mallow: "You've got this, Ping! Keep your boots planted and swing like you mean it!"`,
+      `Mallow: "Show ${enemyName} you're more than waddles and bad luck, Ping!"`,
+      `Mallow: "Go get 'em, Ping! I'll keep an eye on your flank—mostly."`,
+      `Mallow: "You got this, Ping! Try not to make this look harder than it is!"`,
+      `Mallow: "Step in, Ping! Let's see how ${enemyName} handles a real hunter!"`
+    ];
+
+    // A bound monster is leading -> Ping & Mallow react (10 lines)
+    const boundMonsterLeading = [
+      `Ping: "Look at ${leadName} taking point!" — Mallow: "Honestly, ${leadName} looks way more focused than we do right now."`,
+      `Mallow: "Sic 'em, ${leadName}! Show ${enemyName} who's actually running this crew."`,
+      `Ping: "${leadName} is up first—back 'em up and keep an eye on ${enemyName}!"`,
+      `Mallow: "Go on, ${leadName}! Do the heavy lifting so we don't have to."`,
+      `Ping: "That's my bound buddy, ${leadName}! Give ${enemyName} everything you've got!"`,
+      `Mallow: "${leadName} is already locked in on ${enemyName}. Careful—it's got teeth."`,
+      `Ping: "Take point, ${leadName}! We've got your back if things get spicy!"`,
+      `Mallow: "Watch ${leadName} go—somehow our bound monster has better manners than Ping."`,
+      `Ping: "Let's roll, ${leadName}! Show ${enemyName} what a bound squad looks like!"`,
+      `Mallow: "Go get 'em, ${leadName}! Make ${enemyName} regret stepping into range."`
+    ];
+
+    let banter;
+    if (leadId === "mallow" || leadName.toLowerCase() === "mallow") {
+      banter = pick(pingCheeringMallow);
+    } else if (leadId === "ping" || leadName.toLowerCase() === "ping") {
+      banter = pick(mallowCheeringPing);
+    } else {
+      banter = pick(boundMonsterLeading);
+    }
+
+    return `A ${prefix}${enemy.name} (Lv.${enemy.level}) appeared! ${banter}`;
+  })());
   renderBattleUI();
   document.getElementById("battle-overlay").classList.add("active");
 }
