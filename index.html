@@ -1344,8 +1344,6 @@ const QUESTS_DATA = [
     ],
     rewards: { gold: 95, xp: 120, itemId: "snare_trap", itemQty: 3 }
   },
-
-  // Starter Quests (unlocked once Quest 3 is turned in at Cutter)
   {
     id: "q_starter_briarwood",
     title: "Into Briarwood Hollow",
@@ -1404,18 +1402,37 @@ function ensureQuestStateShape() {
   if (!state.quests || typeof state.quests !== "object" || Array.isArray(state.quests)) {
     state.quests = {};
   }
-  const validIds = new Set(
-    (typeof QUESTS_DATA !== "undefined" ? QUESTS_DATA : []).map((def) => def.id)
-  );
+  const validIds = new Set(QUESTS_DATA.map((def) => def.id));
   for (const questId of Object.keys(state.quests)) {
     if (!validIds.has(questId)) {
       delete state.quests[questId];
     }
   }
+  for (const [questId, raw] of Object.entries(state.quests)) {
+    if (!raw || typeof raw !== "object") {
+      delete state.quests[questId];
+      continue;
+    }
+    const def = getQuestDef(questId);
+    const req = Number(def?.required) || 1;
+    const talked = Array.isArray(raw.talkedIds) ? [...new Set(raw.talkedIds)] : [];
+    const prog = def?.type === "talk_set"
+      ? Math.min(req, talked.length)
+      : Math.max(0, Math.min(req, Number(raw.progress) || 0));
+    const status = raw.status === "completed"
+      ? "completed"
+      : (raw.status === "ready" || prog >= req ? "ready" : "active");
+
+    state.quests[questId] = {
+      status,
+      progress: status === "completed" ? req : prog,
+      talkedIds: talked
+    };
+  }
 }
 
 function getQuestDef(questId) {
-  return (typeof QUESTS_DATA !== "undefined" ? QUESTS_DATA : []).find((q) => q.id === questId) || null;
+  return QUESTS_DATA.find((q) => q.id === questId) || null;
 }
 
 function getPlayerQuest(questId) {
@@ -1423,39 +1440,57 @@ function getPlayerQuest(questId) {
   return state.quests[questId] || null;
 }
 
+function isTownVisitedByName(townName) {
+  if (!townName || typeof TOWNS_DATA === "undefined") return false;
+  const townObj = TOWNS_DATA.find((t) => t.name === townName);
+  return Boolean(townObj && state.visitedTowns?.[townObj.id]);
+}
+
 function startQuest(questId) {
   const def = getQuestDef(questId);
   if (!def) return null;
   ensureQuestStateShape();
 
-  let entry = state.quests[questId];
-  if (!entry) {
-    entry = {
-      status: "active",
-      progress: 0,
-      talkedIds: []
-    };
-
-    if (def.type === "visit_town" && def.targetTown && typeof TOWNS_DATA !== "undefined") {
-      const townObj = TOWNS_DATA.find((t) => t.name === def.targetTown);
-      if (townObj && state.visitedTowns?.[townObj.id]) {
-        entry.progress = def.required || 1;
-        entry.status = "ready";
-      }
-    }
-
-    state.quests[questId] = entry;
-    if (typeof showToast === "function") {
-      showToast(`New Quest: ${def.title}`);
-    }
-    if (typeof logEvent === "function") {
-      logEvent(`Started quest "${def.title}" — ${def.desc || ""}`, "#4fd1c5");
-    }
-    if (typeof updateQuestTrackerHud === "function") {
-      updateQuestTrackerHud();
-    }
+  if (state.quests[questId]) {
+    return state.quests[questId];
   }
+
+  const req = Number(def.required) || 1;
+  const entry = {
+    status: "active",
+    progress: 0,
+    talkedIds: []
+  };
+
+  if (def.type === "visit_town" && isTownVisitedByName(def.targetTown)) {
+    entry.progress = req;
+    entry.status = "ready";
+  }
+
+  state.quests[questId] = entry;
+  showToast(`New Quest: ${def.title}`);
+  logEvent(`Started quest "${def.title}" — ${def.desc}`, "#4fd1c5");
+  updateQuestTrackerHud();
   return entry;
+}
+
+function setQuestReadyIfComplete(questId) {
+  const def = getQuestDef(questId);
+  const entry = getPlayerQuest(questId);
+  if (!def || !entry || entry.status !== "active") return false;
+
+  const req = Number(def.required) || 1;
+  if (entry.progress >= req) {
+    entry.status = "ready";
+    const turnInNpc = NPCS_DATA.find((n) => n.id === def.turnInId);
+    showToast(`Quest Ready to Turn In: ${def.title}`);
+    logEvent(
+      `Objective complete for "${def.title}"! Return to ${turnInNpc?.name || def.turnInId}.`,
+      "#f6ad55"
+    );
+    return true;
+  }
+  return false;
 }
 
 function advanceQuestProgress(questId, amount = 1) {
@@ -1463,28 +1498,10 @@ function advanceQuestProgress(questId, amount = 1) {
   const entry = getPlayerQuest(questId);
   if (!def || !entry || entry.status !== "active") return false;
 
-  const target = Number(def.required) || 1;
-  entry.progress = Math.min(target, (Number(entry.progress) || 0) + amount);
-
-  if (entry.progress >= target) {
-    entry.status = "ready";
-    const turnInNpc = typeof NPCS_DATA !== "undefined"
-      ? NPCS_DATA.find((n) => n.id === def.turnInId)
-      : null;
-    if (typeof showToast === "function") {
-      showToast(`Quest Ready to Turn In: ${def.title}`);
-    }
-    if (typeof logEvent === "function") {
-      logEvent(
-        `Objective complete for "${def.title}"! Return to ${turnInNpc?.name || "Cutter"}.`,
-        "#f6ad55"
-      );
-    }
-  }
-
-  if (typeof updateQuestTrackerHud === "function") {
-    updateQuestTrackerHud();
-  }
+  const req = Number(def.required) || 1;
+  entry.progress = Math.min(req, (Number(entry.progress) || 0) + Math.max(0, Number(amount) || 0));
+  setQuestReadyIfComplete(questId);
+  updateQuestTrackerHud();
   return true;
 }
 
@@ -1494,8 +1511,9 @@ function completeAndTurnInQuest(questId) {
   if (!def || !entry || entry.status !== "ready") return false;
 
   entry.status = "completed";
-  const rewards = def.rewards || {};
+  entry.progress = Number(def.required) || 1;
 
+  const rewards = def.rewards || {};
   if (rewards.gold) {
     state.gold = (Number(state.gold) || 0) + Number(rewards.gold);
   }
@@ -1519,88 +1537,108 @@ function completeAndTurnInQuest(questId) {
     });
   }
 
-  const itemObj = typeof ITEMS_DATA !== "undefined"
-    ? ITEMS_DATA.find((i) => i.id === rewards.itemId)
-    : null;
+  const itemObj = ITEMS_DATA.find((i) => i.id === rewards.itemId);
   const rewardParts = [];
   if (rewards.gold) rewardParts.push(`+${rewards.gold}G`);
   if (rewards.xp) rewardParts.push(`+${rewards.xp} XP`);
   if (itemObj) rewardParts.push(`+${rewards.itemQty || 1} ${itemObj.name}`);
   const rewardStr = rewardParts.join(", ");
 
-  if (typeof showToast === "function") {
-    showToast(`Completed: ${def.title}!`);
-  }
-  if (typeof logEvent === "function") {
-    logEvent(
-      `Turned in "${def.title}"${rewardStr ? ` (${rewardStr})` : ""}.`,
-      "#68d391"
-    );
-  }
+  showToast(`Completed: ${def.title}!`);
+  logEvent(`Turned in "${def.title}"${rewardStr ? ` (${rewardStr})` : ""}.`, "#68d391");
 
   if (def.unlocksQuestId) {
     startQuest(def.unlocksQuestId);
   }
-  if (def.unlocksStarterPool && typeof QUESTS_DATA !== "undefined") {
+  if (def.unlocksStarterPool) {
     QUESTS_DATA.filter((q) => q.starterQuest).forEach((sq) => startQuest(sq.id));
   }
 
-  if (typeof updateHudParty === "function") {
-    updateHudParty();
-  }
-  if (typeof updateQuestTrackerHud === "function") {
-    updateQuestTrackerHud();
-  }
+  updateHudParty();
+  updateQuestTrackerHud();
   return true;
 }
 
-// Call this inside openNpcInteraction(npcId) when talking to any NPC
+function syncVisitTownQuests(townName) {
+  if (!townName) return;
+  ensureQuestStateShape();
+  let changed = false;
+  for (const def of QUESTS_DATA) {
+    if (def.type !== "visit_town" || def.targetTown !== townName) continue;
+    const entry = getPlayerQuest(def.id);
+    if (entry && entry.status === "active") {
+      entry.progress = Number(def.required) || 1;
+      setQuestReadyIfComplete(def.id);
+      changed = true;
+    }
+  }
+  if (changed) updateQuestTrackerHud();
+}
+
+function getReadyQuestForNpc(npcId) {
+  ensureQuestStateShape();
+  const npc = NPCS_DATA.find((n) => n.id === npcId);
+  if (npc?.completesQuestId) {
+    const q = getPlayerQuest(npc.completesQuestId);
+    if (q?.status === "ready") return getQuestDef(npc.completesQuestId);
+  }
+  return QUESTS_DATA.find((def) => def.turnInId === npcId && getPlayerQuest(def.id)?.status === "ready") || null;
+}
+
+function getAvailableQuestForNpc(npcId) {
+  ensureQuestStateShape();
+  const npc = NPCS_DATA.find((n) => n.id === npcId);
+  if (npc?.givesQuestId && !getPlayerQuest(npc.givesQuestId)) {
+    return getQuestDef(npc.givesQuestId);
+  }
+  if (npcId === "cutter") {
+    const nextTutId = ["q_tut_1_intros", "q_tut_2_cull_5", "q_tut_3_bind_3"].find((id) => !getPlayerQuest(id));
+    if (nextTutId) return getQuestDef(nextTutId);
+  }
+  return QUESTS_DATA.find((def) => def.giverId === npcId && !def.starterQuest && !getPlayerQuest(def.id)) || null;
+}
+
 function handleCutterQuestDialogue(npc) {
   if (!npc) return null;
   ensureQuestStateShape();
 
-  // 1. Count unique target NPCs spoken to while q_tut_1_intros is active
   const introQuest = getPlayerQuest("q_tut_1_intros");
   const introDef = getQuestDef("q_tut_1_intros");
   if (
     introQuest &&
     introQuest.status === "active" &&
     Array.isArray(introDef?.targetIds) &&
-    introDef.targetIds.includes(npc.id)
+    introDef.targetIds.includes(npc.id) &&
+    !introQuest.talkedIds.includes(npc.id)
   ) {
-    if (!Array.isArray(introQuest.talkedIds)) {
-      introQuest.talkedIds = [];
-    }
-    if (!introQuest.talkedIds.includes(npc.id)) {
-      introQuest.talkedIds.push(npc.id);
-      advanceQuestProgress("q_tut_1_intros", 1);
-    }
+    introQuest.talkedIds.push(npc.id);
+    advanceQuestProgress("q_tut_1_intros", 1);
   }
 
-  // 2. Cutter dialogue & hand-in / hand-out flow
   if (npc.id === "cutter") {
-    const chainIds = ["q_tut_1_intros", "q_tut_2_cull_5", "q_tut_3_bind_3"];
-    for (const qid of chainIds) {
-      const q = getPlayerQuest(qid);
-      const def = getQuestDef(qid);
-      if (q && q.status === "ready") {
-        completeAndTurnInQuest(qid);
-        const lines = Array.isArray(def?.turnInDialogue) && def.turnInDialogue.length
-          ? def.turnInDialogue.join(" ")
-          : `Cutter nods approvingly: "You handled that well. Ready for what comes next?"`;
-        return lines;
-      }
-      if (q && q.status === "active") {
-        return `Cutter: "Still working on ${def?.title || qid} (${q.progress || 0}/${def?.required || 1})."`;
-      }
+    const readyQuest = getReadyQuestForNpc("cutter");
+    if (readyQuest) {
+      const lines = Array.isArray(readyQuest.turnInDialogue) && readyQuest.turnInDialogue.length
+        ? readyQuest.turnInDialogue.join(" ")
+        : `Cutter nods: "You've got the job done. Claim what you earned."`;
+      return lines;
+    }
+
+    const activeTut = ["q_tut_1_intros", "q_tut_2_cull_5", "q_tut_3_bind_3"]
+      .map((id) => ({ id, q: getPlayerQuest(id), def: getQuestDef(id) }))
+      .find((item) => item.q?.status === "active");
+
+    if (activeTut) {
+      const req = Number(activeTut.def?.required) || 1;
+      return `Cutter: "Still working on ${activeTut.def?.title} (${activeTut.q.progress}/${req})."`;
     }
 
     if (!getPlayerQuest("q_tut_1_intros")) {
       startQuest("q_tut_1_intros");
-      return `Cutter: "Welcome out here. Go introduce yourself around town first, then come back to me."`;
+      return `Cutter: "Make the rounds in Havenbrook first so folks know who's watching their backs, then report back here."`;
     }
 
-    return `Cutter: "You've got the basics down—keep pushing out into the towns and wilds."`;
+    return `Cutter: "You've cleared my trials—keep pushing out across the towns and wilds."`;
   }
 
   return null;
@@ -3747,92 +3785,22 @@ function applyDevMapSaveData(raw) {
  * Quest System Engine
  */
 function acceptQuest(questId) {
-  const qDef = QUESTS_DATA.find(q => q.id === questId);
-  if (!qDef) return;
-  if (!state.quests[questId]) {
-    state.quests[questId] = { status: "active", progress: 0 };
-    // Auto-complete visit_town if already visited
-    if (qDef.type === "visit_town") {
-      const tObj = TOWNS_DATA.find(t => t.name === qDef.targetTown);
-      if (tObj && state.visitedTowns[tObj.id]) {
-        state.quests[questId].progress = qDef.required;
-        state.quests[questId].status = "ready";
-      }
-    }
-    logEvent(`Quest Accepted: ${qDef.title}`, "#4fd1c5");
-    showToast(`Accepted Quest: ${qDef.title}`);
-    updateQuestTrackerHud();
-  }
-}
-
-function updateQuestProgress(eventType, payload = {}) {
-  let changed = false;
-  for (const qDef of QUESTS_DATA) {
-    const qState = state.quests[qDef.id];
-    if (!qState || qState.status !== "active") continue;
-
-    if (qDef.type === "talk" && eventType === "talk" && payload.npcId === qDef.targetId) {
-      qState.progress = Math.min(qDef.required, qState.progress + 1);
-      changed = true;
-    } else if (qDef.type === "capture" && eventType === "capture") {
-      qState.progress = Math.min(qDef.required, qState.progress + 1);
-      changed = true;
-    } else if (qDef.type === "visit_town" && eventType === "visit_town" && payload.townName === qDef.targetTown) {
-      qState.progress = Math.min(qDef.required, qState.progress + 1);
-      changed = true;
-    } else if (qDef.type === "defeat_any" && eventType === "defeat") {
-      qState.progress = Math.min(qDef.required, qState.progress + 1);
-      changed = true;
-    } else if (qDef.type === "defeat_high" && eventType === "defeat" && payload.tier === "high") {
-      qState.progress = Math.min(qDef.required, qState.progress + 1);
-      changed = true;
-    }
-
-    if (qState.progress >= qDef.required && qState.status === "active") {
-      qState.status = "ready";
-      const turnInNpc = NPCS_DATA.find(n => n.id === qDef.turnInId);
-      logEvent(`Quest Objective Ready: "${qDef.title}" — Speak with ${turnInNpc?.name || "NPC"}!`, "#f6ad55");
-      showToast(`Quest Ready to Turn In: ${qDef.title}`);
-    }
-  }
-  if (changed) updateQuestTrackerHud();
+  return Boolean(startQuest(questId));
 }
 
 function turnInQuest(questId) {
-  const qDef = QUESTS_DATA.find(q => q.id === questId);
-  const qState = state.quests[questId];
-  if (!qDef || !qState || qState.status !== "ready") return;
-
-  qState.status = "completed";
-  state.gold += qDef.rewards.gold;
-  if (qDef.rewards.itemId) {
-    state.inventory[qDef.rewards.itemId] = (state.inventory[qDef.rewards.itemId] || 0) + (qDef.rewards.itemQty || 1);
-  }
-  state.party.forEach(m => {
-    m.xp += qDef.rewards.xp;
-    while (m.xp >= m.level * 45) {
-      m.xp -= m.level * 45;
-      m.level++;
-      m.maxHp += 6;
-      m.hp = m.maxHp;
-      m.atk += 2;
-      m.def += 2;
-      m.spd += 1;
-    }
-  });
-
-  const itemObj = ITEMS_DATA.find(i => i.id === qDef.rewards.itemId);
-  const rewardStr = `+${qDef.rewards.gold}G, +${qDef.rewards.xp} XP${itemObj ? `, +${qDef.rewards.itemQty} ${itemObj.name}` : ""}`;
-  logEvent(`Quest Completed: ${qDef.title} (${rewardStr})`, "#68d391");
-  showToast(`Completed "${qDef.title}"! ${rewardStr}`);
-  updateHudParty();
-  updateQuestTrackerHud();
+  return completeAndTurnInQuest(questId);
 }
 
 function updateQuestTrackerHud() {
   const box = document.getElementById("quest-tracker-hud");
   if (!box) return;
-  const activeList = QUESTS_DATA.filter(q => state.quests[q.id] && state.quests[q.id].status !== "completed");
+  ensureQuestStateShape();
+
+  const activeList = QUESTS_DATA.filter((q) => {
+    const st = state.quests[q.id];
+    return st && st.status !== "completed";
+  });
 
   if (activeList.length === 0) {
     box.innerHTML = `
@@ -3840,7 +3808,7 @@ function updateQuestTrackerHud() {
         <strong style="color:var(--accent);">Active Quests (0)</strong>
         <button style="padding:2px 7px; font-size:11px;" onclick="openQuestLogModal()">Log</button>
       </div>
-      <div style="color:var(--text-muted); margin-top:4px;">Talk to NPCs across the 5 towns to accept new quests!</div>
+      <div style="color:var(--text-muted); margin-top:4px;">Speak with Cutter in Havenbrook or explore new towns for quests.</div>
     `;
     return;
   }
@@ -3851,21 +3819,25 @@ function updateQuestTrackerHud() {
       <button style="padding:2px 7px; font-size:11px;" onclick="openQuestLogModal()">Full Log (Q)</button>
     </div>
   `;
-  activeList.slice(0, 3).forEach(q => {
+
+  activeList.slice(0, 3).forEach((q) => {
     const st = state.quests[q.id];
-    const turnIn = NPCS_DATA.find(n => n.id === q.turnInId);
+    const turnIn = NPCS_DATA.find((n) => n.id === q.turnInId);
+    const req = Number(q.required) || 1;
+    const isReady = st.status === "ready";
     html += `
       <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:6px 8px; margin-bottom:5px;">
         <div style="display:flex; justify-content:space-between; gap:4px;">
-          <span style="font-weight:700; color:${st.status === "ready" ? "var(--accent-gold)" : "#fff"};">${q.title}</span>
-          <span class="badge ${st.status === "ready" ? "rare" : ""}" style="font-size:10px;">${st.status === "ready" ? "READY" : `${st.progress}/${q.required}`}</span>
+          <span style="font-weight:700; color:${isReady ? "var(--accent-gold)" : "#fff"};">${q.title}</span>
+          <span class="badge ${isReady ? "rare" : ""}" style="font-size:10px;">${isReady ? "READY" : `${st.progress}/${req}`}</span>
         </div>
         <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">
-          ${st.status === "ready" ? `Return to ${turnIn?.name} (${turnIn?.town})` : q.desc}
+          ${isReady ? `Return to ${turnIn?.name || q.turnInId} (${turnIn?.town || q.town})` : q.desc}
         </div>
       </div>
     `;
   });
+
   box.innerHTML = html;
 }
 
@@ -4215,10 +4187,11 @@ function onEnterTile(tx, ty) {
       logEvent(`Discovered Town: ${town.name} (${town.subtitle})!`, "#4fd1c5");
       showToast(`Arrived at ${town.name}!`);
     }
+    syncVisitTownQuests(town.name);
   }
 
   updateHudParty();
-
+  
   const warpKey = `${tx},${ty}`;
   if (DOOR_WARPS[warpKey]) {
     if (!painterActive) {
@@ -4813,34 +4786,46 @@ function travelToTown(townId) {
 }
 
 function openQuestLogModal() {
+  ensureQuestStateShape();
   document.getElementById("main-modal-title").textContent = "Odyssey Quest Log";
   let html = `<div class="grid-cards">`;
-  QUESTS_DATA.forEach(q => {
+
+  QUESTS_DATA.forEach((q) => {
     const st = state.quests[q.id];
-    const status = st ? st.status : "available";
-    const giver = NPCS_DATA.find(n => n.id === q.giverId);
-    const turnIn = NPCS_DATA.find(n => n.id === q.turnInId);
-    const rewardItem = ITEMS_DATA.find(i => i.id === q.rewards.itemId);
+    const status = st ? st.status : "locked";
+    const giver = NPCS_DATA.find((n) => n.id === q.giverId);
+    const turnIn = NPCS_DATA.find((n) => n.id === q.turnInId);
+    const rewardItem = ITEMS_DATA.find((i) => i.id === q.rewards?.itemId);
+    const req = Number(q.required) || 1;
+
+    const badgeText = status === "completed"
+      ? "COMPLETED"
+      : status === "ready"
+      ? "TURN IN"
+      : status === "active"
+      ? `${st.progress}/${req}`
+      : "NOT STARTED";
+
+    const badgeClass = status === "ready" ? "rare" : status === "completed" ? "" : "danger";
 
     html += `
       <div class="item-card">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <strong style="font-size:14px;">${q.title}</strong>
-            <span class="badge ${status === "ready" ? "rare" : status === "completed" ? "" : "danger"}">
-              ${status === "completed" ? "COMPLETED" : status === "ready" ? "TURN IN" : status === "active" ? `${st.progress}/${q.required}` : "AVAILABLE"}
-            </span>
+            <span class="badge ${badgeClass}">${badgeText}</span>
           </div>
-          <div style="font-size:11.5px; color:var(--accent); margin-top:3px;">${q.town} &bull; Giver: ${giver?.name}</div>
+          <div style="font-size:11.5px; color:var(--accent); margin-top:3px;">${q.town} &bull; Giver: ${giver?.name || q.giverId}</div>
           <p style="font-size:12px; color:var(--text-muted); margin:6px 0;">${q.desc}</p>
           <div style="font-size:11.5px; color:var(--accent-gold);">
-            Reward: ${q.rewards.gold}G, ${q.rewards.xp} XP${rewardItem ? `, ${q.rewards.itemQty}x ${rewardItem.name}` : ""}
+            Reward: ${q.rewards?.gold || 0}G, ${q.rewards?.xp || 0} XP${rewardItem ? `, ${q.rewards.itemQty || 1}x ${rewardItem.name}` : ""}
           </div>
         </div>
-        <div style="font-size:11px; color:#cbd5e0;">Turn-in: <b>${turnIn?.name}</b> (${turnIn?.town})</div>
+        <div style="font-size:11px; color:#cbd5e0;">Turn-in: <b>${turnIn?.name || q.turnInId}</b> (${turnIn?.town || q.town})</div>
       </div>
     `;
   });
+
   html += `</div>`;
   document.getElementById("main-modal-body").innerHTML = html;
   document.getElementById("main-modal").classList.add("active");
@@ -4867,69 +4852,43 @@ function triggerNiceEncounter() {
   showToast(enc.text);
 }
 
- 
-
 function openNpcInteraction(npcId) {
-  const npc = NPCS_DATA.find(n => n.id === npcId);
+  const npc = NPCS_DATA.find((n) => n.id === npcId);
   if (!npc) return;
 
-
-  const cutterReply = typeof handleCutterQuestDialogue === "function"
-    ? handleCutterQuestDialogue(npc)
-    : null;
-
+  ensureQuestStateShape();
+  const questDialogueLine = handleCutterQuestDialogue(npc);
   const spriteUrl = getSingleSpriteDataUrl(npc.spriteId || npc.id, 0);
   document.getElementById("main-modal-title").textContent = `${npc.name} — ${npc.role} (${npc.town})`;
 
-  // Check Quest Give / Turn-In prompts
   let questBannerHtml = "";
-  const completeQuestId = npc.completesQuestId || (
-    npc.id === "cutter"
-      ? ["q_tut_1_intros", "q_tut_2_cull_5", "q_tut_3_bind_3"].find(
-          qid => state.quests[qid]?.status === "ready"
-        )
-      : null
-  );
-
-  if (completeQuestId && state.quests[completeQuestId]?.status === "ready") {
-    const qDef = QUESTS_DATA.find(q => q.id === completeQuestId);
-    if (qDef) {
-      questBannerHtml += `
-        <div style="background:rgba(246,173,85,0.14); border:1px solid var(--accent-gold); border-radius:10px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <strong style="color:var(--accent-gold);">Quest Ready to Complete: ${qDef.title}</strong>
-            <div style="font-size:12px; color:var(--text-main);">${qDef.desc}</div>
-          </div>
-          <button class="gold" onclick="turnInQuest('${qDef.id}'); openNpcInteraction('${npc.id}');">Claim Reward</button>
+  const readyQuest = getReadyQuestForNpc(npc.id);
+  if (readyQuest) {
+    questBannerHtml += `
+      <div style="background:rgba(246,173,85,0.14); border:1px solid var(--accent-gold); border-radius:10px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <strong style="color:var(--accent-gold);">Quest Ready to Complete: ${readyQuest.title}</strong>
+          <div style="font-size:12px; color:var(--text-main);">${readyQuest.desc}</div>
         </div>
-      `;
-    }
+        <button class="gold" onclick="turnInQuest('${readyQuest.id}'); openNpcInteraction('${npc.id}');">Claim Reward</button>
+      </div>
+    `;
   }
 
-  const giveQuestId = npc.givesQuestId || (
-    npc.id === "cutter"
-      ? ["q_tut_1_intros", "q_tut_2_cull_5", "q_tut_3_bind_3"].find(
-          qid => !state.quests[qid]
-        )
-      : null
-  );
-
-  if (giveQuestId && !state.quests[giveQuestId]) {
-    const qDef = QUESTS_DATA.find(q => q.id === giveQuestId);
-    if (qDef) {
-      questBannerHtml += `
-        <div style="background:rgba(79,209,197,0.12); border:1px solid var(--accent); border-radius:10px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <strong style="color:var(--accent);">New Quest Available: ${qDef.title}</strong>
-            <div style="font-size:12px; color:var(--text-main);">${qDef.desc}</div>
-          </div>
-          <button class="primary" onclick="acceptQuest('${qDef.id}'); openNpcInteraction('${npc.id}');">Accept Quest</button>
+  const availQuest = getAvailableQuestForNpc(npc.id);
+  if (availQuest) {
+    questBannerHtml += `
+      <div style="background:rgba(79,209,197,0.12); border:1px solid var(--accent); border-radius:10px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <strong style="color:var(--accent);">New Quest Available: ${availQuest.title}</strong>
+          <div style="font-size:12px; color:var(--text-main);">${availQuest.desc}</div>
         </div>
-      `;
-    }
+        <button class="primary" onclick="acceptQuest('${availQuest.id}'); openNpcInteraction('${npc.id}');">Accept Quest</button>
+      </div>
+    `;
   }
 
-  const spokenLine = cutterReply || npc.dialogue?.[0] || npc.greeting;
+  const spokenLine = questDialogueLine || npc.dialogue?.[0] || npc.greeting;
 
   let contentHtml = `
     <div style="display:flex; gap:14px; align-items:center; background:#1a2330; padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid #2e3e52;">
@@ -4943,9 +4902,9 @@ function openNpcInteraction(npcId) {
   `;
 
   if (npc.shopCategory) {
-    const stock = ITEMS_DATA.filter(it => it.category === npc.shopCategory);
+    const stock = ITEMS_DATA.filter((it) => it.category === npc.shopCategory);
     contentHtml += `<div class="grid-cards">`;
-    stock.forEach(item => {
+    stock.forEach((item) => {
       const owned = state.inventory[item.id] || 0;
       const icon = processedSprites[item.id]?.dataUrl || "";
       contentHtml += `
@@ -4992,7 +4951,7 @@ function openNpcInteraction(npcId) {
     `;
   } else if (npc.service === "oddities") {
     contentHtml += `<h3 style="margin:4px 0 10px; font-size:15px;">Sell Monster Drops</h3><div class="grid-cards">`;
-    DROPS_DATA.forEach(drop => {
+    DROPS_DATA.forEach((drop) => {
       const qty = state.drops[drop.id] || 0;
       const icon = processedSprites[drop.id]?.dataUrl || "";
       contentHtml += `
@@ -5011,7 +4970,7 @@ function openNpcInteraction(npcId) {
     });
     contentHtml += `</div>`;
   } else if (npc.service === "collector") {
-    const boundCount = state.party.filter(m => !m.isLead).length;
+    const boundCount = state.party.filter((m) => !m.isLead).length;
     contentHtml += `
       <div style="text-align:center; padding:14px;">
         <p style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">
