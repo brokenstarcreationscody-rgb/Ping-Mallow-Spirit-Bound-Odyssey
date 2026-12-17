@@ -1557,13 +1557,156 @@ function setQuestReadyIfComplete(questId) {
   return false;
 }
 
-function advanceQuestProgress(questId, amount = 1) {
+function advanceQuestProgress(questId, amount = 1, meta = {}) {
   const def = getQuestDef(questId);
   const entry = getPlayerQuest(questId);
   if (!def || !entry || entry.status !== "active") return false;
 
   const req = Number(def.required) || 1;
-  entry
+
+  if (def.type === "talk_set" && meta.npcId) {
+    const targets = Array.isArray(def.targetIds) ? def.targetIds : [];
+    if (!targets.includes(meta.npcId)) return false;
+    if (!entry.talkedIds.includes(meta.npcId)) {
+      entry.talkedIds.push(meta.npcId);
+    }
+    entry.progress = Math.min(req, entry.talkedIds.length);
+  } else {
+    entry.progress = Math.min(req, (Number(entry.progress) || 0) + (Number(amount) || 1));
+  }
+
+  setQuestReadyIfComplete(questId);
+  updateQuestTrackerHud();
+  return true;
+}
+
+function syncVisitTownQuests(townName) {
+  if (!townName) return;
+  ensureQuestStateShape();
+  QUESTS_DATA.forEach((def) => {
+    if (def.type === "visit_town" && def.targetTown === townName) {
+      const entry = getPlayerQuest(def.id);
+      if (entry && entry.status === "active") {
+        entry.progress = Math.max(entry.progress, Number(def.required) || 1);
+        setQuestReadyIfComplete(def.id);
+      }
+    }
+  });
+  updateQuestTrackerHud();
+}
+
+function getReadyQuestForNpc(npcId) {
+  ensureQuestStateShape();
+  return QUESTS_DATA.find((q) => q.turnInId === npcId && state.quests[q.id]?.status === "ready") || null;
+}
+
+function getAvailableQuestForNpc(npcId) {
+  ensureQuestStateShape();
+  const tut1Done = state.quests["q_tut_1_intros"]?.status === "completed";
+  const guild3Done = state.quests["q_guild_3_sell_jar"]?.status === "completed";
+
+  return QUESTS_DATA.find((q) => {
+    if (q.giverId !== npcId) return false;
+    if (state.quests[q.id]) return false;
+    if (q.id === "q_tut_1_intros") return true;
+    if (q.starterQuest) return tut1Done || guild3Done;
+    return false;
+  }) || null;
+}
+
+function handleCutterQuestDialogue(npc) {
+  if (!npc) return null;
+  ensureQuestStateShape();
+
+  const tut1 = state.quests["q_tut_1_intros"];
+  if (tut1 && tut1.status === "active") {
+    const def1 = getQuestDef("q_tut_1_intros");
+    if (Array.isArray(def1?.targetIds) && def1.targetIds.includes(npc.id)) {
+      advanceQuestProgress("q_tut_1_intros", 1, { npcId: npc.id });
+    }
+  }
+
+  if (npc.id === "cutter") {
+    if (!state.quests["q_tut_1_intros"]) {
+      startQuest("q_tut_1_intros");
+    }
+    const activeQuest = QUESTS_DATA.find((q) => {
+      const st = state.quests[q.id];
+      return st && st.status !== "completed" && (q.giverId === "cutter" || q.turnInId === "cutter");
+    });
+    if (activeQuest) {
+      const st = state.quests[activeQuest.id];
+      if (st.status === "ready" && Array.isArray(activeQuest.turnInDialogue) && activeQuest.turnInDialogue.length) {
+        return activeQuest.turnInDialogue.join(" ");
+      }
+      return `${activeQuest.storyBeat || ""} (${st.progress}/${activeQuest.required || 1})`.trim();
+    }
+  }
+
+  const activeForNpc = QUESTS_DATA.find((q) => {
+    const st = state.quests[q.id];
+    return st && st.status !== "completed" && (q.giverId === npc.id || q.turnInId === npc.id);
+  });
+  if (activeForNpc) {
+    const st = state.quests[activeForNpc.id];
+    if (st.status === "ready" && Array.isArray(activeForNpc.turnInDialogue) && activeForNpc.turnInDialogue.length) {
+      return activeForNpc.turnInDialogue.join(" ");
+    }
+    if (activeForNpc.activeDialogue) return activeForNpc.activeDialogue;
+  }
+
+  return null;
+}
+
+function completeAndTurnInQuest(questId) {
+  const def = getQuestDef(questId);
+  const entry = getPlayerQuest(questId);
+  if (!def || !entry || entry.status !== "ready") return false;
+
+  entry.status = "completed";
+  entry.progress = Number(def.required) || 1;
+
+  const rewards = def.rewards || {};
+  if (rewards.gold) state.gold = (Number(state.gold) || 0) + Number(rewards.gold);
+
+  if (rewards.itemId) {
+    const qty = Number(rewards.itemQty) || 1;
+    state.inventory[rewards.itemId] = (Number(state.inventory[rewards.itemId]) || 0) + qty;
+  }
+
+  if (rewards.drops && typeof rewards.drops === "object") {
+    state.drops = state.drops || {};
+    for (const [dropId, qty] of Object.entries(rewards.drops)) {
+      state.drops[dropId] = (Number(state.drops[dropId]) || 0) + (Number(qty) || 1);
+    }
+  }
+
+  if (rewards.xp) {
+    const xpPer = Math.max(5, Math.round(Number(rewards.xp) / Math.max(1, state.party.length)));
+    state.party.forEach((ally) => {
+      ally.xp = (Number(ally.xp) || 0) + xpPer;
+      while (ally.xp >= ally.level * 45) {
+        ally.xp -= ally.level * 45;
+        ally.level += 1;
+        ally.maxHp += 6;
+        ally.hp = ally.maxHp;
+        ally.atk += 2;
+        ally.def += 2;
+        ally.spd += 1;
+      }
+    });
+  }
+
+  if (def.unlocksQuestId) {
+    startQuest(def.unlocksQuestId);
+  }
+
+  updateHudParty();
+  updateQuestTrackerHud();
+  showToast(`Quest Completed: ${def.title}!`);
+  logEvent(`Completed "${def.title}" and claimed rewards!`, "#68d391");
+  return true;
+}
 
 const NICE_ENCOUNTERS_DATA = [
   { id: "gorgonette", name: "Gorgonette", color: "#9f7aea", giftItem: "Reliquary Charm", gold: 25, buff: "Warding Aura (+20% Def)", text: "Gorgonette braids a protective charm from stone-blossoms and gifts it to you!" },
