@@ -1240,8 +1240,8 @@ const NPCS_DATA = [
   // --- Duskhollow ---
   { id: "vesper", name: "Vesper", species: "Demon-Warding Supplies", town: "Duskhollow", role: "Demon-Warding Supplies", title: "Demon-Warding Supplies", x: 65, y: 12, color: "#9f7aea", spriteId: "barnaby", shopCategory: "warding", dialogue: ["Duskhollow stands on the edge of the Blightfen tombs.", "Barnaby sent word you might come. Help banish 3 high-tier spirits in Blightfen!"], greeting: "Duskhollow stands on the edge of the Blightfen tombs." },
   { id: "mordecai", name: "Mordecai", species: "Healer", town: "Duskhollow", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 73, y: 12, color: "#a0aec0", spriteId: "tusker", service: "healer", dialogue: ["Even in the gloom of Duskhollow, our sanctuary brazier restores weary spirits."], greeting: "Even in the gloom of Duskhollow, our sanctuary brazier restores weary spirits." },
-  { id: "npc_slot_21", name: "NPC Slot 21", species: "Quest", town: "Duskhollow", role: "Quest", title: "Quest", x: 69, y: 14, color: "#d6bcfa", spriteId: "npc_slot_21", dialogue: ["Unassigned quest NPC slot #21 in Duskhollow."], greeting: "Unassigned quest NPC slot #21 in Duskhollow." },
-  { id: "npc_slot_38", name: "NPC Slot 38", species: "Quest", town: "Duskhollow", role: "Quest", title: "Quest", x: 72, y: 16, color: "#d6bcfa", spriteId: "npc_slot_38", dialogue: ["Unassigned quest NPC slot #38 in Duskhollow."], greeting: "Unassigned quest NPC slot #38 in Duskhollow." },
+  { id: "maren", name: "Maren", species: "Quest", town: "Duskhollow", role: "Gravekeeper", title: "Gravekeeper", x: 69, y: 14, color: "#d6bcfa", spriteId: "maren", dialogue: ["Folks from Duskhollow have been going missing every time someone wanders near the fenced graveyard.", "If you two are heading down into that crypt, keep your guards up."], greeting: "Careful near the graveyard—people who go looking around the tombs don't always come back." },
+  { id: "reliquary_sovereign", name: "Reliquary Sovereign", species: "Boss", town: "Duskhollow", role: "Crypt Boss", title: "Boss", x: 72, y: 16, color: "#f56565", spriteId: "reliquary_sovereign", bossId: "reliquary_sovereign", isBossNpc: true, dialogue: ["The bones in this crypt keep their own counsel. Leave before you join them."], greeting: "The bones in this crypt keep their own counsel. Leave before you join them." },
 
   // --- Ashspire Crag ---
   { id: "cinder", name: "Cinder", species: "Hunting Gear & Traps", town: "Ashspire Crag", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 78, y: 41, color: "#ed8936", spriteId: "fizz", shopCategory: "hunting", dialogue: ["Welcome to Ashspire Crag! My whetstones and traps are tempered in volcanic ash.", "Defeat 4 crag monsters and bring Cinder Ash to prove your mettle!"], greeting: "Welcome to Ashspire Crag! My whetstones and traps are tempered in volcanic ash." },
@@ -1459,6 +1459,42 @@ const QUESTS_DATA = [
     targetTown: "Ashspire Crag",
     required: 1,
     rewards: { gold: 155, xp: 125, itemId: "blade_oil_whetstone", itemQty: 1 }
+  },
+  {
+    id: "q_dusk_graveyard_investigate",
+    title: "Missing by the Graveyard",
+    town: "Duskhollow",
+    giverId: "maren",
+    turnInId: "maren",
+    unlocksQuestId: "q_dusk_sovereign_hunt",
+    desc: "Townspeople have gone missing near the fenced graveyard. Investigate the graveyard and crypt, then report back to Maren.",
+    type: "investigate_crypt",
+    required: 1,
+    storyBeat: "Maren: \"We've had people in town go missing every time someone goes to the graveyard. You guys should go investigate.\"",
+    activeDialogue: "Maren: \"Check the fenced graveyard and see what's down there—just watch your backs.\"",
+    turnInDialogue: [
+      "Ping: \"We investigated and found an opening into a crypt—there's a Reliquary Sovereign roaming around down there surrounded by piles of bones.\"",
+      "Maren: \"A Reliquary Sovereign in the crypt... Do you think you two can try and take care of it?\""
+    ],
+    rewards: { gold: 90, xp: 100, itemId: "consecrated_salt", itemQty: 2 }
+  },
+  {
+    id: "q_dusk_sovereign_hunt",
+    title: "Sovereign of the Crypt",
+    town: "Duskhollow",
+    giverId: "maren",
+    turnInId: "maren",
+    prereq: "q_dusk_graveyard_investigate",
+    desc: "Return to the crypt, confront the Reliquary Sovereign in dialogue, and defeat or bind it—then report back to Maren.",
+    type: "defeat_reliquary_sovereign",
+    required: 1,
+    storyBeat: "Maren: \"If that Reliquary Sovereign is behind the disappearances in the crypt, see if you can put an end to it.\"",
+    activeDialogue: "Maren: \"Head back down into the crypt, talk to the Reliquary Sovereign, and take it down if you can.\"",
+    turnInDialogue: [
+      "Ping: \"The crypt is cleared—the Reliquary Sovereign won't be dragging anyone else down into the dark.\"",
+      "Maren: \"Duskhollow owes you two. Take this—and keep an eye on the crypt if its essence ever stirs again.\""
+    ],
+    rewards: { gold: 220, xp: 240, itemId: "sovereign_elixir", itemQty: 1 }
   }
 ];
 
@@ -1608,9 +1644,10 @@ function getAvailableQuestForNpc(npcId) {
   return QUESTS_DATA.find((q) => {
     if (q.giverId !== npcId) return false;
     if (state.quests[q.id]) return false;
-    if (q.id === "q_tut_1_intros") return true;
+    if (q.prereq && state.quests[q.prereq]?.status !== "completed") return false;
+    if (q.id === "q_tut_1_intros") return false; // Cutter auto-starts q_tut_1_intros on talk
     if (q.starterQuest) return tut1Done || guild3Done;
-    return false;
+    return true;
   }) || null;
 }
 
@@ -1627,7 +1664,7 @@ function handleCutterQuestDialogue(npc) {
   }
 
   if (npc.id === "cutter") {
-    if (!state.quests["q_tut_1_intros"]) {
+    if (!state.quests["q_tut_1_intros"] && state.quests["q_tut_1_intros"] !== undefined ? false : !Object.values(state.quests).some((q) => q.status === "active" || q.status === "ready")) {
       startQuest("q_tut_1_intros");
     }
     const activeQuest = QUESTS_DATA.find((q) => {
@@ -1697,7 +1734,8 @@ function completeAndTurnInQuest(questId) {
     });
   }
 
-  if (def.unlocksQuestId) {
+  // Only auto-start the next quest when explicitly marked autoChain: true
+  if (def.unlocksQuestId && def.autoChain === true) {
     startQuest(def.unlocksQuestId);
   }
 
@@ -1706,6 +1744,69 @@ function completeAndTurnInQuest(questId) {
   showToast(`Quest Completed: ${def.title}!`);
   logEvent(`Completed "${def.title}" and claimed rewards!`, "#68d391");
   return true;
+}
+
+const RELIQUARY_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
+
+function ensureBossRespawnShape() {
+  if (!state.bossRespawns || typeof state.bossRespawns !== "object" || Array.isArray(state.bossRespawns)) {
+    state.bossRespawns = {};
+  }
+  for (const [bossId, entry] of Object.entries(state.bossRespawns)) {
+    if (!entry || typeof entry !== "object") {
+      delete state.bossRespawns[bossId];
+      continue;
+    }
+    state.bossRespawns[bossId] = {
+      defeatedAt: Number(entry.defeatedAt) || 0,
+      respawnUntil: Number(entry.respawnUntil) || 0
+    };
+  }
+}
+
+function getBossRespawnRemainingMs(bossId) {
+  ensureBossRespawnShape();
+  const until = state.bossRespawns[bossId]?.respawnUntil || 0;
+  return Math.max(0, until - Date.now());
+}
+
+function isBossOnCooldown(bossId) {
+  return getBossRespawnRemainingMs(bossId) > 0;
+}
+
+function formatCooldownRemaining(ms) {
+  const totalSec = Math.max(1, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+}
+
+function startBossRespawnCooldown(bossId, cooldownMs = RELIQUARY_COOLDOWN_MS) {
+  ensureBossRespawnShape();
+  const now = Date.now();
+  state.bossRespawns[bossId] = {
+    defeatedAt: now,
+    respawnUntil: now + cooldownMs
+  };
+}
+
+function canFightReliquarySovereign() {
+  ensureQuestStateShape();
+  const huntState = state.quests["q_dusk_sovereign_hunt"]?.status;
+  return huntState === "active" || huntState === "ready" || huntState === "completed";
+}
+
+function triggerReliquarySovereignBattle() {
+  if (isBossOnCooldown("reliquary_sovereign")) {
+    showToast(`Reliquary Sovereign returns in ${formatCooldownRemaining(getBossRespawnRemainingMs("reliquary_sovereign"))}.`);
+    return false;
+  }
+  if (!canFightReliquarySovereign()) {
+    showToast("Investigate the graveyard and speak with Maren first.");
+    return false;
+  }
+  closeMainModal();
+  return triggerQuestBossBattle("q_dusk_sovereign_hunt");
 }
 
 const NICE_ENCOUNTERS_DATA = [
@@ -1775,11 +1876,11 @@ const MINI_BOSSES_DATA = [
 
 // 5 Quest-Only Bosses (excluded from general wild & mini-boss pools)
 const QUEST_BOSSES_DATA = [
-  { id: "boss_01", questId: "q_briar_spores", name: "Elder Mycelium", levelOffset: 5, hp: 130, atk: 21, def: 16, spd: 12, drop: "Ooze Core", color: "#68d391", bonusGold: 95, bonusXp: 70 },
-  { id: "boss_02", questId: "q_suncrest_tide", name: "Tidebreaker Kracken", levelOffset: 6, hp: 145, atk: 23, def: 17, spd: 13, drop: "Shadow Fang", color: "#4fd1c5", bonusGold: 115, bonusXp: 85 },
-  { id: "boss_03", questId: "q_dusk_warding", name: "Vesper's Hexlord", levelOffset: 6, hp: 150, atk: 24, def: 18, spd: 14, drop: "Ectoplasm", color: "#b794f4", bonusGold: 125, bonusXp: 90 },
-  { id: "boss_04", questId: "q_dusk_banish", name: "Reliquary Sovereign", levelOffset: 7, hp: 165, atk: 25, def: 19, spd: 15, drop: "Ectoplasm", color: "#9f7aea", bonusGold: 145, bonusXp: 105 },
-  { id: "boss_05", questId: "q_ashspire_forge", name: "Caldera Ironclad", levelOffset: 8, hp: 185, atk: 27, def: 22, spd: 13, drop: "Cinder Ash", color: "#f56565", bonusGold: 175, bonusXp: 125 }
+  { id: "boss_01", questId: "q_briar_spores", name: "Elder Mycelium", levelOffset: 10, hp: 165, atk: 25, def: 16, spd: 12, drop: "Ooze Core", color: "#68d391", bonusGold: 95, bonusXp: 70 },
+  { id: "boss_02", questId: "q_suncrest_tide", name: "Tidebreaker Kracken", levelOffset: 10, hp: 165, atk: 25, def: 17, spd: 13, drop: "Shadow Fang", color: "#4fd1c5", bonusGold: 115, bonusXp: 85 },
+  { id: "boss_03", questId: "q_dusk_warding", name: "Vesper's Hexlord", levelOffset: 10, hp: 165, atk: 25, def: 18, spd: 14, drop: "Ectoplasm", color: "#b794f4", bonusGold: 125, bonusXp: 90 },
+  { id: "boss_04", questId: "q_dusk_sovereign_hunt", name: "Reliquary Sovereign", levelOffset: 10, hp: 50, atk: 15, def: 14, spd: 6, drop: "sovereigns_reliquary_core", color: "#9f7aea", bonusGold: 145, bonusXp: 105 },
+  { id: "boss_05", questId: "q_ashspire_forge", name: "Caldera Ironclad", levelOffset: 10, hp: 165, atk: 25, def: 22, spd: 13, drop: "Cinder Ash", color: "#f56565", bonusGold: 175, bonusXp: 125 }
 ];
 
 const ALL_MONSTERS = [...WILD_MONSTER_POOL, ...MINI_BOSSES_DATA, ...QUEST_BOSSES_DATA];
@@ -4000,6 +4101,55 @@ function nudgeStep(dx, dy) {
 
 const npcRuntimeState = {};
 
+const NPC_ROAM_PATTERNS = {
+  loop_left_wide: [
+    { dx: -3, dy: 0 },
+    { dx: -3, dy: -3 },
+    { dx: -3, dy: 0 },
+    { dx: 3, dy: 0 }
+  ],
+  cross_down_right: [
+    { dx: 0, dy: 5 },
+    { dx: 0, dy: 0 },
+    { dx: 3, dy: 0 },
+    { dx: 0, dy: 0 }
+  ],
+  rect_sweep: [
+    { dx: 4, dy: 0 },
+    { dx: 4, dy: 2 },
+    { dx: 0, dy: 2 },
+    { dx: 0, dy: 0 }
+  ],
+  box_cw: [
+    { dx: 0, dy: -3 },
+    { dx: 3, dy: 0 },
+    { dx: 3, dy: 3 },
+    { dx: 0, dy: 3 }
+  ],
+  pace_lr: [
+    { dx: -4, dy: 0 },
+    { dx: 4, dy: 0 }
+  ]
+};
+
+const NPC_PATTERN_KEYS = Object.keys(NPC_ROAM_PATTERNS);
+
+function isStationaryShopNpc(npc) {
+  return Boolean(npc.isBossNpc);
+}
+
+function getNpcPatternKey(npc) {
+  if (npc.roamPattern && NPC_ROAM_PATTERNS[npc.roamPattern]) {
+    return npc.roamPattern;
+  }
+  let hash = 0;
+  const str = String(npc.id || npc.name || "");
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return NPC_PATTERN_KEYS[hash % NPC_PATTERN_KEYS.length];
+}
+
 function getNpcRuntime(npc) {
   const isInt = Boolean(activeInteriorId);
   const homeTx = isInt && Number.isFinite(npc.interiorX) ? npc.interiorX : npc.x;
@@ -4012,6 +4162,9 @@ function getNpcRuntime(npc) {
       scopeKey,
       homeTx,
       homeTy,
+      patternKey: getNpcPatternKey(npc),
+      patternIndex: 0,
+      stuckTries: 0,
       px: homeTx * TILE_SIZE + TILE_SIZE / 2,
       py: homeTy * TILE_SIZE + TILE_SIZE / 2,
       targetTx: homeTx,
@@ -4020,7 +4173,7 @@ function getNpcRuntime(npc) {
       animTimer: 0,
       animFrame: 0,
       moving: false,
-      waitTimer: 0.6 + Math.random() * 2.4
+      waitTimer: 0.5 + Math.random() * 3.0
     };
     npcRuntimeState[npc.id] = rt;
   }
@@ -4031,7 +4184,6 @@ function updateNpcs(dt) {
   if (isAnyOverlayOpen()) return;
 
   const visibleNpcs = NPCS_DATA.filter(npc => (npc.interiorId || null) === activeInteriorId);
-  const roamRadius = activeInteriorId ? 2 : 3;
 
   visibleNpcs.forEach(npc => {
     const rt = getNpcRuntime(npc);
@@ -4051,6 +4203,12 @@ function updateNpcs(dt) {
       return;
     }
 
+    if (isStationaryShopNpc(npc)) {
+      rt.moving = false;
+      rt.animFrame = 0;
+      return;
+    }
+
     if (rt.moving) {
       const goalX = rt.targetTx * TILE_SIZE + TILE_SIZE / 2;
       const goalY = rt.targetTy * TILE_SIZE + TILE_SIZE / 2;
@@ -4064,7 +4222,7 @@ function updateNpcs(dt) {
         rt.py = goalY;
         rt.moving = false;
         rt.animFrame = 0;
-        rt.waitTimer = 1.4 + Math.random() * 2.8;
+        rt.waitTimer = 0.6 + Math.random() * 2.2;
       } else {
         rt.px += (dx / dist) * speed * dt;
         rt.py += (dy / dist) * speed * dt;
@@ -4081,26 +4239,37 @@ function updateNpcs(dt) {
     rt.waitTimer -= dt;
     if (rt.waitTimer > 0) return;
 
+    const pattern = NPC_ROAM_PATTERNS[rt.patternKey] || NPC_ROAM_PATTERNS.pace_lr;
+    const rawOffset = pattern[rt.patternIndex % pattern.length];
+    const scale = activeInteriorId ? 0.4 : 1;
+    const destTx = rt.homeTx + Math.trunc(rawOffset.dx * scale);
+    const destTy = rt.homeTy + Math.trunc(rawOffset.dy * scale);
+
     const curTx = Math.floor(rt.px / TILE_SIZE);
     const curTy = Math.floor(rt.py / TILE_SIZE);
-    const dirs = [
-      { dx: 0, dy: 1, dir: 0 },
-      { dx: 0, dy: -1, dir: 1 },
-      { dx: -1, dy: 0, dir: 2 },
-      { dx: 1, dy: 0, dir: 3 }
-    ];
 
-    const validSteps = dirs.filter(d => {
-      const ntx = curTx + d.dx;
-      const nty = curTy + d.dy;
-      if (Math.abs(ntx - rt.homeTx) > roamRadius || Math.abs(nty - rt.homeTy) > roamRadius) return false;
+    if (curTx === destTx && curTy === destTy) {
+      rt.patternIndex = (rt.patternIndex + 1) % pattern.length;
+      rt.stuckTries = 0;
+      rt.waitTimer = 1.2 + Math.random() * 2.6;
+      if (Math.random() < 0.5) rt.dir = Math.floor(Math.random() * 4);
+      return;
+    }
+
+    const stepCandidates = [];
+    if (destTx !== curTx) stepCandidates.push({ dx: Math.sign(destTx - curTx), dy: 0 });
+    if (destTy !== curTy) stepCandidates.push({ dx: 0, dy: Math.sign(destTy - curTy) });
+    if (Math.abs(destTy - curTy) > Math.abs(destTx - curTx)) stepCandidates.reverse();
+
+    const ptx = Math.floor(state.player.x / TILE_SIZE);
+    const pty = Math.floor(state.player.y / TILE_SIZE);
+
+    const chosen = stepCandidates.find(s => {
+      const ntx = curTx + s.dx;
+      const nty = curTy + s.dy;
       if (!isTileWalkable(ntx, nty)) return false;
       if (isDoorTile(ntx, nty) || DOOR_WARPS[`${ntx},${nty}`]) return false;
-
-      const ptx = Math.floor(state.player.x / TILE_SIZE);
-      const pty = Math.floor(state.player.y / TILE_SIZE);
       if (ntx === ptx && nty === pty) return false;
-
       const occupied = visibleNpcs.some(other => {
         if (other.id === npc.id) return false;
         const ort = getNpcRuntime(other);
@@ -4109,17 +4278,21 @@ function updateNpcs(dt) {
       return !occupied;
     });
 
-    if (validSteps.length > 0) {
-      const pick = validSteps[Math.floor(Math.random() * validSteps.length)];
-      rt.targetTx = curTx + pick.dx;
-      rt.targetTy = curTy + pick.dy;
-      rt.dir = pick.dir;
+    if (chosen) {
+      rt.targetTx = curTx + chosen.dx;
+      rt.targetTy = curTy + chosen.dy;
+      rt.dir = chosen.dx !== 0 ? (chosen.dx < 0 ? 2 : 3) : (chosen.dy < 0 ? 1 : 0);
       rt.moving = true;
+      rt.stuckTries = 0;
       rt.animTimer = 0;
       rt.animFrame = 1;
     } else {
-      rt.dir = Math.floor(Math.random() * 4);
-      rt.waitTimer = 1.5 + Math.random() * 2.0;
+      rt.stuckTries++;
+      if (rt.stuckTries >= 4) {
+        rt.patternIndex = (rt.patternIndex + 1) % pattern.length;
+        rt.stuckTries = 0;
+      }
+      rt.waitTimer = 1.0 + Math.random() * 1.2;
     }
   });
 }
@@ -4443,6 +4616,9 @@ function renderOverworld() {
   // Depth-sort visible NPCs for current zone/room, Mallow, and Ping
   const drawables = [];
   NPCS_DATA.filter(npc => (npc.interiorId || null) === activeInteriorId).forEach(npc => {
+    if (npc.isBossNpc && typeof isBossOnCooldown === "function" && isBossOnCooldown(npc.bossId || npc.id)) {
+      return;
+    }
     const rt = getNpcRuntime(npc);
     let questMark = "";
     if (npc.completesQuestId && state.quests[npc.completesQuestId]?.status === "ready") {
@@ -4657,7 +4833,7 @@ window.addEventListener("mouseup", () => {
 function resetDefaultOverworld() {
   BAKED_MAP_STATE && (BAKED_MAP_STATE.base = null);
   buildOverworldMap();
-  showToast("Overworld restored to default 5-town layout.");
+  showToast("Overworld restored to default 10-town layout.");
 }
 
 const DEFAULT_NPC_COORDS = Object.fromEntries(
@@ -4760,7 +4936,7 @@ function resetNpcPositions() {
     delete npcRuntimeState[n.id];
   });
   populatePainterNpcSelect();
-  showToast("Reset all 16 NPC positions to defaults.");
+  showToast(`Reset all ${NPCS_DATA.length} NPC positions to defaults.`);
 }
 
 /**
@@ -4785,6 +4961,9 @@ function triggerInteraction() {
 
   const visibleNpcs = NPCS_DATA.filter(npc => (npc.interiorId || null) === activeInteriorId);
   for (const npc of visibleNpcs) {
+    if (npc.isBossNpc && typeof isBossOnCooldown === "function" && isBossOnCooldown(npc.bossId || npc.id)) {
+      continue;
+    }
     const rt = getNpcRuntime(npc);
     if (Math.hypot(px - rt.px, py - rt.py) <= TILE_SIZE * 1.55) {
       openNpcInteraction(npc.id);
@@ -4812,10 +4991,10 @@ function triggerInteraction() {
 }
 
 function openWaystoneModal() {
-  document.getElementById("main-modal-title").textContent = "5 Connected Towns — Waystone & Regional Atlas";
+  document.getElementById("main-modal-title").textContent = "10 Connected Towns — Waystone & Regional Atlas";
   let html = `
     <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
-      All 5 towns are linked by overland roads and bridges. You can walk between them freely or fast-travel to any discovered town hub.
+      All 10 towns are linked by overland roads and bridges. You can walk between them freely or fast-travel to any discovered town hub.
     </p>
     <div class="grid-cards">
   `;
@@ -4929,7 +5108,23 @@ function openNpcInteraction(npcId) {
   if (!npc) return;
 
   ensureQuestStateShape();
-  const questDialogueLine = handleCutterQuestDialogue(npc);
+  if (typeof ensureBossRespawnShape === "function") {
+    ensureBossRespawnShape();
+  }
+
+  const isReliquary = npc.id === "reliquary_sovereign" || npc.bossId === "reliquary_sovereign";
+  let triggeredFirstSighting = false;
+
+  if (isReliquary) {
+    const invQuest = state.quests["q_dusk_graveyard_investigate"];
+    if (invQuest && invQuest.status === "active") {
+      invQuest.progress = 1;
+      triggeredFirstSighting = true;
+      setQuestReadyIfComplete("q_dusk_graveyard_investigate");
+      updateQuestTrackerHud();
+    }
+  }
+
   const spriteUrl = getSingleSpriteDataUrl(npc.spriteId || npc.id, 0);
   document.getElementById("main-modal-title").textContent = `${npc.name} — ${npc.role} (${npc.town})`;
 
@@ -4960,7 +5155,10 @@ function openNpcInteraction(npcId) {
     `;
   }
 
-  const spokenLine = questDialogueLine || npc.dialogue?.[0] || npc.greeting;
+  const questDialogueLine = handleCutterQuestDialogue(npc);
+  const spokenLine = triggeredFirstSighting
+    ? "You spot the Reliquary Sovereign stalking among piles of bone in the crypt. Head back to Maren in Duskhollow to report what you found."
+    : (questDialogueLine || npc.dialogue?.[0] || npc.greeting);
 
   let contentHtml = `
     <div style="display:flex; gap:14px; align-items:center; background:#1a2330; padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid #2e3e52;">
@@ -5051,6 +5249,42 @@ function openNpcInteraction(npcId) {
         <button class="gold" onclick="openCollectorGuildModal()">Open Monster Collector Guild</button>
       </div>
     `;
+  }
+
+  if (npc.isBossNpc) {
+    const bossKey = npc.bossId || npc.id;
+    const remMs = typeof getBossRespawnRemainingMs === "function" ? getBossRespawnRemainingMs(bossKey) : 0;
+    const unlocked = typeof canFightReliquarySovereign === "function" ? canFightReliquarySovereign() : true;
+
+    if (remMs > 0) {
+      contentHtml += `
+        <div style="text-align:center; padding:14px;">
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">
+            The crypt falls quiet. The ${npc.name} will reform in <b>${formatCooldownRemaining(remMs)}</b>.
+          </p>
+          <button disabled>Respawning (${formatCooldownRemaining(remMs)})</button>
+        </div>
+      `;
+    } else if (!unlocked) {
+      contentHtml += `
+        <div style="text-align:center; padding:14px;">
+          <p style="font-size:13.5px; color:var(--text-muted); margin:0;">
+            ${triggeredFirstSighting
+              ? `Report your findings to <b>Maren</b> in Duskhollow so she can send you back to fight the ${npc.name}.`
+              : `Investigate the graveyard and speak with <b>Maren</b> in Duskhollow before fighting the ${npc.name}.`}
+          </p>
+        </div>
+      `;
+    } else {
+      contentHtml += `
+        <div style="text-align:center; padding:14px;">
+          <p style="font-size:13.5px; color:var(--danger); margin-bottom:12px;">
+            ${npc.name} stirs amidst piles of bone (Lv.${getLeadLevel() + 10}). Ready to battle?
+          </p>
+          <button class="danger" onclick="triggerReliquarySovereignBattle()">Fight ${npc.name}</button>
+        </div>
+      `;
+    }
   }
 
   document.getElementById("main-modal-body").innerHTML = contentHtml;
@@ -5486,24 +5720,38 @@ function openPartyModal() {
   html += `</div>`;
 
   const seenCount = Object.keys(state.discoveredMonsters).length;
-  html += `<h3 style="font-size:15px; margin:6px 0 10px;">Monster Bestiary (${seenCount} / ${ALL_MONSTERS.length} Encountered)</h3><div class="grid-cards">`;
-  ALL_MONSTERS.forEach(m => {
-    const seen = state.discoveredMonsters[m.id];
-    const icon = getSingleSpriteDataUrl(m.id, 0) || processedSprites[m.id]?.dataUrl || "";
-    html += `
-      <div class="item-card" style="opacity:${seen ? 1 : 0.55};">
-        <div class="item-card-top">
-          <img src="${icon}" alt="${m.name}" />
-          <div>
-            <div style="font-weight:700; font-size:13.5px;">${m.name}</div>
-            <span class="badge ${m.tier === "high" ? "danger" : ""}">${m.tier === "high" ? "High-Level" : "Low-Level"}</span>
-            <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Drop: ${m.drop}</div>
-          </div>
+html += `<h3 style="font-size:15px; margin:6px 0 10px;">Monster Bestiary (${seenCount} / ${ALL_MONSTERS.length} Encountered)</h3><div class="grid-cards">`;
+
+ALL_MONSTERS.forEach(m => {
+  const seen = state.discoveredMonsters[m.id];
+  const icon = getSingleSpriteDataUrl(m.id, 0) || processedSprites[m.id]?.dataUrl || "";
+
+  let rankLabel = "Normal";
+  let badgeClass = "";
+
+  if (m.kind === "boss" || m.role === "boss" || /^boss_/i.test(m.id)) {
+    rankLabel = "Boss";
+    badgeClass = "danger";
+  } else if (m.kind === "miniboss" || m.role === "miniboss" || /^mini/i.test(m.id)) {
+    rankLabel = "Mini";
+    badgeClass = "warn"; // or "" if you don't have a warn badge style
+  }
+
+  html += `
+    <div class="item-card" style="opacity:${seen ? 1 : 0.55};">
+      <div class="item-card-top">
+        <img src="${icon}" alt="${m.name}" />
+        <div>
+          <div style="font-weight:700; font-size:13.5px;">${m.name}</div>
+          <span class="badge ${badgeClass}">${rankLabel}</span>
+          <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Drop: ${m.drop}</div>
         </div>
       </div>
-    `;
-  });
-  html += `</div>`;
+    </div>
+  `;
+});
+
+html += `</div>`;
 
   document.getElementById("main-modal-body").innerHTML = html;
   document.getElementById("main-modal").classList.add("active");
@@ -5738,8 +5986,11 @@ function battlePlayerAttack(useSkill) {
   const foe = battle.enemy;
 
   const atkBuff = (state.activeBuff?.atkMult || 1);
-  const rawAtk = (ally.atk + battle.tempAtk) * atkBuff * (useSkill ? 1.4 : 1.0);
-  const dmg = Math.max(3, Math.round(rawAtk - foe.def * 0.45 + (Math.random() * 4 - 2)));
+  const mult = useSkill ? 1.45 : 1.0;
+  const rawAtk = (ally.atk + battle.tempAtk) * atkBuff * mult;
+
+  const reduction = foe.def / (foe.def + 50);
+  const dmg = Math.max(1, Math.round(rawAtk * (1 - reduction * 0.75) + (Math.random() * 4 - 2)));
 
   foe.hp = Math.max(0, foe.hp - dmg);
   appendBattleLog(`${ally.name} uses ${useSkill ? (ally.skillName || "Spirit Strike") : "Attack"} for ${dmg} damage!`);
@@ -5750,6 +6001,59 @@ function battlePlayerAttack(useSkill) {
   }
   renderBattleUI();
   setTimeout(battleEnemyTurn, 380);
+}
+
+function battleEnemyTurn() {
+  if (!battle) return;
+  const foe = battle.enemy;
+  const ally = state.party[battle.activeIdx];
+
+  if (foe.stunnedTurns > 0) {
+    foe.stunnedTurns--;
+    appendBattleLog(`${foe.name} is stunned and misses its turn!`, "#faf089");
+    renderBattleUI();
+    return;
+  }
+
+  const defBuff = state.activeBuff?.defMult || 1;
+  const effDef = (ally.def + battle.tempDef) * defBuff;
+  const dmg = Math.max(2, Math.round(foe.atk - effDef * 0.45 + (Math.random() * 4 - 2)));
+  ally.hp = Math.max(0, ally.hp - dmg);
+  appendBattleLog(`${foe.name} attacks ${ally.name} for ${dmg} damage!`, "#fc8181");
+
+  if (ally.hp <= 0) {
+    if (ally.isLead) {
+      appendBattleLog(`${ally.name} was knocked out, but retreats safely as a Lead!`, "#f6ad55");
+      logEvent(`${ally.name} was KO'd in battle (safe Lead).`, "#f6ad55");
+    } else {
+      appendBattleLog(`PERMADEATH: Bound monster ${ally.name} fell to 0 HP and was permanently lost!`, "#fc8181");
+      logEvent(`PERMADEATH: ${ally.name} perished in battle and is lost forever.`, "#fc8181");
+      state.party.splice(battle.activeIdx, 1);
+      if (state.party.length && !state.party.some(m => m.uid === state.battleLeadUid)) {
+        state.battleLeadUid = state.party[0].uid;
+      }
+    }
+
+    const nextAlive = state.party.findIndex(m => m.hp > 0);
+    if (nextAlive === -1) {
+      state.party.forEach(m => { if (m.isLead) m.hp = 1; });
+      state.player.x = 12 * TILE_SIZE + TILE_SIZE / 2;
+      state.player.y = 7 * TILE_SIZE + TILE_SIZE / 2;
+      state.trail = [];
+      updateHudParty();
+      showToast("Leads retreated safely to Havenbrook Town!");
+      endBattle();
+      return;
+    } else {
+      battle.activeIdx = nextAlive;
+      battle.participants.add(state.party[nextAlive].uid);
+      battle.tempAtk = 0;
+      battle.tempDef = 0;
+    }
+  }
+
+  updateHudParty();
+  renderBattleUI();
 }
 
 function executeBattleItem(item) {
@@ -5834,6 +6138,17 @@ function battleThrowSnare(alreadyConsumed = false) {
     if (typeof advanceQuestProgress === "function") {
       advanceQuestProgress("q_tut_3_bind_3", 1);
     }
+
+    const isReliquaryBoss = foe.id === "boss_04" || foe.questId === "q_dusk_sovereign_hunt" || foe.name === "Reliquary Sovereign";
+    if (isReliquaryBoss) {
+      if (typeof advanceQuestProgress === "function") {
+        advanceQuestProgress("q_dusk_sovereign_hunt", 1);
+      }
+      if (typeof startBossRespawnCooldown === "function") {
+        startBossRespawnCooldown("reliquary_sovereign");
+      }
+    }
+
     updateHudParty();
     logEvent(`Bound ${foe.isRareHue ? "Rare-Hue " : ""}${foe.name} to your party!`, "#f6ad55");
     showToast(`Captured ${foe.name}!`);
@@ -5845,65 +6160,24 @@ function battleThrowSnare(alreadyConsumed = false) {
   }
 }
 
-function battleEnemyTurn() {
-  if (!battle) return;
-  const foe = battle.enemy;
-  const ally = state.party[battle.activeIdx];
-
-  if (foe.stunnedTurns > 0) {
-    foe.stunnedTurns--;
-    appendBattleLog(`${foe.name} is stunned and misses its turn!`, "#faf089");
-    renderBattleUI();
-    return;
-  }
-
-  const defBuff = state.activeBuff?.defMult || 1;
-  const effDef = (ally.def + battle.tempDef) * defBuff;
-  const dmg = Math.max(2, Math.round(foe.atk - effDef * 0.45 + (Math.random() * 4 - 2)));
-  ally.hp = Math.max(0, ally.hp - dmg);
-  appendBattleLog(`${foe.name} attacks ${ally.name} for ${dmg} damage!`, "#fc8181");
-
-  if (ally.hp <= 0) {
-    if (ally.isLead) {
-      appendBattleLog(`${ally.name} was knocked out, but retreats safely as a Lead!`, "#f6ad55");
-      logEvent(`${ally.name} was KO'd in battle (safe Lead).`, "#f6ad55");
-    } else {
-      appendBattleLog(`PERMADEATH: Bound monster ${ally.name} fell to 0 HP and was permanently lost!`, "#fc8181");
-      logEvent(`PERMADEATH: ${ally.name} perished in battle and is lost forever.`, "#fc8181");
-      state.party.splice(battle.activeIdx, 1);
-      if (!state.party.some(m => m.uid === state.battleLeadUid)) {
-        state.battleLeadUid = state.party[0].uid;
-      }
-    }
-
-    const nextAlive = state.party.findIndex(m => m.hp > 0);
-    if (nextAlive === -1) {
-      state.party.forEach(m => { if (m.isLead) m.hp = 1; });
-      state.player.x = 12 * TILE_SIZE + TILE_SIZE / 2;
-      state.player.y = 7 * TILE_SIZE + TILE_SIZE / 2;
-      state.trail = [];
-      updateHudParty();
-      showToast("Leads retreated safely to Havenbrook Town!");
-      endBattle();
-      return;
-    } else {
-      battle.activeIdx = nextAlive;
-      battle.participants.add(state.party[nextAlive].uid);
-      battle.tempAtk = 0;
-      battle.tempDef = 0;
-    }
-  }
-
-  updateHudParty();
-  renderBattleUI();
-}
-
 function handleBattleVictory() {
   if (!battle || !battle.enemy) return;
   const foe = battle.enemy;
   const kindBonusGold = foe.kind === "boss" ? 55 : foe.kind === "miniboss" ? 25 : 0;
   const goldEarned = 16 + foe.level * 3 + (foe.isRareHue ? 30 : 0) + kindBonusGold + (foe.bonusGold || 0);
   state.gold = (Number(state.gold) || 0) + goldEarned;
+
+  const isReliquaryBoss = foe.id === "boss_04" || foe.questId === "q_dusk_sovereign_hunt" || foe.name === "Reliquary Sovereign";
+  if (isReliquaryBoss) {
+    state.drops = state.drops || {};
+    state.drops.sovereigns_reliquary_core = (Number(state.drops.sovereigns_reliquary_core) || 0) + 1;
+    if (typeof advanceQuestProgress === "function") {
+      advanceQuestProgress("q_dusk_sovereign_hunt", 1);
+    }
+    if (typeof startBossRespawnCooldown === "function") {
+      startBossRespawnCooldown("reliquary_sovereign");
+    }
+  }
 
   const dropObj = typeof DROPS_DATA !== "undefined"
     ? DROPS_DATA.find(d => d.name === foe.drop || d.id === foe.drop)
@@ -6007,7 +6281,7 @@ let studioTileSearch = "";
 const STUDIO_CATEGORIES = [
   { id: "tiles_500", label: "500-Tile Sheets (0–499)" },
   { id: "leads", label: "Leads (2)", items: LEADS_DATA },
-  { id: "npcs", label: "NPCs (24)", items: NPCS_DATA },
+  { id: "npcs", label: "NPCs", items: NPCS_DATA },
   { id: "nice", label: "Nice Encounters (7)", items: NICE_ENCOUNTERS_DATA },
   { id: "wild_mon", label: "Wild Monsters (40)", items: WILD_MONSTER_POOL },
   { id: "mini_boss", label: "Mini Bosses (7)", items: MINI_BOSSES_DATA },
@@ -6429,7 +6703,7 @@ window.onload = async function () {
   updateHudParty();
   updateQuestTrackerHud();
 
-  logEvent("Spawned in Havenbrook at (12, 7)! Explore 5 connected towns & 16 residents.", "#4fd1c5");
+  logEvent(`Spawned in Havenbrook at (12, 7)! Explore 10 connected towns & ${NPCS_DATA.length} residents.`, "#4fd1c5");
   logEvent("Press M for Asset Studio (load 0–99..400–499 sheets), G for Map Painter, Q for Quests.", "#f6ad55");
 
   requestAnimationFrame(gameLoop);
