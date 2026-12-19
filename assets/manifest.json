@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "exportedAt": "2026-12-18T03:28:31.423Z",
+  "exportedAt": "2026-12-19T01:52:23.920Z",
   "chromaKeyStripped": true,
   "tileSize": 256,
   "sheets": {
@@ -83,8 +83,8 @@
       "file": "assets/sprites/characters/npc_slot_24.png",
       "isWalkSheet": true
     },
-    "npc_slot_36": {
-      "file": "assets/sprites/characters/npc_slot_36.png",
+    "osric": {
+      "file": "assets/sprites/characters/osric.png",
       "isWalkSheet": true
     },
     "marina": {
@@ -155,8 +155,8 @@
       "file": "assets/sprites/characters/npc_slot_26.png",
       "isWalkSheet": true
     },
-    "npc_slot_40": {
-      "file": "assets/sprites/characters/npc_slot_40.png",
+    "astrid": {
+      "file": "assets/sprites/characters/astrid.png",
       "isWalkSheet": true
     },
     "thorn_trader": {
@@ -235,8 +235,216 @@
       "file": "assets/sprites/characters/npc_slot_34.png",
       "isWalkSheet": true
     },
-    "npc_slot_44": {
-      "file": "assets/sprites/characters/npc_slot_44.png",
+    "malakor": {
+      "file": "assets/sprites/characters/malakor.png",
+      "isWalkSheet": true
+    },
+    "mon_01_walk": {
+      "file": "assets/sprites/monsters/mon_01_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_02_walk": {
+      "file": "assets/sprites/monsters/mon_02_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_03_walk": {
+      "file": "assets/sprites/monsters/mon_03_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_04_walk": {
+      "file": "assets/sprites/monsters/mon_04_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_05_walk": {
+      "file": "assets/sprites/monsters/mon_05_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_06_walk": {
+      "file": "assets/sprites/monsters/mon_06_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_07_walk": {
+      "file": "assets/sprites/monsters/mon_07_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_08_walk": {
+      "file": "assets/sprites/monsters/mon_08_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_09_walk": {
+      "file": "assets/sprites/monsters/mon_09_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_10_walk": {
+      "file": "assets/sprites/monsters/mon_10_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_11_walk": {
+      "file": "assets/sprites/monsters/mon_11_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_12_walk": {
+      "file": "assets/sprites/monsters/mon_12_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_13_walk": {
+      "file": "assets/sprites/monsters/mon_13_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_14_walk": {
+      "file": "assets/sprites/monsters/mon_14_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_15_walk": {
+      "file": "assets/sprites/monsters/mon_15_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_16_walk": {
+      "file": "assets/sprites/monsters/mon_16_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_17_walk": {
+      "file": "assets/sprites/monsters/mon_17_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_18_walk": {
+      "file": "assets/sprites/monsters/mon_18_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_19_walk": {
+      "file": "assets/sprites/monsters/mon_19_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_20_walk": {
+      "file": "assets/sprites/monsters/mon_20_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_21_walk": {
+      "file": "assets/sprites/monsters/mon_21_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_22_walk": {
+      "file": "assets/sprites/monsters/mon_22_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_23_walk": {
+      "file": "assets/sprites/monsters/mon_23_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_24_walk": {
+      "file": "assets/sprites/monsters/mon_24_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_25_walk": {
+      "file": "assets/sprites/monsters/mon_25_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_26_walk": {
+      "file": "assets/sprites/monsters/mon_26_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_27_walk": {
+      "file": "assets/sprites/monsters/mon_27_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_28_walk": {
+      "file": "assets/sprites/monsters/mon_28_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_29_walk": {
+      "file": "assets/sprites/monsters/mon_29_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_30_walk": {
+      "file": "assets/sprites/monsters/mon_30_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_31_walk": {
+      "file": "assets/sprites/monsters/mon_31_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_32_walk": {
+      "file": "assets/sprites/monsters/mon_32_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_33_walk": {
+      "file": "assets/sprites/monsters/mon_33_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_34_walk": {
+      "file": "assets/sprites/monsters/mon_34_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_35_walk": {
+      "file": "assets/sprites/monsters/mon_35_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_36_walk": {
+      "file": "assets/sprites/monsters/mon_36_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_37_walk": {
+      "file": "assets/sprites/monsters/mon_37_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_38_walk": {
+      "file": "assets/sprites/monsters/mon_38_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_39_walk": {
+      "file": "assets/sprites/monsters/mon_39_walk.png",
+      "isWalkSheet": true
+    },
+    "mon_40_walk": {
+      "file": "assets/sprites/monsters/mon_40_walk.png",
+      "isWalkSheet": true
+    },
+    "mini_01_walk": {
+      "file": "assets/sprites/monsters/mini_01_walk.png",
+      "isWalkSheet": true
+    },
+    "mini_02_walk": {
+      "file": "assets/sprites/monsters/mini_02_walk.png",
+      "isWalkSheet": true
+    },
+    "mini_03_walk": {
+      "file": "assets/sprites/monsters/mini_03_walk.png",
+      "isWalkSheet": true
+    },
+    "mini_04_walk": {
+      "file": "assets/sprites/monsters/mini_04_walk.png",
+      "isWalkSheet": true
+    },
+    "mini_05_walk": {
+      "file": "assets/sprites/monsters/mini_05_walk.png",
+      "isWalkSheet": true
+    },
+    "mini_06_walk": {
+      "file": "assets/sprites/monsters/mini_06_walk.png",
+      "isWalkSheet": true
+    },
+    "mini_07_walk": {
+      "file": "assets/sprites/monsters/mini_07_walk.png",
+      "isWalkSheet": true
+    },
+    "boss_01_walk": {
+      "file": "assets/sprites/monsters/boss_01_walk.png",
+      "isWalkSheet": true
+    },
+    "boss_02_walk": {
+      "file": "assets/sprites/monsters/boss_02_walk.png",
+      "isWalkSheet": true
+    },
+    "boss_03_walk": {
+      "file": "assets/sprites/monsters/boss_03_walk.png",
+      "isWalkSheet": true
+    },
+    "boss_04_walk": {
+      "file": "assets/sprites/monsters/boss_04_walk.png",
+      "isWalkSheet": true
+    },
+    "boss_05_walk": {
+      "file": "assets/sprites/monsters/boss_05_walk.png",
       "isWalkSheet": true
     },
     "mon_01": {
@@ -549,9 +757,9 @@
     },
     "mini_05": {
       "atlas": "monsters",
-      "x": 1024,
+      "x": 1056,
       "y": 1280,
-      "w": 256,
+      "w": 192,
       "h": 256
     },
     "mini_06": {
@@ -848,149 +1056,156 @@
       "w": 128,
       "h": 128
     },
-    "ember_flare_bomb": {
+    "reliquary_binding_seal": {
       "atlas": "items",
       "x": 512,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "ember_flare_bomb": {
+      "atlas": "items",
+      "x": 640,
       "y": 384,
       "w": 128,
       "h": 128
     },
     "master_snare_rig": {
       "atlas": "items",
-      "x": 640,
+      "x": 768,
       "y": 384,
       "w": 128,
       "h": 128
     },
     "apex_lure_censer": {
       "atlas": "items",
-      "x": 768,
+      "x": 896,
       "y": 384,
       "w": 128,
       "h": 128
     },
     "bones": {
       "atlas": "items",
-      "x": 896,
-      "y": 384,
+      "x": 0,
+      "y": 512,
       "w": 128,
       "h": 128
     },
     "ectoplasm": {
       "atlas": "items",
-      "x": 0,
+      "x": 128,
       "y": 512,
       "w": 128,
       "h": 128
     },
     "monster_pelt": {
       "atlas": "items",
-      "x": 128,
+      "x": 256,
       "y": 512,
       "w": 128,
       "h": 128
     },
     "venom_gland": {
       "atlas": "items",
-      "x": 256,
+      "x": 384,
       "y": 512,
       "w": 128,
       "h": 128
     },
     "cinder_ash": {
       "atlas": "items",
-      "x": 384,
+      "x": 512,
       "y": 512,
       "w": 128,
       "h": 128
     },
     "shadow_fang": {
       "atlas": "items",
-      "x": 512,
+      "x": 640,
       "y": 512,
       "w": 128,
       "h": 128
     },
     "ooze_core": {
       "atlas": "items",
-      "x": 640,
+      "x": 768,
       "y": 512,
       "w": 128,
       "h": 128
     },
     "wardens_bell_clapper": {
       "atlas": "items",
-      "x": 768,
+      "x": 896,
       "y": 512,
       "w": 128,
       "h": 128
     },
     "bogheart_moss": {
       "atlas": "items",
-      "x": 896,
-      "y": 512,
-      "w": 128,
-      "h": 128
-    },
-    "ember_glass_shard": {
-      "atlas": "items",
       "x": 0,
       "y": 640,
       "w": 128,
       "h": 128
     },
-    "grave_iron_spur": {
+    "ember_glass_shard": {
       "atlas": "items",
       "x": 128,
       "y": 640,
       "w": 128,
       "h": 128
     },
-    "alpha_mane_clasp": {
+    "grave_iron_spur": {
       "atlas": "items",
       "x": 256,
       "y": 640,
       "w": 128,
       "h": 128
     },
-    "venom_crystal_fang": {
+    "alpha_mane_clasp": {
       "atlas": "items",
       "x": 384,
       "y": 640,
       "w": 128,
       "h": 128
     },
-    "spore_crown_mycelium": {
+    "venom_crystal_fang": {
       "atlas": "items",
       "x": 512,
       "y": 640,
       "w": 128,
       "h": 128
     },
-    "leviathan_scale_plate": {
+    "spore_crown_mycelium": {
       "atlas": "items",
       "x": 640,
       "y": 640,
       "w": 128,
       "h": 128
     },
-    "hexlords_soul_gem": {
+    "leviathan_scale_plate": {
       "atlas": "items",
       "x": 768,
       "y": 640,
       "w": 128,
       "h": 128
     },
-    "sovereigns_reliquary_core": {
+    "hexlords_soul_gem": {
       "atlas": "items",
       "x": 896,
       "y": 640,
       "w": 128,
       "h": 128
     },
-    "caldera_heartstone": {
+    "sovereigns_reliquary_core": {
       "atlas": "items",
       "x": 0,
+      "y": 768,
+      "w": 128,
+      "h": 128
+    },
+    "caldera_heartstone": {
+      "atlas": "items",
+      "x": 128,
       "y": 768,
       "w": 128,
       "h": 128
