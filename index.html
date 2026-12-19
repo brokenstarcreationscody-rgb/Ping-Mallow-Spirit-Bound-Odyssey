@@ -1013,6 +1013,28 @@ async function collectPackedAssetFiles(onlyCustom = false) {
     ...(typeof QUEST_BOSSES_DATA !== "undefined" ? QUEST_BOSSES_DATA : []),
     ...(typeof NICE_ENCOUNTERS_DATA !== "undefined" ? NICE_ENCOUNTERS_DATA : [])
   ];
+
+  const seenWalkIds = new Set();
+  for (const mon of monsterCandidates) {
+    if (!mon) continue;
+    const walkKey = mon.walkSpriteId || mon.walkSheetId || (processedSprites[`${mon.id}_walk`] ? `${mon.id}_walk` : null);
+    if (!walkKey || seenWalkIds.has(walkKey)) continue;
+    seenWalkIds.add(walkKey);
+    if (onlyCustom && !rawCustomDataUrls[walkKey]) continue;
+
+    const sp = processedSprites[walkKey];
+    if (!sp || !sp.canvas || !sp.isWalkSheet) continue;
+    const blob = await canvasToPngBlob(sp.canvas);
+    if (!blob) continue;
+
+    const walkPath = `sprites/monsters/${walkKey}.png`;
+    files.push({ path: walkPath, blob });
+    manifest.sprites[walkKey] = {
+      file: `assets/${walkPath}`,
+      isWalkSheet: true
+    };
+  }
+
   const monsterItems = gatherSpriteItems(monsterCandidates, onlyCustom);
   const monstersPacked = packSpriteAtlas("monsters", monsterItems, 256, 256, 8);
   if (monstersPacked.canvas) {
@@ -1148,7 +1170,7 @@ async function exportCleanAssetFolder() {
         for (const sub of parts) {
           dir = await dir.getDirectoryHandle(sub, { create: true });
         }
-        const fileHandle = await dir.getDirectoryHandle(fileName, { create: true });
+        const fileHandle = await dir.getFileHandle(fileName, { create: true });
         const writable = await fileHandle.createWritable();
         await writable.write(entry.blob);
         await writable.close();
@@ -1228,7 +1250,7 @@ const NPCS_DATA = [
   { id: "thornton", name: "Thornton", species: "Healer", town: "Briarwood Hollow", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 18, y: 46, color: "#b7791f", spriteId: "tusker", service: "healer", dialogue: ["Keep to the lantern posts when mist rolls through Briarwood.", "Sit by my cedar hearth—I'll patch your team right up."], greeting: "Sit by my cedar hearth—I'll patch your team right up." },
   { id: "npc_slot_19", name: "NPC Slot 19", species: "Quest", town: "Briarwood Hollow", role: "Quest", title: "Quest", x: 13, y: 48, color: "#9ae6b4", spriteId: "npc_slot_19", dialogue: ["Unassigned quest NPC slot #19 in Briarwood Hollow."], greeting: "Unassigned quest NPC slot #19 in Briarwood Hollow." },
   { id: "npc_slot_24", name: "NPC Slot 24", species: "Quest", town: "Briarwood Hollow", role: "Quest", title: "Quest", x: 15, y: 47, color: "#faf089", spriteId: "npc_slot_24", dialogue: ["Unassigned quest NPC slot #24 in Briarwood Hollow."], greeting: "Unassigned quest NPC slot #24 in Briarwood Hollow." },
-  { id: "npc_slot_36", name: "NPC Slot 36", species: "Quest", town: "Briarwood Hollow", role: "Quest", title: "Quest", x: 17, y: 49, color: "#faf089", spriteId: "npc_slot_36", dialogue: ["Unassigned quest NPC slot #36 in Briarwood Hollow."], greeting: "Unassigned quest NPC slot #36 in Briarwood Hollow." },
+  { id: "osric", name: "Osric", species: "Relic Crafter", town: "Briarwood Hollow", role: "Relic Crafter", title: "Relic Crafter", x: 17, y: 49, color: "#f6e05e", spriteId: "npc_slot_36", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["Bring me sovereign cores, charms, and spirit jars—I can fuse them into relics that hold a monster's bond."], greeting: "Bring me sovereign cores, charms, and spirit jars—I can fuse them into relics that hold a monster's bond." },
 
   // --- Suncrest Shore ---
   { id: "marina", name: "Marina", species: "Food & Provisions", town: "Suncrest Shore", role: "Food & Provisions", title: "Food & Provisions", x: 45, y: 46, color: "#38b2ac", spriteId: "pippin", shopCategory: "food", dialogue: ["Fresh sea-salt skewers and harbor rations straight off the pier!", "If you're exploring Suncrest Shore, clear out 3 coastal monsters menacing our docks."], greeting: "Fresh sea-salt skewers and harbor rations straight off the pier!" },
@@ -1254,7 +1276,7 @@ const NPCS_DATA = [
   { id: "frost_healer", name: "Juniper", species: "Healer", town: "Frostpine Ridge", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 131, y: 12, color: "#68d391", spriteId: "tusker", service: "healer", dialogue: ["Warm yourself by the pine embers—Ping, Mallow, and your team can rest here anytime."], greeting: "Warm yourself by the pine embers—Ping, Mallow, and your team can rest here anytime." },
   { id: "npc_slot_25", name: "NPC Slot 25", species: "Quest", town: "Frostpine Ridge", role: "Quest", title: "Quest", x: 112, y: 14, color: "#90cdf4", spriteId: "npc_slot_25", dialogue: ["Unassigned quest NPC slot #25 in Frostpine Ridge."], greeting: "Unassigned quest NPC slot #25 in Frostpine Ridge." },
   { id: "npc_slot_26", name: "NPC Slot 26", species: "Quest", town: "Frostpine Ridge", role: "Quest", title: "Quest", x: 116, y: 15, color: "#bee3f8", spriteId: "npc_slot_26", dialogue: ["Unassigned quest NPC slot #26 in Frostpine Ridge."], greeting: "Unassigned quest NPC slot #26 in Frostpine Ridge." },
-  { id: "npc_slot_40", name: "NPC Slot 40", species: "Quest", town: "Frostpine Ridge", role: "Quest", title: "Quest", x: 114, y: 18, color: "#bee3f8", spriteId: "npc_slot_40", dialogue: ["Unassigned quest NPC slot #40 in Frostpine Ridge."], greeting: "Unassigned quest NPC slot #40 in Frostpine Ridge." },
+  { id: "astrid", name: "Astrid", species: "Relic Crafter", town: "Frostpine Ridge", role: "Relic Crafter", title: "Relic Crafter", x: 114, y: 18, color: "#bee3f8", spriteId: "npc_slot_40", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["Frost tempers metal, and sovereign cores hold oaths. Step up if you have relics to forge."], greeting: "Frost tempers metal, and sovereign cores hold oaths. Step up if you have relics to forge." },
 
   // --- Thornwick Crossing ---
   { id: "thorn_trader", name: "Rowan", species: "Hunting Gear & Traps", town: "Thornwick Crossing", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 123, y: 50, color: "#f6ad55", spriteId: "fizz", shopCategory: "hunting", dialogue: ["Traps, lures, and whetstones—all stocked for travelers crossing the eastern roads."], greeting: "Traps, lures, and whetstones—all stocked for travelers crossing the eastern roads." },
@@ -1282,7 +1304,7 @@ const NPCS_DATA = [
   { id: "cinder_odd", name: "Vex", species: "Coin & Oddity Buddy", town: "Cinderfall Bastion", role: "Coin & Oddity Buddy", title: "Coin & Oddity Buddy", x: 131, y: 84, color: "#d69e2e", spriteId: "puddles", service: "oddities", dialogue: ["Ash, fangs, cores, or rare trophies—bring them here for a fair payout."], greeting: "Ash, fangs, cores, or rare trophies—bring them here for a fair payout." },
   { id: "npc_slot_33", name: "NPC Slot 33", species: "Quest", town: "Cinderfall Bastion", role: "Quest", title: "Quest", x: 114, y: 78, color: "#feb2b2", spriteId: "npc_slot_33", dialogue: ["Unassigned quest NPC slot #33 in Cinderfall Bastion."], greeting: "Unassigned quest NPC slot #33 in Cinderfall Bastion." },
   { id: "npc_slot_34", name: "NPC Slot 34", species: "Quest", town: "Cinderfall Bastion", role: "Quest", title: "Quest", x: 118, y: 79, color: "#fed7d7", spriteId: "npc_slot_34", dialogue: ["Unassigned quest NPC slot #34 in Cinderfall Bastion."], greeting: "Unassigned quest NPC slot #34 in Cinderfall Bastion." },
-  { id: "npc_slot_44", name: "NPC Slot 44", species: "Quest", town: "Cinderfall Bastion", role: "Quest", title: "Quest", x: 116, y: 82, color: "#fed7d7", spriteId: "npc_slot_44", dialogue: ["Unassigned quest NPC slot #44 in Cinderfall Bastion."], greeting: "Unassigned quest NPC slot #44 in Cinderfall Bastion." }
+  { id: "malakor", name: "Malakor", species: "Relic Crafter", town: "Cinderfall Bastion", role: "Relic Crafter", title: "Relic Crafter", x: 116, y: 82, color: "#fbd38d", spriteId: "npc_slot_44", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack."], greeting: "I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack." }
 ];
 
 // ============================================================================
@@ -1879,7 +1901,7 @@ const QUEST_BOSSES_DATA = [
   { id: "boss_01", questId: "q_briar_spores", name: "Elder Mycelium", levelOffset: 10, hp: 165, atk: 25, def: 16, spd: 12, drop: "Ooze Core", color: "#68d391", bonusGold: 95, bonusXp: 70 },
   { id: "boss_02", questId: "q_suncrest_tide", name: "Tidebreaker Kracken", levelOffset: 10, hp: 165, atk: 25, def: 17, spd: 13, drop: "Shadow Fang", color: "#4fd1c5", bonusGold: 115, bonusXp: 85 },
   { id: "boss_03", questId: "q_dusk_warding", name: "Vesper's Hexlord", levelOffset: 10, hp: 165, atk: 25, def: 18, spd: 14, drop: "Ectoplasm", color: "#b794f4", bonusGold: 125, bonusXp: 90 },
-  { id: "boss_04", questId: "q_dusk_sovereign_hunt", name: "Reliquary Sovereign", levelOffset: 10, hp: 50, atk: 15, def: 14, spd: 6, drop: "sovereigns_reliquary_core", color: "#9f7aea", bonusGold: 145, bonusXp: 105 },
+  { id: "boss_04", questId: "q_dusk_sovereign_hunt", name: "Reliquary Sovereign", levelOffset: 10, hp: 50, atk: 15, def: 14, spd: 6, drop: "sovereigns_reliquary_core", color: "#9f7aea", bonusGold: 300, bonusXp: 200 },
   { id: "boss_05", questId: "q_ashspire_forge", name: "Caldera Ironclad", levelOffset: 10, hp: 165, atk: 25, def: 22, spd: 13, drop: "Cinder Ash", color: "#f56565", bonusGold: 175, bonusXp: 125 }
 ];
 
@@ -1930,6 +1952,20 @@ const ITEMS_DATA = [
     effect: { type: "jar_monster" },
     color: "#4fd1c5"
   },
+  {
+  id: "reliquary_binding_seal",
+  name: "Reliquary Binding Seal",
+  category: "hunting",
+  price: 1250,
+  craftRecipe: {
+    sovereigns_reliquary_core: 1,
+    reliquary_charm: 1,
+    spirit_jar: 1
+  },
+  desc: "Craftable relic. Permanently binds a caught monster to your party so it cannot be lost on KO.",
+  effect: { type: "perm_bind" },
+  color: "#f6e05e"
+},
   { id: "ember_flare_bomb", name: "Ember Flare Bomb", category: "hunting", price: 62, desc: "Blinds & stuns a monster to boost capture odds.", effect: { type: "stun" }, color: "#f56565" },
   { id: "master_snare_rig", name: "Master Snare Rig", category: "hunting", price: 105, desc: "High-grade snare trap for binding tough monsters.", effect: { type: "capture" }, color: "#f6ad55" },
   { id: "apex_lure_censer", name: "Apex Lure Censer", category: "hunting", price: 105, desc: "Attracts encounters & rare hues for 75 steps.", effect: { type: "lure" }, color: "#ed64a6" }
@@ -1964,6 +2000,18 @@ const DROPS_DATA = [
 // ============================================================================
 // SPIRIT JAR CRAFTING, PERMANENT SEALING & SELL HELPERS
 // ============================================================================
+const RELIC_CRAFT_CATALOG = [
+  {
+    id: "reliquary_binding_seal",
+    name: "Reliquary Binding Seal",
+    drops: { sovereigns_reliquary_core: 1 },
+    items: { reliquary_charm: 1, spirit_jar: 1 },
+    outputItemId: "reliquary_binding_seal",
+    outputQty: 1,
+    desc: "Permanently binds a caught monster to your party so it cannot be lost on KO."
+  }
+];
+
 function getDropCount(dropId) {
   return state.drops?.[dropId] || 0;
 }
@@ -2004,11 +2052,122 @@ function craftSpiritJar(qty = 1) {
   return crafted;
 }
 
+function ensureBindingState() {
+  state.drops = state.drops || {};
+  state.inventory = state.inventory || {};
+  state.party = Array.isArray(state.party) ? state.party : [];
+}
+
+function getRelicRecipe(recipeId = "reliquary_binding_seal") {
+  return RELIC_CRAFT_CATALOG.find(entry => entry.id === recipeId) || null;
+}
+
+function canCraftRelic(recipeId = "reliquary_binding_seal") {
+  ensureBindingState();
+  const recipe = getRelicRecipe(recipeId);
+  if (!recipe) return false;
+
+  const dropsOk = Object.entries(recipe.drops || {}).every(
+    ([id, need]) => (Number(state.drops[id]) || 0) >= need
+  );
+  const itemsOk = Object.entries(recipe.items || {}).every(
+    ([id, need]) => (Number(state.inventory[id]) || 0) >= need
+  );
+  return dropsOk && itemsOk;
+}
+
+function craftRelic(recipeId = "reliquary_binding_seal", qty = 1) {
+  ensureBindingState();
+  const recipe = getRelicRecipe(recipeId);
+  if (!recipe) return 0;
+
+  let crafted = 0;
+  for (let i = 0; i < qty; i++) {
+    if (!canCraftRelic(recipeId)) break;
+    for (const [id, need] of Object.entries(recipe.drops || {})) {
+      state.drops[id] = Math.max(0, (Number(state.drops[id]) || 0) - need);
+    }
+    for (const [id, need] of Object.entries(recipe.items || {})) {
+      state.inventory[id] = Math.max(0, (Number(state.inventory[id]) || 0) - need);
+    }
+    state.inventory[recipe.outputItemId] =
+      (Number(state.inventory[recipe.outputItemId]) || 0) + (recipe.outputQty || 1);
+    crafted++;
+  }
+
+  if (crafted > 0) {
+    logEvent(`Crafted ${crafted}x ${recipe.name}.`, "#f6e05e");
+    showToast(`Crafted ${crafted}x ${recipe.name}!`);
+    if (typeof updateHudParty === "function") updateHudParty();
+  } else {
+    showToast("Need 1 Sovereign's Reliquary Core, 1 Reliquary Charm, and 1 Spirit Jar.");
+  }
+  return crafted;
+}
+
+function isBossCrafterNpc(npc) {
+  if (!npc) return false;
+  return (
+    Boolean(npc.bossCrafting) ||
+    npc.service === "relic_crafting" ||
+    npc.shopCategory === "relics"
+  );
+}
+
+function craftBindingSealFromNpc(npc, qty = 1) {
+  const npcObj = typeof npc === "string"
+    ? NPCS_DATA.find((n) => n.id === npc)
+    : npc;
+
+  if (!isBossCrafterNpc(npcObj)) {
+    showToast("Only a Relic Crafter can forge Reliquary Binding Seals.");
+    return 0;
+  }
+  const crafted = craftRelic("reliquary_binding_seal", qty);
+  if (crafted > 0) {
+    logEvent(
+      `${npcObj.name}: "The core, charm, and jar lock together. Your bound companion won't fade on a KO."`,
+      "#f6e05e"
+    );
+  }
+  return crafted;
+}
+
+function applyBindingSealToPartyMember(partyIndex) {
+  ensureBindingState();
+  const seals = Number(state.inventory.reliquary_binding_seal) || 0;
+  const member = state.party[partyIndex];
+  if (!member || seals <= 0) return false;
+
+  if (member.isLead || member.isPermanent) {
+    showToast(`${member.name} is already permanently safe.`);
+    return false;
+  }
+
+  state.inventory.reliquary_binding_seal = seals - 1;
+  member.isPermanent = true;
+  member.hp = Math.max(1, Number(member.hp) || 1);
+
+  logEvent(`Permanently bound ${member.name} with a Reliquary Binding Seal!`, "#f6e05e");
+  showToast(`${member.name} is now permanently bound!`);
+  if (typeof updateHudParty === "function") updateHudParty();
+  return true;
+}
+
+function getBindingSealTrackerText() {
+  ensureBindingState();
+  const core = Number(state.drops.sovereigns_reliquary_core) || 0;
+  const charm = Number(state.inventory.reliquary_charm) || 0;
+  const jar = Number(state.inventory.spirit_jar) || 0;
+  const seals = Number(state.inventory.reliquary_binding_seal) || 0;
+  return `Seals: ${seals} | Core: ${core}/1, Charm: ${charm}/1, Jar: ${jar}/1 (Forge at Osric, Astrid, or Malakor)`;
+}
+
 function getSpiritJarSellValue(monster) {
   const base = 30;
   const levelBonus = (monster.level || 1) * 12;
-  const rareBonus = monster.isRareHue ? 35 : 0;
-  const kindBonus = monster.kind === "boss" ? 90 : monster.kind === "miniboss" ? 45 : 0;
+  const rareBonus = monster.isRareHue ? 50 : 0;
+  const kindBonus = monster.kind === "boss" ? 150 : monster.kind === "miniboss" ? 80 : 0;
   return base + levelBonus + rareBonus + kindBonus;
 }
 
@@ -3012,15 +3171,36 @@ function applyCustomAssetKey(key, dataUrl, saveToDb = true) {
         const tol = Number(document.getElementById("opt-tolerance")?.value ?? 52);
         const feather = Number(document.getElementById("opt-feather")?.value ?? 2);
         const processedCanvas = processImageChromaKey(img, enableKey, tol, feather);
-        const isWalk = (key === "ping" || key === "mallow" || NPCS_DATA.some(n => n.id === key)) &&
-                       (processedCanvas.width >= processedCanvas.height * 1.1);
+
+        const isWalkKey = key.endsWith("_walk");
+        const baseKey = isWalkKey ? key.slice(0, -5) : key;
+        const monsterPool = typeof ALL_MONSTERS !== "undefined"
+          ? ALL_MONSTERS
+          : [
+              ...(typeof WILD_MONSTER_POOL !== "undefined" ? WILD_MONSTER_POOL : []),
+              ...(typeof MINI_BOSSES_DATA !== "undefined" ? MINI_BOSSES_DATA : []),
+              ...(typeof QUEST_BOSSES_DATA !== "undefined" ? QUEST_BOSSES_DATA : [])
+            ];
+
+        const isNpcKey = NPCS_DATA.some(n => n.id === baseKey || n.spriteId === baseKey);
+        const isMonsterKey = monsterPool.some(m => m.id === baseKey);
+        const isWideSheet = processedCanvas.width >= processedCanvas.height * 1.1;
+
+        const isWalk = isWalkKey || (
+          (baseKey === "ping" || baseKey === "mallow" || isNpcKey || isMonsterKey) &&
+          isWideSheet
+        );
+
         processedSprites[key] = {
           canvas: processedCanvas,
           dataUrl: processedCanvas.toDataURL("image/png"),
           isWalkSheet: isWalk
         };
+
         Object.keys(hueCache).forEach(k => {
-          if (k.startsWith(key + "_")) delete hueCache[k];
+          if (k === key || k.startsWith(key + "_") || k.startsWith(baseKey + "_")) {
+            delete hueCache[k];
+          }
         });
       }
       if (saveToDb) saveRawAssetToDB(key, dataUrl);
@@ -3261,6 +3441,9 @@ function enterInterior(interiorId, returnX, returnY) {
   state.mallow.x = Math.max(TILE_SIZE * 1.5, (room.spawnX - 1) * TILE_SIZE + TILE_SIZE / 2);
   state.mallow.y = room.spawnY * TILE_SIZE + TILE_SIZE / 2;
   state.trail = [];
+  if (typeof resetFollowerPositions === "function") {
+    resetFollowerPositions(state.mallow.x, state.mallow.y, state.player.dir);
+  }
   lastTileKey = `${room.spawnX},${room.spawnY}`;
 
   updateHudParty();
@@ -3292,6 +3475,9 @@ function exitInteriorToOverworld() {
   state.mallow.x = Math.max(TILE_SIZE / 2, (rx - 1) * TILE_SIZE + TILE_SIZE / 2);
   state.mallow.y = ry * TILE_SIZE + TILE_SIZE / 2;
   state.trail = [];
+  if (typeof resetFollowerPositions === "function") {
+    resetFollowerPositions(state.mallow.x, state.mallow.y, state.player.dir);
+  }
   lastTileKey = `${rx},${ry}`;
 
   updateHudParty();
@@ -4318,6 +4504,10 @@ function updateOverworld(dt) {
     state.player.moving = false;
     state.player.animFrame = 0;
   }
+
+  if (typeof updatePermanentFollowers === "function") {
+    updatePermanentFollowers(dt);
+  }
 }
 
 function isTileWalkable(tx, ty) {
@@ -4372,7 +4562,7 @@ function movePlayer(vx, vy, dt) {
   const lastCrumb = state.trail[0];
   if (!lastCrumb || Math.hypot(p.x - lastCrumb.x, p.y - lastCrumb.y) >= 8) {
     state.trail.unshift({ x: p.x, y: p.y, dir: p.dir });
-    if (state.trail.length > 40) state.trail.pop();
+    if (state.trail.length > 160) state.trail.pop();
   }
 
   let distAccum = 0;
@@ -4392,6 +4582,9 @@ function movePlayer(vx, vy, dt) {
     state.mallow.animFrame = p.animFrame;
   }
 
+  // <-- Call it here so followers update whenever the player moves
+  updatePermanentFollowers(dt);
+
   const tx = Math.floor(p.x / TILE_SIZE);
   const ty = Math.floor(p.y / TILE_SIZE);
   const tileKey = `${tx},${ty}`;
@@ -4399,6 +4592,166 @@ function movePlayer(vx, vy, dt) {
     lastTileKey = tileKey;
     onEnterTile(tx, ty);
   }
+}
+
+function resetFollowerPositions(baseX = state.player.x, baseY = state.player.y, dir = state.player.dir) {
+  const permList = getPermanentFollowers();
+  const activeUids = new Set(permList.map(m => m.uid));
+
+  for (const uid of Object.keys(followerPositions)) {
+    if (!activeUids.has(uid)) delete followerPositions[uid];
+  }
+
+  permList.forEach((mon, idx) => {
+    const offset = (idx + 1) * 64;
+    let ox = -offset;
+    let oy = 0;
+    if (dir === 1) { ox = 0; oy = offset; }
+    else if (dir === 0) { ox = 0; oy = -offset; }
+    else if (dir === 2) { ox = offset; oy = 0; }
+
+    followerPositions[mon.uid] = {
+      x: baseX + ox,
+      y: baseY + oy,
+      dir,
+      animFrame: 0
+    };
+  });
+}
+
+// <-- Paste the helper block right here (outside movePlayer)
+const followerPositions = {};
+
+function getPermanentFollowers() {
+  return state.party.filter(m => !m.isLead && m.isPermanent);
+}
+
+function getFollowerHueShift(mon) {
+  if (!mon) return 0;
+  const raw = mon.hueShift ?? mon.hue ?? mon.variantHue ?? mon.colorHue ?? 0;
+  if (raw) return Number(raw) || 0;
+  if (mon.isRare || mon.rarity === "rare") {
+    const seed = String(mon.uid || mon.speciesId || mon.id || "");
+    let hash = 0;
+    for (let i = 0; i < seed.length; i++) {
+      hash = (hash * 31 + seed.charCodeAt(i)) % 360;
+    }
+    return 45 + (hash % 270);
+  }
+  return 0;
+}
+
+function resetFollowerPositions(baseX = state.player.x, baseY = state.player.y, dir = state.player.dir) {
+  const permList = getPermanentFollowers();
+  const activeUids = new Set(permList.map(m => m.uid));
+
+  for (const uid of Object.keys(followerPositions)) {
+    if (!activeUids.has(uid)) delete followerPositions[uid];
+  }
+
+  permList.forEach((mon, idx) => {
+    const offset = (idx + 1) * 64;
+    let ox = -offset;
+    let oy = 0;
+    if (dir === 1) { ox = 0; oy = offset; }
+    else if (dir === 0) { ox = 0; oy = -offset; }
+    else if (dir === 2) { ox = offset; oy = 0; }
+
+    followerPositions[mon.uid] = {
+      x: baseX + ox,
+      y: baseY + oy,
+      dir,
+      animFrame: 0
+    };
+  });
+}
+
+function getFollowerSpriteKey(mon) {
+  if (!mon) return null;
+  const candidates = [
+    mon.walkSheetKey,
+    mon.spriteKey,
+    mon.speciesId ? `${mon.speciesId}_walk` : null,
+    mon.id ? `${mon.id}_walk` : null,
+    mon.speciesId,
+    mon.id
+  ].filter(Boolean);
+
+  for (const key of candidates) {
+    const entry = processedSprites[key];
+    if (entry && entry.canvas && entry.isWalkSheet) return key;
+  }
+  for (const key of candidates) {
+    if (processedSprites[key] && processedSprites[key].canvas) return key;
+  }
+  return mon.id || null;
+}
+
+async function uploadFollowerWalkSheet(monId, file) {
+  if (!monId || !file) return;
+  const walkKey = `${monId}_walk`;
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+  if (typeof rawCustomDataUrls !== "undefined") {
+    rawCustomDataUrls[walkKey] = dataUrl;
+  }
+
+  if (typeof applyCustomAssetKey === "function") {
+    await applyCustomAssetKey(walkKey, dataUrl, true);
+  }
+
+  if (processedSprites[walkKey]) {
+    processedSprites[walkKey].isWalkSheet = true;
+  }
+
+  if (typeof saveAssetToDB === "function" && processedSprites[walkKey]) {
+    await saveAssetToDB(walkKey, processedSprites[walkKey]);
+  }
+
+  updateHudParty();
+  logEvent(`Loaded chibi walk sheet for ${monId} (${walkKey}).`, "#4fd1c5");
+}
+
+function updatePermanentFollowers(dt) {
+  const permList = getPermanentFollowers();
+  if (!permList.length) return;
+
+  permList.forEach((mon, idx) => {
+    if (!followerPositions[mon.uid]) {
+      resetFollowerPositions(state.player.x, state.player.y, state.player.dir);
+    }
+    const pos = followerPositions[mon.uid];
+    const desiredDist = 148 + idx * 68;
+
+    let distAccum = 0;
+    let targetCrumb = state.trail[state.trail.length - 1] || {
+      x: state.mallow.x,
+      y: state.mallow.y,
+      dir: state.mallow.dir
+    };
+
+    for (let i = 1; i < state.trail.length; i++) {
+      const seg = Math.hypot(
+        state.trail[i].x - state.trail[i - 1].x,
+        state.trail[i].y - state.trail[i - 1].y
+      );
+      distAccum += seg;
+      if (distAccum >= desiredDist) {
+        targetCrumb = state.trail[i];
+        break;
+      }
+    }
+
+    pos.x += (targetCrumb.x - pos.x) * Math.min(1, dt * 12);
+    pos.y += (targetCrumb.y - pos.y) * Math.min(1, dt * 12);
+    pos.dir = targetCrumb.dir;
+    pos.animFrame = state.player.moving ? state.player.animFrame : 0;
+  });
 }
 
 function canOccupy(px, py, r) {
@@ -4472,13 +4825,18 @@ function onEnterTile(tx, ty) {
   }
 }
 
-function drawCharacterSprite(spriteId, worldX, worldY, dir, frame, baselineOffset = 0, nameTag = "", subTag = "") {
+function drawCharacterSprite(spriteId, worldX, worldY, dir, frame, baselineOffset = 0, nameTag = "", subTag = "", hueDeg = 0) {
   const entry = processedSprites[spriteId];
   if (!entry) return;
+
+  const deg = Number(hueDeg) || 0;
 
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
+  if (deg) {
+    ctx.filter = `hue-rotate(${deg}deg) saturate(1.22)`;
+  }
 
   const targetH = 114;
   let drawW = 96;
@@ -4526,17 +4884,25 @@ function drawCharacterSprite(spriteId, worldX, worldY, dir, frame, baselineOffse
   }
 }
 
-function drawRotatedTile(tCanvas, col, row, rotSteps) {
+function drawRotatedTile(tCanvas, col, row, rotSteps, hueDeg = 0) {
   if (!tCanvas) return;
-  if (!rotSteps) {
+  const deg = Number(hueDeg) || 0;
+
+  if (!rotSteps && !deg) {
     ctx.drawImage(tCanvas, col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE);
     return;
   }
+
   const cx = col * TILE_SIZE + TILE_SIZE / 2;
   const cy = row * TILE_SIZE + TILE_SIZE / 2;
   ctx.save();
+  if (deg) {
+    ctx.filter = `hue-rotate(${deg}deg) saturate(1.22)`;
+  }
   ctx.translate(cx, cy);
-  ctx.rotate((rotSteps * Math.PI) / 2);
+  if (rotSteps) {
+    ctx.rotate((rotSteps * Math.PI) / 2);
+  }
   ctx.drawImage(tCanvas, -TILE_SIZE / 2, -TILE_SIZE / 2, TILE_SIZE, TILE_SIZE);
   ctx.restore();
 }
@@ -4613,7 +4979,7 @@ function renderOverworld() {
     });
   }
 
-  // Depth-sort visible NPCs for current zone/room, Mallow, and Ping
+  // Depth-sort visible NPCs for current zone/room, Mallow, Ping, and sealed followers
   const drawables = [];
   NPCS_DATA.filter(npc => (npc.interiorId || null) === activeInteriorId).forEach(npc => {
     if (npc.isBossNpc && typeof isBossOnCooldown === "function" && isBossOnCooldown(npc.bossId || npc.id)) {
@@ -4650,6 +5016,33 @@ function renderOverworld() {
     y: state.player.y,
     fn: () => drawCharacterSprite("ping", state.player.x, state.player.y, state.player.dir, state.player.animFrame, state.offsets.ping, "Ping")
   });
+
+  if (typeof getPermanentFollowers === "function") {
+    getPermanentFollowers().forEach(mon => {
+      const pos = followerPositions[mon.uid];
+      if (!pos) return;
+      const spriteKey = typeof getFollowerSpriteKey === "function"
+        ? (getFollowerSpriteKey(mon) || mon.id)
+        : mon.id;
+      const hueDeg = typeof getFollowerHueShift === "function"
+        ? getFollowerHueShift(mon)
+        : (mon.hue ?? mon.hueShift ?? mon.hueDeg ?? 0);
+      drawables.push({
+        y: pos.y,
+        fn: () => drawCharacterSprite(
+          spriteKey,
+          pos.x,
+          pos.y,
+          pos.dir,
+          pos.animFrame,
+          0,
+          mon.name,
+          "",
+          hueDeg
+        )
+      });
+    });
+  }
 
   drawables.sort((a, b) => a.y - b.y).forEach(d => d.fn());
 
@@ -5029,6 +5422,9 @@ function travelToTown(townId) {
   state.mallow.x = (t.spawnX - 1) * TILE_SIZE + TILE_SIZE / 2;
   state.mallow.y = t.spawnY * TILE_SIZE + TILE_SIZE / 2;
   state.trail = [];
+  if (typeof resetFollowerPositions === "function") {
+    resetFollowerPositions(state.player.x, state.player.y, state.player.dir);
+  }
   state.visitedTowns[t.id] = true;
   updateHudParty();
   closeMainModal();
@@ -5171,7 +5567,9 @@ function openNpcInteraction(npcId) {
     ${questBannerHtml}
   `;
 
-  if (npc.shopCategory) {
+  if (npc.service === "relic_crafting" || npc.bossCrafting) {
+    contentHtml += renderRelicCrafterSection(npc);
+  } else if (npc.shopCategory) {
     const stock = ITEMS_DATA.filter((it) => it.category === npc.shopCategory);
     contentHtml += `<div class="grid-cards">`;
     stock.forEach((item) => {
@@ -5289,6 +5687,44 @@ function openNpcInteraction(npcId) {
 
   document.getElementById("main-modal-body").innerHTML = contentHtml;
   document.getElementById("main-modal").classList.add("active");
+}
+
+function renderRelicCrafterSection(npc) {
+  const recipe = typeof getRelicRecipe === "function"
+    ? getRelicRecipe("reliquary_binding_seal")
+    : null;
+  const canCraft = typeof canCraftRelic === "function"
+    ? canCraftRelic("reliquary_binding_seal")
+    : false;
+  const sealOwned = Number(state.inventory?.reliquary_binding_seal) || 0;
+  const safeNpcId = encodeURIComponent(npc.id);
+
+  const dropRows = Object.entries(recipe?.drops || {}).map(([id, need]) => {
+    const owned = Number(state.drops?.[id]) || 0;
+    const label = DROPS_DATA.find((d) => d.id === id)?.name || id;
+    return `<li>${label}: ${owned} / ${need}</li>`;
+  });
+
+  const itemRows = Object.entries(recipe?.items || {}).map(([id, need]) => {
+    const owned = Number(state.inventory?.[id]) || 0;
+    const label = ITEMS_DATA.find((it) => it.id === id)?.name || id;
+    return `<li>${label}: ${owned} / ${need}</li>`;
+  });
+
+  return `
+    <div class="npc-relic-crafter">
+      <h4>Relic Crafting</h4>
+      <p>Owned Binding Seals: <strong>${sealOwned}</strong></p>
+      <ul>${[...dropRows, ...itemRows].join("")}</ul>
+      <button
+        type="button"
+        ${canCraft ? "" : "disabled"}
+        onclick="craftBindingSealFromNpc(decodeURIComponent('${safeNpcId}'), 1); openNpcInteraction(decodeURIComponent('${safeNpcId}'));"
+      >
+        Forge Binding Seal
+      </button>
+    </div>
+  `;
 }
 
 function buyShopItem(itemId, npcId) {
@@ -5657,7 +6093,7 @@ function useBackpackItem(itemId, inBattle) {
       showToast("Scent Lure active for 75 steps!");
       openBackpackModal(false);
     } else {
-      showToast(`${item.name} can be used during battle!`);
+      showToast(`${item.name} can't be used here.`);
     }
     return;
   }
@@ -5679,6 +6115,7 @@ function openPartyModal() {
   document.getElementById("main-modal-title").textContent = "Active Party (5 Max) & Bestiary";
   const boundCount = state.party.filter(m => !m.isLead).length;
   const currentLead = state.party.find(m => m.uid === state.battleLeadUid) || state.party[0];
+  const sealCount = Number(state.inventory?.reliquary_binding_seal) || 0;
 
   let html = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -5686,7 +6123,10 @@ function openPartyModal() {
         Active Roster: 2 Leads + ${boundCount}/3 Bound Monsters &bull;
         <span style="color:var(--accent);">Battle Starter: ${currentLead.name}</span>
       </div>
-      <span class="badge">Spirit Jars Storage (${state.spiritJars.length} Stored)</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="badge">Spirit Jars Storage (${state.spiritJars.length} Stored)</span>
+        <span class="badge rare">Reliquary Seals: ${sealCount}</span>
+      </div>
     </div>
     <div class="grid-cards" style="margin-bottom:18px;">
   `;
@@ -5702,17 +6142,27 @@ function openPartyModal() {
             <div style="font-weight:700;">
               ${m.name}
               <span class="badge ${m.isLead ? "" : "rare"}">${m.isLead ? "Lead" : "Bound"}</span>
+              ${m.isPermanent ? `<span class="badge" style="background:#d69e2e; color:#111;">Sealed</span>` : ""}
               ${isStarter ? `<span class="badge" style="background:var(--accent); color:#0b141a;">Fights 1st</span>` : ""}
             </div>
             <div style="font-size:12px; color:var(--text-muted);">Lv.${m.level} &bull; HP ${m.hp}/${m.maxHp} &bull; XP ${m.xp}/${m.level * 45}</div>
             <div style="font-size:11.5px; color:var(--accent);">ATK ${m.atk} | DEF ${m.def} | SPD ${m.spd}</div>
           </div>
         </div>
-        <div style="display:flex; gap:6px; margin-top:4px;">
+        <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
           <button class="${isStarter ? "" : "primary"}" style="flex:1;" ${isStarter ? "disabled" : ""} onclick="setBattleLead('${m.uid}')">
             ${isStarter ? "Selected 1st Fighter" : "Fight 1st"}
           </button>
-          ${!m.isLead ? `<button class="danger" onclick="releaseBoundMonster(${idx})">Release</button>` : ""}
+          ${!m.isLead ? `
+            <button
+              class="gold"
+              ${(sealCount <= 0 || m.isPermanent) ? "disabled" : ""}
+              onclick="applyBindingSealToPartyMember(${idx}); openPartyModal();"
+            >
+              ${m.isPermanent ? "Sealed" : `Bind Seal (${sealCount})`}
+            </button>
+            <button class="danger" onclick="releaseBoundMonster(${idx})">Release</button>
+          ` : ""}
         </div>
       </div>
     `;
@@ -5720,43 +6170,42 @@ function openPartyModal() {
   html += `</div>`;
 
   const seenCount = Object.keys(state.discoveredMonsters).length;
-html += `<h3 style="font-size:15px; margin:6px 0 10px;">Monster Bestiary (${seenCount} / ${ALL_MONSTERS.length} Encountered)</h3><div class="grid-cards">`;
+  html += `<h3 style="font-size:15px; margin:6px 0 10px;">Monster Bestiary (${seenCount} / ${ALL_MONSTERS.length} Encountered)</h3><div class="grid-cards">`;
 
-ALL_MONSTERS.forEach(m => {
-  const seen = state.discoveredMonsters[m.id];
-  const icon = getSingleSpriteDataUrl(m.id, 0) || processedSprites[m.id]?.dataUrl || "";
+  ALL_MONSTERS.forEach(m => {
+    const seen = state.discoveredMonsters[m.id];
+    const icon = getSingleSpriteDataUrl(m.id, 0) || processedSprites[m.id]?.dataUrl || "";
 
-  let rankLabel = "Normal";
-  let badgeClass = "";
+    let rankLabel = "Normal";
+    let badgeClass = "";
 
-  if (m.kind === "boss" || m.role === "boss" || /^boss_/i.test(m.id)) {
-    rankLabel = "Boss";
-    badgeClass = "danger";
-  } else if (m.kind === "miniboss" || m.role === "miniboss" || /^mini/i.test(m.id)) {
-    rankLabel = "Mini";
-    badgeClass = "warn"; // or "" if you don't have a warn badge style
-  }
+    if (m.kind === "boss" || m.role === "boss" || /^boss_/i.test(m.id)) {
+      rankLabel = "Boss";
+      badgeClass = "danger";
+    } else if (m.kind === "miniboss" || m.role === "miniboss" || /^mini/i.test(m.id)) {
+      rankLabel = "Mini";
+      badgeClass = "warn";
+    }
 
-  html += `
-    <div class="item-card" style="opacity:${seen ? 1 : 0.55};">
-      <div class="item-card-top">
-        <img src="${icon}" alt="${m.name}" />
-        <div>
-          <div style="font-weight:700; font-size:13.5px;">${m.name}</div>
-          <span class="badge ${badgeClass}">${rankLabel}</span>
-          <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Drop: ${m.drop}</div>
+    html += `
+      <div class="item-card" style="opacity:${seen ? 1 : 0.55};">
+        <div class="item-card-top">
+          <img src="${icon}" alt="${m.name}" />
+          <div>
+            <div style="font-weight:700; font-size:13.5px;">${m.name}</div>
+            <span class="badge ${badgeClass}">${rankLabel}</span>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Drop: ${m.drop}</div>
+          </div>
         </div>
       </div>
-    </div>
-  `;
-});
+    `;
+  });
 
-html += `</div>`;
+  html += `</div>`;
 
   document.getElementById("main-modal-body").innerHTML = html;
   document.getElementById("main-modal").classList.add("active");
 }
-
 function releaseBoundMonster(idx) {
   if (state.party[idx] && !state.party[idx].isLead) {
     const rem = state.party.splice(idx, 1)[0];
@@ -6022,9 +6471,19 @@ function battleEnemyTurn() {
   appendBattleLog(`${foe.name} attacks ${ally.name} for ${dmg} damage!`, "#fc8181");
 
   if (ally.hp <= 0) {
-    if (ally.isLead) {
-      appendBattleLog(`${ally.name} was knocked out, but retreats safely as a Lead!`, "#f6ad55");
-      logEvent(`${ally.name} was KO'd in battle (safe Lead).`, "#f6ad55");
+    if (ally.isLead || ally.isPermanent) {
+      appendBattleLog(
+        ally.isPermanent
+          ? `${ally.name} is knocked out, but its Reliquary Binding Seal holds!`
+          : `${ally.name} was knocked out, but retreats safely as a Lead!`,
+        "#f6ad55"
+      );
+      logEvent(
+        ally.isPermanent
+          ? `${ally.name} was KO'd in battle (protected by Binding Seal).`
+          : `${ally.name} was KO'd in battle (safe Lead).`,
+        "#f6ad55"
+      );
     } else {
       appendBattleLog(`PERMADEATH: Bound monster ${ally.name} fell to 0 HP and was permanently lost!`, "#fc8181");
       logEvent(`PERMADEATH: ${ally.name} perished in battle and is lost forever.`, "#fc8181");
@@ -6041,7 +6500,7 @@ function battleEnemyTurn() {
       state.player.y = 7 * TILE_SIZE + TILE_SIZE / 2;
       state.trail = [];
       updateHudParty();
-      showToast("Leads retreated safely to Havenbrook Town!");
+      showToast("Ping and Mallow retreated safely to Havenbrook Town!");
       endBattle();
       return;
     } else {
@@ -6170,7 +6629,7 @@ function handleBattleVictory() {
   const isReliquaryBoss = foe.id === "boss_04" || foe.questId === "q_dusk_sovereign_hunt" || foe.name === "Reliquary Sovereign";
   if (isReliquaryBoss) {
     state.drops = state.drops || {};
-    state.drops.sovereigns_reliquary_core = (Number(state.drops.sovereigns_reliquary_core) || 0) + 1;
+    state.drops.sovereigns_reliquary_core = (Number(state.drops.sovereigns_reliquary_core) || 0) + 0;
     if (typeof advanceQuestProgress === "function") {
       advanceQuestProgress("q_dusk_sovereign_hunt", 1);
     }
@@ -6384,9 +6843,14 @@ function renderStudioGrid() {
   }
 
   const cat = STUDIO_CATEGORIES.find(c => c.id === currentStudioTab) || STUDIO_CATEGORIES[1];
+  const supportsWalkSheet = ["wild_mon", "mini_boss", "quest_boss", "nice"].includes(currentStudioTab);
+
   cat.items.forEach(entry => {
     const sp = processedSprites[entry.id];
+    const walkKey = `${entry.id}_walk`;
+    const walkSp = processedSprites[walkKey];
     const isCustom = Boolean(rawCustomDataUrls[entry.id]);
+    const hasWalk = Boolean(walkSp?.isWalkSheet || rawCustomDataUrls[walkKey]);
     const card = document.createElement("div");
     card.className = "studio-slot";
 
@@ -6400,11 +6864,18 @@ function renderStudioGrid() {
       </div>
       <div style="font-size:11px; color:var(--text-muted);">
         Match key: <code>${entry.id}</code>${sp?.isWalkSheet ? " &bull; 3&times;4 Sheet" : ""}
+        ${supportsWalkSheet && hasWalk ? ` &bull; <span style="color:var(--accent);">Walk Ready</span>` : ""}
       </div>
       <label style="text-align:center; padding:6px 10px; border-radius:8px; background:#253244; border:1px solid #3a4e68; font-size:12px; font-weight:600; cursor:pointer;">
         Load PNG / Sheet
         <input type="file" accept="image/*" style="display:none;" onchange="handleSingleUpload(event, '${entry.id}')" />
       </label>
+      ${supportsWalkSheet ? `
+        <label style="text-align:center; padding:6px 10px; border-radius:8px; background:#1c3338; border:1px solid #4fd1c5; color:var(--accent); font-size:12px; font-weight:600; cursor:pointer;">
+          ${hasWalk ? "Replace" : "Load"} Walk Sheet
+          <input type="file" accept="image/*" style="display:none;" onchange="handleFollowerWalkUpload(event, '${entry.id}')" />
+        </label>
+      ` : ""}
     `;
     grid.appendChild(card);
   });
@@ -6439,6 +6910,24 @@ async function handleSingleUpload(event, entityId) {
   showToast(`Loaded custom sprite for ${entityId}!`);
 }
 
+async function handleFollowerWalkUpload(event, entityId) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const walkKey = `${entityId}_walk`;
+  if (typeof uploadFollowerWalkSheet === "function") {
+    await uploadFollowerWalkSheet(entityId, file);
+  } else {
+    const dataUrl = await readFileAsDataURL(file);
+    await applyCustomAssetKey(walkKey, dataUrl, true);
+  }
+  if (processedSprites[walkKey]) {
+    processedSprites[walkKey].isWalkSheet = true;
+  }
+  renderStudioGrid();
+  updateHudParty();
+  showToast(`Loaded follower walk sheet for ${entityId}!`);
+}
+
 async function handleBatchUpload(event) {
   const files = Array.from(event.target.files || []);
   if (files.length === 0) return;
@@ -6464,7 +6953,10 @@ async function handleBatchUpload(event) {
       continue;
     }
 
-    const norm = cleanName.replace(/[^a-z0-9]+/g, "_");
+    const isWalkFile = /(?:^|[_-])walk(?:$|[_-])/.test(cleanName);
+    const baseName = cleanName.replace(/(?:^|[_-])walk(?:$|[_-])/, "_").replace(/^_+|_+$/g, "");
+    const norm = baseName.replace(/[^a-z0-9]+/g, "_");
+
     const target = allRegistry.find(item => {
       const idNorm = item.id.toLowerCase();
       const nameNorm = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
@@ -6472,8 +6964,12 @@ async function handleBatchUpload(event) {
     });
 
     if (target) {
+      const key = isWalkFile ? `${target.id}_walk` : target.id;
       const dataUrl = await readFileAsDataURL(file);
-      await applyCustomAssetKey(target.id, dataUrl, true);
+      await applyCustomAssetKey(key, dataUrl, true);
+      if (isWalkFile && processedSprites[key]) {
+        processedSprites[key].isWalkSheet = true;
+      }
       matchedCount++;
     }
   }
@@ -6702,6 +7198,9 @@ window.onload = async function () {
   await loadSavedAssetsFromDB();
   updateHudParty();
   updateQuestTrackerHud();
+  if (typeof resetFollowerPositions === "function") {
+    resetFollowerPositions(state.player.x, state.player.y, state.player.dir);
+  }
 
   logEvent(`Spawned in Havenbrook at (12, 7)! Explore 10 connected towns & ${NPCS_DATA.length} residents.`, "#4fd1c5");
   logEvent("Press M for Asset Studio (load 0–99..400–499 sheets), G for Map Painter, Q for Quests.", "#f6ad55");
