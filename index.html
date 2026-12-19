@@ -545,6 +545,11 @@
       color: var(--danger);
     }
 
+    .badge.warn {
+      background: rgba(236, 201, 75, 0.2);
+      color: #ecc94b;
+    }
+
     .tab-bar {
       display: flex;
       gap: 6px;
@@ -1250,7 +1255,7 @@ const NPCS_DATA = [
   { id: "thornton", name: "Thornton", species: "Healer", town: "Briarwood Hollow", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 18, y: 46, color: "#b7791f", spriteId: "tusker", service: "healer", dialogue: ["Keep to the lantern posts when mist rolls through Briarwood.", "Sit by my cedar hearth—I'll patch your team right up."], greeting: "Sit by my cedar hearth—I'll patch your team right up." },
   { id: "npc_slot_19", name: "NPC Slot 19", species: "Quest", town: "Briarwood Hollow", role: "Quest", title: "Quest", x: 13, y: 48, color: "#9ae6b4", spriteId: "npc_slot_19", dialogue: ["Unassigned quest NPC slot #19 in Briarwood Hollow."], greeting: "Unassigned quest NPC slot #19 in Briarwood Hollow." },
   { id: "npc_slot_24", name: "NPC Slot 24", species: "Quest", town: "Briarwood Hollow", role: "Quest", title: "Quest", x: 15, y: 47, color: "#faf089", spriteId: "npc_slot_24", dialogue: ["Unassigned quest NPC slot #24 in Briarwood Hollow."], greeting: "Unassigned quest NPC slot #24 in Briarwood Hollow." },
-  { id: "osric", name: "Osric", species: "Relic Crafter", town: "Briarwood Hollow", role: "Relic Crafter", title: "Relic Crafter", x: 17, y: 49, color: "#f6e05e", spriteId: "npc_slot_36", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["Bring me sovereign cores, charms, and spirit jars—I can fuse them into relics that hold a monster's bond."], greeting: "Bring me sovereign cores, charms, and spirit jars—I can fuse them into relics that hold a monster's bond." },
+  { id: "osric", name: "Osric", species: "Relic Crafter", town: "Briarwood Hollow", role: "Relic Crafter", title: "Relic Crafter", x: 17, y: 49, color: "#f6e05e", spriteId: "osric", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["Bring me sovereign cores, charms, and spirit jars—I can fuse them into relics that hold a monster's bond."], greeting: "Bring me sovereign cores, charms, and spirit jars—I can fuse them into relics that hold a monster's bond." },
 
   // --- Suncrest Shore ---
   { id: "marina", name: "Marina", species: "Food & Provisions", town: "Suncrest Shore", role: "Food & Provisions", title: "Food & Provisions", x: 45, y: 46, color: "#38b2ac", spriteId: "pippin", shopCategory: "food", dialogue: ["Fresh sea-salt skewers and harbor rations straight off the pier!", "If you're exploring Suncrest Shore, clear out 3 coastal monsters menacing our docks."], greeting: "Fresh sea-salt skewers and harbor rations straight off the pier!" },
@@ -1274,37 +1279,37 @@ const NPCS_DATA = [
   // --- Frostpine Ridge ---
   { id: "frost_warden", name: "Boreas", species: "Food & Provisions", town: "Frostpine Ridge", role: "Food & Provisions", title: "Food & Provisions", x: 125, y: 11, color: "#90cdf4", spriteId: "pippin", shopCategory: "food", dialogue: ["Cold mountain air builds an appetite. Grab hot rations before heading out!"], greeting: "Cold mountain air builds an appetite. Grab hot rations before heading out!" },
   { id: "frost_healer", name: "Juniper", species: "Healer", town: "Frostpine Ridge", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 131, y: 12, color: "#68d391", spriteId: "tusker", service: "healer", dialogue: ["Warm yourself by the pine embers—Ping, Mallow, and your team can rest here anytime."], greeting: "Warm yourself by the pine embers—Ping, Mallow, and your team can rest here anytime." },
-  { id: "npc_slot_25", name: "NPC Slot 25", species: "Quest", town: "Frostpine Ridge", role: "Quest", title: "Quest", x: 112, y: 14, color: "#90cdf4", spriteId: "npc_slot_25", dialogue: ["Unassigned quest NPC slot #25 in Frostpine Ridge."], greeting: "Unassigned quest NPC slot #25 in Frostpine Ridge." },
-  { id: "npc_slot_26", name: "NPC Slot 26", species: "Quest", town: "Frostpine Ridge", role: "Quest", title: "Quest", x: 116, y: 15, color: "#bee3f8", spriteId: "npc_slot_26", dialogue: ["Unassigned quest NPC slot #26 in Frostpine Ridge."], greeting: "Unassigned quest NPC slot #26 in Frostpine Ridge." },
-  { id: "astrid", name: "Astrid", species: "Relic Crafter", town: "Frostpine Ridge", role: "Relic Crafter", title: "Relic Crafter", x: 114, y: 18, color: "#bee3f8", spriteId: "npc_slot_40", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["Frost tempers metal, and sovereign cores hold oaths. Step up if you have relics to forge."], greeting: "Frost tempers metal, and sovereign cores hold oaths. Step up if you have relics to forge." },
+  { id: "npc_slot_25", name: "NPC Slot 25", species: "Quest", town: "Frostpine Ridge", role: "Quest", title: "Quest", x: 123, y: 14, color: "#90cdf4", spriteId: "npc_slot_25", dialogue: ["Unassigned quest NPC slot #25 in Frostpine Ridge."], greeting: "Unassigned quest NPC slot #25 in Frostpine Ridge." },
+  { id: "npc_slot_26", name: "NPC Slot 26", species: "Quest", town: "Frostpine Ridge", role: "Quest", title: "Quest", x: 130, y: 15, color: "#bee3f8", spriteId: "npc_slot_26", dialogue: ["Unassigned quest NPC slot #26 in Frostpine Ridge."], greeting: "Unassigned quest NPC slot #26 in Frostpine Ridge." },
+  { id: "astrid", name: "Astrid", species: "Relic Crafter", town: "Frostpine Ridge", role: "Relic Crafter", title: "Relic Crafter", x: 134, y: 14, color: "#bee3f8", spriteId: "astrid", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["Frost tempers metal, and sovereign cores hold oaths. Step up if you have relics to forge."], greeting: "Frost tempers metal, and sovereign cores hold oaths. Step up if you have relics to forge." },
 
   // --- Thornwick Crossing ---
   { id: "thorn_trader", name: "Rowan", species: "Hunting Gear & Traps", town: "Thornwick Crossing", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 123, y: 50, color: "#f6ad55", spriteId: "fizz", shopCategory: "hunting", dialogue: ["Traps, lures, and whetstones—all stocked for travelers crossing the eastern roads."], greeting: "Traps, lures, and whetstones—all stocked for travelers crossing the eastern roads." },
   { id: "thorn_curio", name: "Pippa", species: "Coin & Oddity Buddy", town: "Thornwick Crossing", role: "Coin & Oddity Buddy", title: "Coin & Oddity Buddy", x: 130, y: 51, color: "#4fd1c5", spriteId: "puddles", service: "oddities", dialogue: ["Hauling extra monster drops from the ridges or coast? I'll trade you coin for them!"], greeting: "Hauling extra monster drops from the ridges or coast? I'll trade you coin for them!" },
-  { id: "npc_slot_27", name: "NPC Slot 27", species: "Quest", town: "Thornwick Crossing", role: "Quest", title: "Quest", x: 38, y: 74, color: "#9ae6b4", spriteId: "npc_slot_27", dialogue: ["Unassigned quest NPC slot #27 in Thornwick Crossing."], greeting: "Unassigned quest NPC slot #27 in Thornwick Crossing." },
-  { id: "npc_slot_28", name: "NPC Slot 28", species: "Quest", town: "Thornwick Crossing", role: "Quest", title: "Quest", x: 42, y: 75, color: "#c6f6d5", spriteId: "npc_slot_28", dialogue: ["Unassigned quest NPC slot #28 in Thornwick Crossing."], greeting: "Unassigned quest NPC slot #28 in Thornwick Crossing." },
-  { id: "npc_slot_41", name: "NPC Slot 41", species: "Quest", town: "Thornwick Crossing", role: "Quest", title: "Quest", x: 40, y: 78, color: "#c6f6d5", spriteId: "npc_slot_41", dialogue: ["Unassigned quest NPC slot #41 in Thornwick Crossing."], greeting: "Unassigned quest NPC slot #41 in Thornwick Crossing." },
+  { id: "npc_slot_27", name: "NPC Slot 27", species: "Quest", town: "Thornwick Crossing", role: "Quest", title: "Quest", x: 121, y: 52, color: "#9ae6b4", spriteId: "npc_slot_27", dialogue: ["Unassigned quest NPC slot #27 in Thornwick Crossing."], greeting: "Unassigned quest NPC slot #27 in Thornwick Crossing." },
+  { id: "npc_slot_28", name: "NPC Slot 28", species: "Quest", town: "Thornwick Crossing", role: "Quest", title: "Quest", x: 133, y: 53, color: "#c6f6d5", spriteId: "npc_slot_28", dialogue: ["Unassigned quest NPC slot #28 in Thornwick Crossing."], greeting: "Unassigned quest NPC slot #28 in Thornwick Crossing." },
+  { id: "npc_slot_41", name: "NPC Slot 41", species: "Quest", town: "Thornwick Crossing", role: "Quest", title: "Quest", x: 124, y: 55, color: "#c6f6d5", spriteId: "npc_slot_41", dialogue: ["Unassigned quest NPC slot #41 in Thornwick Crossing."], greeting: "Unassigned quest NPC slot #41 in Thornwick Crossing." },
 
   // --- Mirefen Hollow ---
   { id: "mire_alchemist", name: "Sedge", species: "Potions & Elixirs", town: "Mirefen Hollow", role: "Potions & Elixirs", title: "Potions & Elixirs", x: 11, y: 82, color: "#48bb78", spriteId: "bramble", shopCategory: "potions", dialogue: ["Don't step off the raised paths in Mirefen without tonics and antidotes."], greeting: "Don't step off the raised paths in Mirefen without tonics and antidotes." },
   { id: "mire_guide", name: "Toby", species: "Hue & Encounter Guide", town: "Mirefen Hollow", role: "Hue & Encounter Guide", title: "Hue & Encounter Guide", x: 17, y: 83, color: "#b794f4", spriteId: "prism", service: "guide", dialogue: ["Rare hue-shifted spirits sometimes drift through the bog mist—keep an eye out!"], greeting: "Rare hue-shifted spirits sometimes drift through the bog mist—keep an eye out!" },
-  { id: "npc_slot_29", name: "NPC Slot 29", species: "Quest", town: "Mirefen Hollow", role: "Quest", title: "Quest", x: 74, y: 76, color: "#d6bcfa", spriteId: "npc_slot_29", dialogue: ["Unassigned quest NPC slot #29 in Mirefen Hollow."], greeting: "Unassigned quest NPC slot #29 in Mirefen Hollow." },
-  { id: "npc_slot_30", name: "NPC Slot 30", species: "Quest", town: "Mirefen Hollow", role: "Quest", title: "Quest", x: 78, y: 77, color: "#e9d8fd", spriteId: "npc_slot_30", dialogue: ["Unassigned quest NPC slot #30 in Mirefen Hollow."], greeting: "Unassigned quest NPC slot #30 in Mirefen Hollow." },
-  { id: "npc_slot_42", name: "NPC Slot 42", species: "Quest", town: "Mirefen Hollow", role: "Quest", title: "Quest", x: 76, y: 80, color: "#e9d8fd", spriteId: "npc_slot_42", dialogue: ["Unassigned quest NPC slot #42 in Mirefen Hollow."], greeting: "Unassigned quest NPC slot #42 in Mirefen Hollow." },
+  { id: "npc_slot_29", name: "NPC Slot 29", species: "Quest", town: "Mirefen Hollow", role: "Quest", title: "Quest", x: 8, y: 85, color: "#d6bcfa", spriteId: "npc_slot_29", dialogue: ["Unassigned quest NPC slot #29 in Mirefen Hollow."], greeting: "Unassigned quest NPC slot #29 in Mirefen Hollow." },
+  { id: "npc_slot_30", name: "NPC Slot 30", species: "Quest", town: "Mirefen Hollow", role: "Quest", title: "Quest", x: 15, y: 87, color: "#e9d8fd", spriteId: "npc_slot_30", dialogue: ["Unassigned quest NPC slot #30 in Mirefen Hollow."], greeting: "Unassigned quest NPC slot #30 in Mirefen Hollow." },
+  { id: "npc_slot_42", name: "NPC Slot 42", species: "Quest", town: "Mirefen Hollow", role: "Quest", title: "Quest", x: 20, y: 85, color: "#e9d8fd", spriteId: "npc_slot_42", dialogue: ["Unassigned quest NPC slot #42 in Mirefen Hollow."], greeting: "Unassigned quest NPC slot #42 in Mirefen Hollow." },
 
   // --- Sunspire Terrace ---
   { id: "sun_warder", name: "Solis", species: "Demon-Warding Supplies", town: "Sunspire Terrace", role: "Demon-Warding Supplies", title: "Demon-Warding Supplies", x: 65, y: 83, color: "#fbd38d", spriteId: "barnaby", shopCategory: "warding", dialogue: ["Salt charms and incense keep shadow pests from creeping up the terrace steps."], greeting: "Salt charms and incense keep shadow pests from creeping up the terrace steps." },
   { id: "sun_healer", name: "Clara", species: "Healer", town: "Sunspire Terrace", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 73, y: 84, color: "#edf2f7", spriteId: "tusker", service: "healer", dialogue: ["Take a breather on the terrace—I'll mend your whole party right up."], greeting: "Take a breather on the terrace—I'll mend your whole party right up." },
-  { id: "npc_slot_31", name: "NPC Slot 31", species: "Quest", town: "Sunspire Terrace", role: "Quest", title: "Quest", x: 112, y: 46, color: "#fbd38d", spriteId: "npc_slot_31", dialogue: ["Unassigned quest NPC slot #31 in Sunspire Terrace."], greeting: "Unassigned quest NPC slot #31 in Sunspire Terrace." },
-  { id: "npc_slot_32", name: "NPC Slot 32", species: "Quest", town: "Sunspire Terrace", role: "Quest", title: "Quest", x: 116, y: 47, color: "#feebc8", spriteId: "npc_slot_32", dialogue: ["Unassigned quest NPC slot #32 in Sunspire Terrace."], greeting: "Unassigned quest NPC slot #32 in Sunspire Terrace." },
-  { id: "npc_slot_43", name: "NPC Slot 43", species: "Quest", town: "Sunspire Terrace", role: "Quest", title: "Quest", x: 114, y: 50, color: "#feebc8", spriteId: "npc_slot_43", dialogue: ["Unassigned quest NPC slot #43 in Sunspire Terrace."], greeting: "Unassigned quest NPC slot #43 in Sunspire Terrace." },
+  { id: "npc_slot_31", name: "NPC Slot 31", species: "Quest", town: "Sunspire Terrace", role: "Quest", title: "Quest", x: 62, y: 86, color: "#fbd38d", spriteId: "npc_slot_31", dialogue: ["Unassigned quest NPC slot #31 in Sunspire Terrace."], greeting: "Unassigned quest NPC slot #31 in Sunspire Terrace." },
+  { id: "npc_slot_32", name: "NPC Slot 32", species: "Quest", town: "Sunspire Terrace", role: "Quest", title: "Quest", x: 68, y: 87, color: "#feebc8", spriteId: "npc_slot_32", dialogue: ["Unassigned quest NPC slot #32 in Sunspire Terrace."], greeting: "Unassigned quest NPC slot #32 in Sunspire Terrace." },
+  { id: "npc_slot_43", name: "NPC Slot 43", species: "Quest", town: "Sunspire Terrace", role: "Quest", title: "Quest", x: 75, y: 87, color: "#feebc8", spriteId: "npc_slot_43", dialogue: ["Unassigned quest NPC slot #43 in Sunspire Terrace."], greeting: "Unassigned quest NPC slot #43 in Sunspire Terrace." },
 
   // --- Cinderfall Bastion ---
   { id: "cinder_smith", name: "Ignis", species: "Hunting Gear & Traps", town: "Cinderfall Bastion", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 124, y: 83, color: "#fc8181", spriteId: "fizz", shopCategory: "hunting", dialogue: ["Only tough hunters make it to Cinderfall Bastion. Need traps or whetstones?"], greeting: "Only tough hunters make it to Cinderfall Bastion. Need traps or whetstones?" },
   { id: "cinder_odd", name: "Vex", species: "Coin & Oddity Buddy", town: "Cinderfall Bastion", role: "Coin & Oddity Buddy", title: "Coin & Oddity Buddy", x: 131, y: 84, color: "#d69e2e", spriteId: "puddles", service: "oddities", dialogue: ["Ash, fangs, cores, or rare trophies—bring them here for a fair payout."], greeting: "Ash, fangs, cores, or rare trophies—bring them here for a fair payout." },
-  { id: "npc_slot_33", name: "NPC Slot 33", species: "Quest", town: "Cinderfall Bastion", role: "Quest", title: "Quest", x: 114, y: 78, color: "#feb2b2", spriteId: "npc_slot_33", dialogue: ["Unassigned quest NPC slot #33 in Cinderfall Bastion."], greeting: "Unassigned quest NPC slot #33 in Cinderfall Bastion." },
-  { id: "npc_slot_34", name: "NPC Slot 34", species: "Quest", town: "Cinderfall Bastion", role: "Quest", title: "Quest", x: 118, y: 79, color: "#fed7d7", spriteId: "npc_slot_34", dialogue: ["Unassigned quest NPC slot #34 in Cinderfall Bastion."], greeting: "Unassigned quest NPC slot #34 in Cinderfall Bastion." },
-  { id: "malakor", name: "Malakor", species: "Relic Crafter", town: "Cinderfall Bastion", role: "Relic Crafter", title: "Relic Crafter", x: 116, y: 82, color: "#fbd38d", spriteId: "npc_slot_44", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack."], greeting: "I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack." }
+  { id: "npc_slot_33", name: "NPC Slot 33", species: "Quest", town: "Cinderfall Bastion", role: "Quest", title: "Quest", x: 121, y: 86, color: "#feb2b2", spriteId: "npc_slot_33", dialogue: ["Unassigned quest NPC slot #33 in Cinderfall Bastion."], greeting: "Unassigned quest NPC slot #33 in Cinderfall Bastion." },
+  { id: "npc_slot_34", name: "NPC Slot 34", species: "Quest", town: "Cinderfall Bastion", role: "Quest", title: "Quest", x: 125, y: 87, color: "#fed7d7", spriteId: "npc_slot_34", dialogue: ["Unassigned quest NPC slot #34 in Cinderfall Bastion."], greeting: "Unassigned quest NPC slot #34 in Cinderfall Bastion." },
+  { id: "malakor", name: "Malakor", species: "Relic Crafter", town: "Cinderfall Bastion", role: "Relic Crafter", title: "Relic Crafter", x: 134, y: 85, color: "#fbd38d", spriteId: "malakor", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack."], greeting: "I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack." }
 ];
 
 // ============================================================================
@@ -3809,18 +3814,26 @@ const state = {
   collectorRequests: []
 };
 
+function getMonsterTier(m) {
+  if (!m) return "low";
+  if (QUEST_BOSSES_DATA.some((b) => b.id === m.id) || MINI_BOSSES_DATA.some((b) => b.id === m.id)) return "high";
+  const power = (m.hp || 0) + (m.atk || 0) * 2 + (m.def || 0) * 2 + (m.spd || 0);
+  return power >= 95 ? "high" : "low";
+}
+
 function generateCollectorRequests() {
   const pool = [...ALL_MONSTERS];
   const reqs = [];
   for (let i = 0; i < 4; i++) {
     const m = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
     const wantsRareHue = i === 0;
-    const baseReward = (m.tier === "high" ? 165 : 75) + (wantsRareHue ? 110 : 0);
+    const tier = getMonsterTier(m);
+    const baseReward = (tier === "high" ? 165 : 75) + (wantsRareHue ? 110 : 0);
     reqs.push({
       id: `req_${Date.now()}_${i}`,
       monsterId: m.id,
       monsterName: m.name,
-      tier: m.tier,
+      tier,
       wantsRareHue,
       reward: baseReward
     });
@@ -4532,6 +4545,8 @@ function isTileWalkable(tx, ty) {
   return tileId !== 0;
 }
 
+const followerPositions = {};
+
 function movePlayer(vx, vy, dt) {
   const p = state.player;
   if (Math.abs(vx) > Math.abs(vy)) {
@@ -4594,33 +4609,7 @@ function movePlayer(vx, vy, dt) {
   }
 }
 
-function resetFollowerPositions(baseX = state.player.x, baseY = state.player.y, dir = state.player.dir) {
-  const permList = getPermanentFollowers();
-  const activeUids = new Set(permList.map(m => m.uid));
 
-  for (const uid of Object.keys(followerPositions)) {
-    if (!activeUids.has(uid)) delete followerPositions[uid];
-  }
-
-  permList.forEach((mon, idx) => {
-    const offset = (idx + 1) * 64;
-    let ox = -offset;
-    let oy = 0;
-    if (dir === 1) { ox = 0; oy = offset; }
-    else if (dir === 0) { ox = 0; oy = -offset; }
-    else if (dir === 2) { ox = offset; oy = 0; }
-
-    followerPositions[mon.uid] = {
-      x: baseX + ox,
-      y: baseY + oy,
-      dir,
-      animFrame: 0
-    };
-  });
-}
-
-// <-- Paste the helper block right here (outside movePlayer)
-const followerPositions = {};
 
 function getPermanentFollowers() {
   return state.party.filter(m => !m.isLead && m.isPermanent);
@@ -4709,9 +4698,6 @@ async function uploadFollowerWalkSheet(monId, file) {
     processedSprites[walkKey].isWalkSheet = true;
   }
 
-  if (typeof saveAssetToDB === "function" && processedSprites[walkKey]) {
-    await saveAssetToDB(walkKey, processedSprites[walkKey]);
-  }
 
   updateHudParty();
   logEvent(`Loaded chibi walk sheet for ${monId} (${walkKey}).`, "#4fd1c5");
@@ -6098,6 +6084,12 @@ function useBackpackItem(itemId, inBattle) {
     return;
   }
 
+  const battleUsable = ["heal", "cure", "healAll", "buff", "damage", "stun", "lure", "capture"];
+  if (!battleUsable.includes(item.effect.type)) {
+    showToast(`${item.name} can't be used in battle.`);
+    return;
+  }
+
   closeMainModal();
   executeBattleItem(item);
 }
@@ -6519,6 +6511,11 @@ function executeBattleItem(item) {
   if (!battle) return;
   const ally = state.party[battle.activeIdx];
   const foe = battle.enemy;
+  if (item.effect.type === "capture" && state.party.filter((m) => !m.isLead).length >= 3) {
+    appendBattleLog("Party already has 3 bound monsters (maximum active cap)! The trap was not used.", "#fc8181");
+    renderBattleUI();
+    return;
+  }
   state.inventory[item.id]--;
 
   if (item.effect.type === "capture") {
@@ -6629,7 +6626,6 @@ function handleBattleVictory() {
   const isReliquaryBoss = foe.id === "boss_04" || foe.questId === "q_dusk_sovereign_hunt" || foe.name === "Reliquary Sovereign";
   if (isReliquaryBoss) {
     state.drops = state.drops || {};
-    state.drops.sovereigns_reliquary_core = (Number(state.drops.sovereigns_reliquary_core) || 0) + 0;
     if (typeof advanceQuestProgress === "function") {
       advanceQuestProgress("q_dusk_sovereign_hunt", 1);
     }
@@ -6674,8 +6670,8 @@ function handleBattleVictory() {
   }
 
   updateHudParty();
-  logEvent(`Defeated ${foe.name}! Earned ${goldEarned}G${foe.drop ? ` & ${foe.drop}` : ""}.`, "#68d391");
-  showToast(`Victory! +${goldEarned}G${foe.drop ? ` & ${foe.drop}` : ""}`);
+  logEvent(`Defeated ${foe.name}! Earned ${goldEarned}G${foe.drop ? ` & ${dropObj ? dropObj.name : foe.drop}` : ""}.`, "#68d391");
+  showToast(`Victory! +${goldEarned}G${foe.drop ? ` & ${dropObj ? dropObj.name : foe.drop}` : ""}`);
   setTimeout(endBattle, 900);
 }
 
