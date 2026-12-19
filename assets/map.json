@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "savedAt": "2026-12-18T03:27:53.605Z",
+  "savedAt": "2026-12-19T02:33:19.395Z",
   "base": [
     [
       0,
@@ -56179,9 +56179,9 @@
       "interiorX": null,
       "interiorY": null
     },
-    "npc_slot_36": {
+    "osric": {
       "x": 17,
-      "y": 49,
+      "y": 46,
       "interiorId": null,
       "interiorX": null,
       "interiorY": null
@@ -56305,9 +56305,9 @@
       "interiorX": null,
       "interiorY": null
     },
-    "npc_slot_40": {
-      "x": 132,
-      "y": 11,
+    "astrid": {
+      "x": 130,
+      "y": 12,
       "interiorId": null,
       "interiorX": null,
       "interiorY": null
@@ -56445,9 +56445,9 @@
       "interiorX": null,
       "interiorY": null
     },
-    "npc_slot_44": {
-      "x": 122,
-      "y": 84,
+    "malakor": {
+      "x": 130,
+      "y": 85,
       "interiorId": null,
       "interiorX": null,
       "interiorY": null
