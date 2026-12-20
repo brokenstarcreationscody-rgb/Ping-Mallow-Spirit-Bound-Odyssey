@@ -4,673 +4,214 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ping &amp; Mallow: Spirit-Bound Odyssey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-dark: #0f1419;
-      --panel-bg: rgba(18, 24, 32, 0.94);
-      --panel-border: #2e3d4f;
-      --accent: #4fd1c5;
-      --accent-gold: #f6ad55;
-      --danger: #fc8181;
-      --success: #68d391;
-      --text-main: #edf2f7;
-      --text-muted: #a0aec0;
-      --radius: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg-dark);
-      color: var(--text-main);
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-    }
-
-    #game-container {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    canvas#world-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      background: #141c17;
-    }
-
-    /* Top HUD */
-    #top-hud {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      gap: 12px;
-      z-index: 10;
-    }
-
-    .hud-card {
-      pointer-events: auto;
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: var(--radius);
-      padding: 10px 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
-    }
-
-    .party-strip {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .party-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 5px 9px;
-      min-width: 124px;
-    }
-
-    .party-chip.lead {
-      border-color: rgba(79, 209, 197, 0.5);
-    }
-
-    .party-chip.bound {
-      border-color: rgba(246, 173, 85, 0.45);
-    }
-
-    .party-chip img {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-      border-radius: 6px;
-      background: rgba(0,0,0,0.35);
-    }
-
-    .hp-bar-wrap {
-      width: 72px;
-      height: 6px;
-      background: #2d3748;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 3px;
-    }
-
-    .hp-bar-fill {
-      height: 100%;
-      background: var(--success);
-      transition: width 0.25s ease;
-    }
-
-    .hud-actions {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      align-items: center;
-    }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: 1px solid var(--panel-border);
-      background: #1f2937;
-      color: var(--text-main);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 600;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover:not(:disabled) {
-      background: #2d3748;
-      border-color: var(--accent);
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    button.primary {
-      background: linear-gradient(135deg, #319795, #2c7a7b);
-      border-color: #4fd1c5;
-      color: #fff;
-    }
-
-    button.gold {
-      background: linear-gradient(135deg, #d69e2e, #b7791f);
-      border-color: #f6ad55;
-      color: #fff;
-    }
-
-    button.danger {
-      background: linear-gradient(135deg, #c53030, #9b2c2c);
-      border-color: #fc8181;
-      color: #fff;
-    }
-
-    button.active-tool {
-      background: var(--accent);
-      color: #0b141a;
-      border-color: var(--accent);
-    }
-
-    /* Quest Tracker Mini-HUD */
-    #quest-tracker-hud {
-      position: absolute;
-      top: 108px;
-      right: 12px;
-      width: 280px;
-      pointer-events: auto;
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: var(--radius);
-      padding: 10px 12px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-      backdrop-filter: blur(8px);
-      z-index: 9;
-      font-size: 12px;
-    }
-
-    @media (max-width: 820px) {
-      #quest-tracker-hud {
-        display: none;
-      }
-    }
-
-    /* Bottom Overworld Bar */
-    #bottom-hud {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      pointer-events: none;
-      z-index: 10;
-      gap: 12px;
-    }
-
-    #event-feed {
-      pointer-events: auto;
-      max-width: 440px;
-      width: 100%;
-      max-height: 108px;
-      overflow-y: auto;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-
-    #event-feed div {
-      margin-bottom: 3px;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-      padding-bottom: 2px;
-    }
-
-    /* Map Painter Floating Palette */
-    #painter-dock {
-      position: absolute;
-      left: 12px;
-      top: 112px;
-      bottom: 132px;
-      width: 315px;
-      background: rgba(16, 22, 30, 0.96);
-      border: 1px solid #394d63;
-      border-radius: 14px;
-      z-index: 25;
-      display: none;
-      flex-direction: column;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.65);
-      overflow: hidden;
-    }
-
-    #painter-dock.active {
-      display: flex;
-    }
-
-    .painter-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      overflow-y: auto;
-      padding: 8px;
-      flex: 1;
-    }
-
-    .painter-cell {
-      background: #1c2633;
-      border: 1px solid #2f4054;
-      border-radius: 8px;
-      padding: 4px;
-      text-align: center;
-      cursor: pointer;
-      font-size: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .painter-cell.selected {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(79,209,197,0.35);
-      background: #223544;
-    }
-
-    .painter-cell img {
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      background-image: linear-gradient(45deg, #24303e 25%, transparent 25%),
-                        linear-gradient(-45deg, #24303e 25%, transparent 25%),
-                        linear-gradient(45deg, transparent 75%, #24303e 75%),
-                        linear-gradient(-45deg, transparent 75%, #24303e 75%);
-      background-size: 12px 12px;
-      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
-      border-radius: 4px;
-    }
-
-    /* Touch D-Pad for mobile/tablet */
-    #touch-controls {
-      pointer-events: auto;
-      display: none;
-      grid-template-columns: repeat(3, 46px);
-      grid-template-rows: repeat(3, 46px);
-      gap: 4px;
-    }
-
-    @media (pointer: coarse), (max-width: 820px) {
-      #touch-controls {
-        display: grid;
-      }
-    }
-
-    /* Modals & Overlays */
-    .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(8, 12, 18, 0.82);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
-    }
-
-    .overlay.active {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #141b24;
-      border: 1px solid #334458;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 1020px;
-      max-height: 90vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-    }
-
-    .modal-header {
-      padding: 14px 18px;
-      background: #1a2330;
-      border-bottom: 1px solid #2c3b4e;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .modal-header h2 {
-      margin: 0;
-      font-size: 18px;
-      color: var(--accent);
-    }
-
-    .modal-body {
-      padding: 16px 18px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    /* Battle Screen */
-    #battle-overlay {
-      z-index: 40;
-      background: radial-gradient(circle at 50% 30%, #243447 0%, #0d131a 100%);
-    }
-
-    .battle-arena {
-      width: 100%;
-      max-width: 920px;
-      background: #151e29;
-      border: 2px solid #354960;
-      border-radius: 18px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
-    }
-
-    .battle-stage {
-      position: relative;
-      height: 330px;
-      background: linear-gradient(180deg, #2b4c59 0%, #3b6e5c 58%, #284b36 59%, #1b3325 100%);
-      overflow: hidden;
-    }
-
-    .battle-platform {
-      position: absolute;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.32);
-      border: 2px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .enemy-platform {
-      width: 220px;
-      height: 64px;
-      right: 11%;
-      top: 155px;
-    }
-
-    .player-platform {
-      width: 240px;
-      height: 70px;
-      left: 10%;
-      bottom: 24px;
-    }
-
-    .battle-sprite-enemy {
-      position: absolute;
-      right: 12%;
-      top: 24px;
-      width: 196px;
-      height: 196px;
-      object-fit: contain;
-      filter: drop-shadow(0 10px 12px rgba(0,0,0,0.5));
-      transition: transform 0.2s ease, opacity 0.25s ease;
-    }
-
-    .battle-sprite-player {
-      position: absolute;
-      left: 11%;
-      bottom: 34px;
-      width: 196px;
-      height: 196px;
-      object-fit: contain;
-      filter: drop-shadow(0 10px 12px rgba(0,0,0,0.5));
-      transition: transform 0.2s ease, opacity 0.25s ease;
-    }
-
-    .status-card {
-      position: absolute;
-      background: rgba(15, 21, 29, 0.9);
-      border: 1px solid #3d526b;
-      border-radius: 12px;
-      padding: 10px 14px;
-      min-width: 235px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-    }
-
-    .enemy-status {
-      top: 18px;
-      left: 20px;
-    }
-
-    .player-status {
-      bottom: 20px;
-      right: 20px;
-    }
-
-    .battle-controls {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 12px;
-      padding: 14px;
-      background: #111822;
-      border-top: 1px solid #2b3a4d;
-    }
-
-    @media (max-width: 720px) {
-      .battle-controls {
-        grid-template-columns: 1fr;
-      }
-      .battle-stage {
-        height: 290px;
-      }
-      .battle-sprite-enemy, .battle-sprite-player {
-        width: 145px;
-        height: 145px;
-      }
-    }
-
-    .battle-log {
-      background: #0c1118;
-      border: 1px solid #263445;
-      border-radius: 10px;
-      padding: 10px 12px;
-      height: 132px;
-      overflow-y: auto;
-      font-size: 13.5px;
-      line-height: 1.5;
-    }
-
-    .battle-buttons {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    /* Grids for Backpack, Shops, Studio */
-    .grid-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-      gap: 10px;
-    }
-
-    .item-card {
-      background: #1b2431;
-      border: 1px solid #2f3f54;
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .item-card-top {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .item-card img {
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      background: #10161f;
-      border-radius: 8px;
-      padding: 4px;
-      border: 1px solid #2a394b;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(79, 209, 197, 0.16);
-      color: var(--accent);
-    }
-
-    .badge.rare {
-      background: rgba(246, 173, 85, 0.22);
-      color: var(--accent-gold);
-    }
-
-    .badge.danger {
-      background: rgba(252, 129, 129, 0.2);
-      color: var(--danger);
-    }
-
-    .badge.warn {
-      background: rgba(236, 201, 75, 0.2);
-      color: #ecc94b;
-    }
-
-    .tab-bar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #2b3a4d;
-      padding-bottom: 10px;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0b141a;
-      border-color: var(--accent);
-    }
-
-    .studio-slot {
-      background: #19222e;
-      border: 1px solid #2d3e52;
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .studio-preview {
-      width: 100%;
-      height: 92px;
-      background-image: linear-gradient(45deg, #202b38 25%, transparent 25%),
-                        linear-gradient(-45deg, #202b38 25%, transparent 25%),
-                        linear-gradient(45deg, transparent 75%, #202b38 75%),
-                        linear-gradient(-45deg, transparent 75%, #202b38 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-      background-color: #151c26;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .studio-preview img, .studio-preview canvas {
-      max-width: 92%;
-      max-height: 92%;
-      object-fit: contain;
-    }
-
-    input[type="range"] {
-      accent-color: var(--accent);
-    }
-
-    input[type="text"], select {
-      background: #111822;
-      color: var(--text-main);
-      border: 1px solid #334458;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 12.5px;
-    }
-
-    /* Toast Notification */
-    #toast-box {
-      position: absolute;
-      top: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(17, 25, 36, 0.96);
-      border: 1px solid var(--accent);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 99px;
-      font-size: 13.5px;
-      font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
-      z-index: 90;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    #toast-box.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(4px);
-    }
-  </style>
+:root{
+--ink-0:#0d1220;--ink-1:#141b2e;--ink-2:#1c2640;--ink-3:#2a3659;
+--brass:#c0993f;--brass-dim:#5e4d2c;--line:rgba(192,153,63,.3);
+--gold:#ecd08a;--teal:#62c9bd;--ember:#e0705a;--moss:#7dbb86;
+--parchment:#ece6d4;--mist:#939cb2;
+--bg-dark:var(--ink-0);--panel-bg:rgba(20,27,46,.95);--panel-border:var(--brass-dim);
+--accent:var(--teal);--accent-gold:var(--gold);--danger:var(--ember);--success:var(--moss);
+--text-main:var(--parchment);--text-muted:var(--mist);--radius:4px;
+--f-display:"Cinzel",Georgia,"Times New Roman",serif;
+--f-body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;scrollbar-width:thin;scrollbar-color:var(--brass-dim) transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--ink-0);color:var(--parchment);font-family:var(--f-body);font-size:15px}
+#game-container{position:relative;width:100vw;height:100vh;overflow:hidden}
+canvas#world-canvas{display:block;width:100%;height:100%;background:#141c17}
+#vignette{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(8,10,20,.5) 100%)}
+
+/* Framed panels: hairline border, inner rule, brass corner brackets */
+.hud-card,.modal-box,.battle-arena,.status-card,#quest-tracker-hud,#game-menu,#painter-dock{
+ background:linear-gradient(180deg,rgba(30,40,68,.96),rgba(17,23,40,.97));
+ border:1px solid var(--brass-dim);border-radius:3px;
+ box-shadow:inset 0 0 0 3px rgba(17,23,40,.97),inset 0 0 0 4px var(--line),0 10px 28px rgba(0,0,0,.5)}
+.hud-card::after,.modal-box::after,.battle-arena::after,.status-card::after,#quest-tracker-hud::after,#game-menu::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+ background:
+ linear-gradient(var(--brass),var(--brass)) 0 0/16px 2px no-repeat,linear-gradient(var(--brass),var(--brass)) 0 0/2px 16px no-repeat,
+ linear-gradient(var(--brass),var(--brass)) 100% 0/16px 2px no-repeat,linear-gradient(var(--brass),var(--brass)) 100% 0/2px 16px no-repeat,
+ linear-gradient(var(--brass),var(--brass)) 0 100%/16px 2px no-repeat,linear-gradient(var(--brass),var(--brass)) 0 100%/2px 16px no-repeat,
+ linear-gradient(var(--brass),var(--brass)) 100% 100%/16px 2px no-repeat,linear-gradient(var(--brass),var(--brass)) 100% 100%/2px 16px no-repeat}
+.hud-card{position:relative;pointer-events:auto;padding:8px 10px;backdrop-filter:blur(6px)}
+
+/* Buttons */
+button{font-family:var(--f-body);cursor:pointer;border:1px solid var(--brass-dim);background:linear-gradient(180deg,#2a3556,#1b2440);color:var(--parchment);padding:7px 13px;border-radius:3px;font-size:13.5px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 rgba(0,0,0,.5);transition:transform .08s,background .15s,border-color .15s,color .15s}
+button:hover:not(:disabled){border-color:var(--brass);background:linear-gradient(180deg,#34426b,#222d4d);color:#fff}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.primary,button.primary:hover:not(:disabled){background:linear-gradient(180deg,#2c7f7c,#1d5c5e);border-color:var(--teal);color:#eafffb}
+button.primary:hover:not(:disabled){background:linear-gradient(180deg,#37a09b,#237377)}
+button.gold,button.gold:hover:not(:disabled){background:linear-gradient(180deg,#d4ad58,#8f6e2c);border-color:var(--gold);color:#1d1608}
+button.gold:hover:not(:disabled){background:linear-gradient(180deg,#e6c878,#a8812f)}
+button.danger,button.danger:hover:not(:disabled){background:linear-gradient(180deg,#b9473a,#8a2e2a);border-color:#f0907c;color:#fff}
+button.danger:hover:not(:disabled){background:linear-gradient(180deg,#cf5a4b,#9d3730)}
+button.active-tool,.tab-btn.active,button.active-tool:hover:not(:disabled){background:linear-gradient(180deg,#ecd08a,#c0993f);color:#1d1608;border-color:var(--gold)}
+kbd{font:600 11px var(--f-body);min-width:20px;padding:1px 5px;text-align:center;color:var(--gold);background:var(--ink-0);border:1px solid var(--brass-dim);border-bottom-width:2px;border-radius:3px}
+input[type=range]{accent-color:var(--gold)}
+input[type=text],select{background:var(--ink-0);color:var(--parchment);border:1px solid var(--brass-dim);border-radius:3px;padding:6px 9px;font:inherit;font-size:13px}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--teal)}
+
+/* Top HUD */
+#top-hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:10}
+.hud-left{flex:0 1 auto;min-width:0;max-width:64%}.hud-left .hud-card{padding:6px}
+.hud-center{flex:1 1 0;min-width:0;display:flex;justify-content:center}
+.hud-right{display:flex;gap:12px;align-items:center;flex:none}
+.party-strip{display:flex;gap:6px;flex-wrap:wrap}
+.party-chip{display:flex;align-items:center;gap:8px;min-width:116px;padding:4px 10px 4px 4px;background:rgba(13,18,32,.6);border:1px solid var(--line);border-radius:2px}
+.party-chip.lead{border-color:rgba(98,201,189,.6)}.party-chip.bound{border-color:rgba(236,208,138,.5)}
+.party-chip img{width:36px;height:36px;object-fit:contain;padding:2px;border-radius:2px;background:radial-gradient(circle at 50% 30%,#2f3d66,#0f1528);border:1px solid var(--brass-dim)}
+.party-chip span:first-child{font-family:var(--f-display)}
+.hp-bar-wrap{position:relative;width:72px;height:7px;margin-top:3px;background:var(--ink-0);border:1px solid var(--brass-dim);border-radius:2px;overflow:hidden}
+.hp-bar-wrap::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.45) 9px 10px)}
+.hp-bar-fill{position:relative;height:100%;background:var(--moss);transition:width .25s}
+.hp-bar-fill::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.3),transparent 60%)}
+.zone-banner{max-width:100%;text-align:center;padding:7px 26px 8px;background:linear-gradient(90deg,transparent,rgba(20,27,46,.92) 16%,rgba(20,27,46,.92) 84%,transparent);border-block:1px solid var(--brass-dim)}
+#zone-label{font:700 15px var(--f-display);color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone-meta{display:flex;gap:10px;justify-content:center;font-size:12px;color:var(--mist)}
+#buff-label{color:var(--teal)}.zone-meta span:empty{display:none}
+.purse{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:15px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.purse .unit{font-weight:500;font-size:12px;color:var(--mist)}
+@media(max-width:980px){#top-hud{flex-wrap:wrap}.hud-center{order:3;flex-basis:100%}.hud-left{max-width:calc(100% - 190px)}}
+
+/* Menu medallion + popover */
+.menu-btn{pointer-events:auto;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-content:center;gap:4px;border:2px solid var(--brass);background:radial-gradient(circle at 50% 30%,#3a4875,#141b2e 72%);box-shadow:0 0 0 3px var(--ink-0),0 0 0 4px var(--brass-dim),0 6px 16px rgba(0,0,0,.55)}
+.menu-btn:hover:not(:disabled){border-color:var(--gold);background:radial-gradient(circle at 50% 30%,#4a5a92,#18203a 72%)}
+.menu-btn span{display:block;width:18px;height:2px;background:var(--gold);transition:transform .2s,opacity .2s}
+.menu-btn[aria-expanded=true] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.menu-btn[aria-expanded=true] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded=true] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+#game-menu{position:absolute;top:72px;right:12px;width:250px;padding:12px 10px;z-index:30;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.97);transform-origin:top right;transition:opacity .16s,transform .16s,visibility 0s .16s}
+#game-menu.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#game-menu svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--brass);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.menu-item{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;background:none;border:1px solid transparent;border-radius:2px;box-shadow:none;text-align:left;font-size:15px;font-weight:500}
+.menu-item:hover:not(:disabled){background:linear-gradient(90deg,rgba(192,153,63,.24),rgba(192,153,63,0));border-color:transparent;color:#fff}
+.menu-item:hover svg,.menu-item.active-tool svg{stroke:var(--gold)}
+.menu-item.active-tool,.menu-item.active-tool:hover:not(:disabled){background:rgba(192,153,63,.22);color:var(--gold);border-color:var(--brass-dim)}
+.menu-item kbd{margin-left:auto}
+.menu-sep{height:1px;margin:7px 6px;background:linear-gradient(90deg,transparent,var(--brass-dim),transparent)}
+.menu-zoom{display:flex;align-items:center;gap:11px;padding:7px 10px;font-size:15px}.menu-zoom input{flex:1;min-width:0}
+
+/* Quest tracker */
+#quest-tracker-hud{position:absolute;top:88px;right:12px;width:270px;padding:11px 12px;z-index:9;font-size:13px;pointer-events:auto}
+#quest-tracker-hud strong{font:700 13.5px var(--f-display)!important;color:var(--gold)!important}
+@media(max-width:820px){#quest-tracker-hud{display:none}}
+
+/* Bottom HUD */
+#bottom-hud{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none;z-index:10}
+.feed-panel{width:min(440px,100%);padding:8px 10px}
+#event-feed{max-height:92px;overflow-y:auto;font-size:13.5px;line-height:1.4;padding-right:4px}
+#event-feed div{padding:2px 0;border-bottom:1px solid rgba(192,153,63,.12)}
+.bottom-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
+#interact-prompt{display:flex;gap:14px;font-size:12.5px;color:var(--mist);padding:5px 10px;background:rgba(13,18,32,.8);border:1px solid var(--brass-dim);border-radius:3px}
+#interact-prompt kbd{margin-right:2px}
+.interact-btn,.interact-btn:hover:not(:disabled){display:flex;align-items:center;gap:10px;padding:10px 18px;font:700 14px var(--f-display);color:#1d1608;background:linear-gradient(180deg,#e6c878,#a8812f);border-color:var(--gold)}
+.interact-btn:hover:not(:disabled){background:linear-gradient(180deg,#f2d890,#b88f35)}
+.interact-btn kbd{color:#1d1608;background:rgba(255,255,255,.28);border-color:rgba(0,0,0,.35)}
+#touch-controls{display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px}
+#touch-controls button{padding:0;font-size:16px}
+@media(pointer:coarse),(max-width:820px){#touch-controls{display:grid}#interact-prompt{display:none}}
+
+/* Map painter */
+#painter-dock{position:absolute;left:12px;top:92px;bottom:120px;width:315px;z-index:25;display:none;flex-direction:column;overflow:hidden}
+#painter-dock.active{display:flex}
+#painter-dock>div:not(.painter-grid){background:var(--ink-2)!important;border-color:var(--line)!important}
+.painter-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow-y:auto;padding:8px;flex:1}
+.painter-cell{background:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:4px;text-align:center;cursor:pointer;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.painter-cell.selected{border-color:var(--gold);background:var(--ink-3);box-shadow:0 0 0 1px var(--gold)}
+.painter-cell img,.studio-preview{background-color:#10162a;background-image:linear-gradient(45deg,#1d2744 25%,transparent 25%),linear-gradient(-45deg,#1d2744 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1d2744 75%),linear-gradient(-45deg,transparent 75%,#1d2744 75%);background-size:12px 12px;background-position:0 0,0 6px,6px -6px,-6px 0}
+.painter-cell img{width:48px;height:48px;object-fit:contain;border-radius:2px}
+
+/* Modals */
+.overlay{position:absolute;inset:0;background:rgba(8,11,22,.8);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.active{display:flex}
+.modal-box{position:relative;width:100%;max-width:1020px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;animation:rise .22s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.modal-header{position:relative;padding:14px 20px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(180deg,rgba(192,153,63,.12),transparent)}
+.modal-header::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:linear-gradient(90deg,var(--brass-dim),var(--brass),var(--brass-dim))}
+.modal-header h2{margin:0;font:700 18px var(--f-display);color:var(--gold)}
+.modal-body{padding:16px 20px;overflow-y:auto;flex:1}
+
+/* Battle */
+#battle-overlay{z-index:40;background:radial-gradient(circle at 50% 30%,#26325a 0%,#0b1020 100%)}
+.battle-arena{position:relative;width:100%;max-width:920px;display:flex;flex-direction:column;overflow:hidden}
+.battle-stage{position:relative;height:330px;overflow:hidden;background:linear-gradient(180deg,#2b3560 0%,#6a5a6e 52%,#2d3b3a 53%,#17211f 100%)}
+.battle-platform{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.45),rgba(0,0,0,.2));border:2px solid rgba(192,153,63,.45)}
+.enemy-platform{width:220px;height:64px;right:11%;top:155px}
+.player-platform{width:240px;height:70px;left:10%;bottom:24px}
+.battle-sprite-enemy,.battle-sprite-player{position:absolute;width:196px;height:196px;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5));transition:transform .2s,opacity .25s}
+.battle-sprite-enemy{right:12%;top:24px}.battle-sprite-player{left:11%;bottom:34px}
+.status-card{position:absolute;padding:10px 14px;min-width:235px}
+.enemy-status{top:18px;left:20px}.player-status{bottom:20px;right:20px}
+.battle-controls{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;padding:14px;background:rgba(10,14,26,.9);border-top:1px solid var(--brass-dim)}
+.battle-log{background:var(--ink-0);border:1px solid var(--line);border-radius:2px;padding:10px 12px;height:132px;overflow-y:auto;font-size:14px;line-height:1.5}
+.battle-buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.battle-buttons button{padding:11px 10px;font-size:14px}
+@media(max-width:720px){.battle-controls{grid-template-columns:1fr}.battle-stage{height:290px}.battle-sprite-enemy,.battle-sprite-player{width:145px;height:145px}}
+
+/* Cards, badges, tabs */
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.item-card,.studio-slot{background:linear-gradient(180deg,#1f2a47,#18213a);border:1px solid var(--line);border-radius:3px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.item-card-top{display:flex;gap:10px;align-items:center}
+.item-card img{width:48px;height:48px;object-fit:contain;padding:4px;border-radius:2px;background:radial-gradient(circle at 50% 30%,#2f3d66,#0f1528);border:1px solid var(--brass-dim);box-shadow:inset 0 0 8px rgba(0,0,0,.6)}
+.badge{display:inline-block;padding:2px 12px 2px 7px;font-size:11px;font-weight:700;background:rgba(98,201,189,.18);color:var(--teal);clip-path:polygon(0 0,100% 0,calc(100% - 5px) 50%,100% 100%,0 100%)}
+.badge.rare{background:rgba(236,208,138,.2);color:var(--gold)}.badge.danger{background:rgba(224,112,90,.2);color:var(--ember)}.badge.warn{background:rgba(220,190,80,.2);color:#e6cb64}
+.tab-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.studio-preview{width:100%;height:92px;border-radius:3px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.studio-preview img,.studio-preview canvas{max-width:92%;max-height:92%;object-fit:contain}
+.npc-relic-crafter{padding:12px 14px;border:1px solid var(--line);border-radius:3px;background:rgba(13,18,32,.5)}
+.npc-relic-crafter h4{margin:0 0 6px;font:700 15px var(--f-display);color:var(--gold)}
+.npc-relic-crafter p,.npc-relic-crafter ul{margin:4px 0;font-size:13.5px;color:var(--mist)}.npc-relic-crafter ul{padding-left:18px}.npc-relic-crafter button{margin-top:8px}
+
+/* Toast */
+#toast-box{position:absolute;top:84px;left:50%;transform:translateX(-50%);padding:9px 34px;max-width:min(90vw,560px);text-align:center;font-weight:700;font-size:14.5px;color:var(--gold);background:linear-gradient(90deg,transparent,rgba(13,18,32,.96) 14%,rgba(13,18,32,.96) 86%,transparent);border-block:1px solid var(--brass);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast-box.show{opacity:1;transform:translateX(-50%) translateY(4px)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div id="game-container">
   <canvas id="world-canvas"></canvas>
+  <div id="vignette"></div>
 
   <!-- Toast Banner -->
   <div id="toast-box"></div>
 
   <!-- Top HUD -->
   <div id="top-hud">
-    <div class="hud-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:6px;">
-        <div>
-          <span id="zone-label" style="font-weight:700; color:var(--accent); font-size:14px;">Havenbrook</span>
-          <span id="coords-label" style="font-size:11.5px; color:var(--text-muted); margin-left:6px;">(12, 7)</span>
-          <span id="buff-label" style="font-size:12px; color:var(--accent-gold); margin-left:8px;"></span>
-        </div>
-        <div style="font-weight:700; color:var(--accent-gold); font-size:14px;">
-          <span id="gold-label">220</span> Gold
-        </div>
+    <div class="hud-left"><div class="hud-card"><div class="party-strip" id="hud-party-strip"></div></div></div>
+    <div class="hud-center">
+      <div class="zone-banner">
+        <div id="zone-label">Havenbrook</div>
+        <div class="zone-meta"><span id="coords-label">(12, 7)</span><span id="buff-label"></span></div>
       </div>
-      <div class="party-strip" id="hud-party-strip"></div>
     </div>
+    <div class="hud-right">
+      <div class="hud-card purse"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#c0993f"/><circle cx="9" cy="9" r="5.5" fill="none" stroke="#7a5f22" stroke-width="1.4"/></svg><span id="gold-label">220</span><span class="unit">Gold</span></div>
+      <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="game-menu" onclick="toggleGameMenu(event)"><span></span><span></span><span></span></button>
+    </div>
+  </div>
 
-    <div class="hud-card hud-actions">
-      <label style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:5px;">
-        Zoom
-        <input type="range" id="zoom-slider" min="0.40" max="1.05" step="0.03" value="0.62" style="width:70px;" />
-      </label>
-      <button onclick="openQuestLogModal()">Quests (Q)</button>
-      <button onclick="openWaystoneModal()">Towns (T)</button>
-      <button onclick="openBackpackModal()">Backpack (B)</button>
-      <button onclick="openPartyModal()">Party (P)</button>
-      <button id="painter-hud-btn" onclick="toggleMapPainter()">Map Painter (G)</button>
-      <button id="studio-hud-btn" class="primary" onclick="openStudioModal()">Asset Studio (M)</button>
+  <div id="game-menu" aria-hidden="true">
+    <button class="menu-item" onclick="menuAction(openBackpackModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"/><rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 11h6M9 14.5h6"/></svg>Backpack<kbd>B</kbd></button>
+    <button class="menu-item" onclick="menuAction(openQuestLogModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h9a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-1h4V6a2 2 0 0 1 2-2z"/><path d="M11 9h5M11 12.5h5"/></svg>Quests<kbd>Q</kbd></button>
+    <button class="menu-item" onclick="menuAction(openWaystoneModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Towns<kbd>T</kbd></button>
+    <button class="menu-item" onclick="menuAction(openPartyModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.6-.2 4.2 1.4 4.5 4.3"/></svg>Party<kbd>P</kbd></button>
+    <div class="menu-sep"></div>
+    <label class="menu-zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/></svg>Zoom<input type="range" id="zoom-slider" min="0.40" max="1.05" step="0.03" value="0.62" /></label>
+    <button class="menu-item" onclick="menuAction(saveGameLocal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Save game</button>
+    <button class="menu-item" onclick="menuAction(exportPlayerSaveJSON)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>Export save</button>
+    <button class="menu-item" onclick="menuAction(triggerPlayerSaveLoad)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 14v5h14v-5"/></svg>Import save</button>
+    <input type="file" id="player-save-input" accept=".json,application/json" style="display:none;" />
+    <div id="menu-workshop">
+      <div class="menu-sep"></div>
+      <button class="menu-item" id="painter-hud-btn" onclick="menuAction(toggleMapPainter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c2.5 0 4-1.2 4-3.2 0-1.2-.8-2-2-2s-2.5 1-2.5 2.6c0 1 .2 1.8.5 2.6z"/><path d="M8.5 15.5L19 5a1.8 1.8 0 0 1 2.5 2.5L11 18"/></svg>Map Painter<kbd>G</kbd></button>
+      <button class="menu-item" id="studio-hud-btn" onclick="menuAction(openStudioModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l-1 5 4 11 4-11-1-5"/></svg>Asset Studio<kbd>M</kbd></button>
     </div>
   </div>
 
@@ -679,12 +220,12 @@
 
   <!-- Floating Map Painter Dock (0-499 Tiles) -->
  <div id="painter-dock">
-    <div style="padding:10px 12px; background:#192331; border-bottom:1px solid #2e3e52; display:flex; justify-content:space-between; align-items:center;">
+    <div style="padding:10px 12px; background:var(--ink-2); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
       <strong style="color:var(--accent); font-size:13.5px;">Map Painter (0–499)</strong>
       <button type="button" style="padding:4px 8px; font-size:11px;" onclick="toggleMapPainter()">Close</button>
     </div>
 
-    <div style="padding:8px 10px; display:flex; flex-direction:column; gap:6px; border-bottom:1px solid #29384a; background:#131b25;">
+    <div style="padding:8px 10px; display:flex; flex-direction:column; gap:6px; border-bottom:1px solid var(--line); background:var(--ink-1);">
       <div style="display:flex; gap:4px; flex-wrap:wrap;" id="painter-range-tabs"></div>
 
       <div style="display:flex; gap:6px;">
@@ -702,7 +243,7 @@
         <span id="painter-selected-label" style="color:var(--accent-gold); font-weight:600;">Tile #4: Cobblestone</span>
         <div style="display:flex; gap:6px; align-items:center;">
           <button id="painter-rot-btn" type="button" style="padding:4px 8px; font-size:11px;" onclick="rotatePainterTile()">Rotate (R)</button>
-          <span id="painter-rot-label" style="color:#a0aec0; font-size:11px;">Rot: 0°</span>
+          <span id="painter-rot-label" style="color:var(--mist); font-size:11px;">Rot: 0°</span>
           <button id="painter-erase-btn" type="button" style="padding:4px 8px; font-size:11px;" onclick="togglePainterErase()">Eraser: OFF</button>
         </div>
       </div>
@@ -735,19 +276,10 @@
 
   <!-- Bottom HUD -->
   <div id="bottom-hud">
-    <div class="hud-card" id="event-feed"></div>
-
-    <div class="hud-card" style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
-      <div id="interact-prompt" style="font-size:12.5px; color:var(--accent); font-weight:600;">
-        Move: WASD / Arrows &bull; Interact: Space / E
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-        <button onclick="triggerInteraction()">Interact (E)</button>
-        <button onclick="saveGameLocal()">Save</button>
-        <button type="button" onclick="exportPlayerSaveJSON()">Save JSON</button>
-        <button type="button" onclick="triggerPlayerSaveLoad()">Load JSON</button>
-        <input type="file" id="player-save-input" accept=".json,application/json" style="display:none;" />
-      </div>
+    <div class="hud-card feed-panel"><div id="event-feed"></div></div>
+    <div class="bottom-right">
+      <div id="interact-prompt"><span><kbd>WASD</kbd> Move</span><span><kbd>Tab</kbd> Menu</span></div>
+      <button class="interact-btn" onclick="triggerInteraction()">Interact <kbd>E</kbd></button>
       <div id="touch-controls">
         <div></div>
         <button ontouchstart="setTouchDir(0,-1)" ontouchend="clearTouchDir()" onclick="nudgeStep(0,-1)">▲</button>
@@ -830,7 +362,7 @@
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <label class="primary" style="padding:8px 13px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; background:linear-gradient(135deg,#319795,#2c7a7b); border:1px solid #4fd1c5;">
+          <label class="primary" style="padding:8px 13px; border-radius:3px; font-size:13px; font-weight:600; cursor:pointer; background:linear-gradient(135deg,#2c7f7c,#1d5c5e); border:1px solid var(--teal);">
             Batch Upload Sheets / Sprites
             <input type="file" id="batch-file-input" accept="image/*" multiple style="display:none;" onchange="handleBatchUpload(event)" />
           </label>
@@ -840,7 +372,7 @@
         </div>
       </div>
       <div class="modal-body">
-        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:#192330; padding:10px 14px; border-radius:10px; margin-bottom:12px; border:1px solid #2d3e52;">
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:var(--ink-2); padding:10px 14px; border-radius:3px; margin-bottom:12px; border:1px solid var(--line);">
           <label style="display:flex; align-items:center; gap:6px; font-size:12.5px;">
             <input type="checkbox" id="opt-chromakey" checked onchange="reprocessAllCustomAssets()" />
             #FF00FF Key + Despill
@@ -1848,159 +1380,243 @@ const NICE_ENCOUNTERS_DATA = [
 
 // 40 Regular Random Encounter Monsters (scales leadLv -3 to leadLv +5)
 const WILD_MONSTER_POOL = [
-  { id: "mon_01", name: "Shardgob", hp: 28, atk: 9, def: 7, spd: 8, drop: "Bones", color: "#a0aec0" },
-  { id: "mon_02", name: "Oozeling", hp: 32, atk: 8, def: 6, spd: 6, drop: "Ooze Core", color: "#48bb78" },
-  { id: "mon_03", name: "Rattlehelm", hp: 34, atk: 10, def: 11, spd: 6, drop: "Bones", color: "#e2e8f0" },
-  { id: "mon_04", name: "Fanglet", hp: 26, atk: 12, def: 6, spd: 12, drop: "Shadow Fang", color: "#9f7aea" },
-  { id: "mon_05", name: "Cinderwisp", hp: 27, atk: 13, def: 6, spd: 11, drop: "Cinder Ash", color: "#ed8936" },
-  { id: "mon_06", name: "Gargolisk", hp: 38, atk: 11, def: 12, spd: 7, drop: "Bones", color: "#718096" },
-  { id: "mon_07", name: "Peltpup", hp: 31, atk: 11, def: 8, spd: 12, drop: "Monster Pelt", color: "#d69e2e" },
-  { id: "mon_08", name: "Wrapkin", hp: 33, atk: 10, def: 9, spd: 7, drop: "Ectoplasm", color: "#cbd5e0" },
-  { id: "mon_09", name: "Reapling", hp: 29, atk: 13, def: 7, spd: 11, drop: "Ectoplasm", color: "#805ad5" },
-  { id: "mon_10", name: "Antlerskull", hp: 36, atk: 12, def: 10, spd: 8, drop: "Bones", color: "#ecc94b" },
-  { id: "mon_11", name: "Emberhound", hp: 34, atk: 14, def: 8, spd: 13, drop: "Cinder Ash", color: "#f56565" },
-  { id: "mon_12", name: "Hornaxe", hp: 39, atk: 13, def: 11, spd: 7, drop: "Monster Pelt", color: "#b7791f" },
-  { id: "mon_13", name: "Wailshade", hp: 30, atk: 12, def: 7, spd: 12, drop: "Ectoplasm", color: "#63b3ed" },
-  { id: "mon_14", name: "Squidling", hp: 31, atk: 11, def: 8, spd: 10, drop: "Ooze Core", color: "#38b2ac" },
-  { id: "mon_15", name: "Venomspitter", hp: 32, atk: 13, def: 8, spd: 11, drop: "Venom Gland", color: "#68d391" },
-  { id: "mon_16", name: "Prismogre", hp: 42, atk: 14, def: 11, spd: 8, drop: "Ooze Core", color: "#d53f8c" },
-  { id: "mon_17", name: "Abyssal Maw", hp: 44, atk: 15, def: 10, spd: 10, drop: "Shadow Fang", color: "#4c51bf" },
-  { id: "mon_18", name: "Bone Wyrm", hp: 46, atk: 15, def: 12, spd: 11, drop: "Bones", color: "#edf2f7" },
-  { id: "mon_19", name: "Dread Hound", hp: 39, atk: 16, def: 9, spd: 14, drop: "Shadow Fang", color: "#e53e3e" },
-  { id: "mon_20", name: "Plague Cultist", hp: 37, atk: 15, def: 9, spd: 12, drop: "Venom Gland", color: "#38a169" },
-  { id: "mon_21", name: "Cragfiend", hp: 48, atk: 14, def: 13, spd: 7, drop: "Cinder Ash", color: "#a0aec0" },
-  { id: "mon_22", name: "Boghorn", hp: 45, atk: 14, def: 11, spd: 9, drop: "Monster Pelt", color: "#2f855a" },
-  { id: "mon_23", name: "Gazermaw", hp: 40, atk: 16, def: 10, spd: 11, drop: "Ectoplasm", color: "#805ad5" },
-  { id: "mon_24", name: "Mawgrub", hp: 43, atk: 13, def: 11, spd: 8, drop: "Ooze Core", color: "#9ae6b4" },
-  { id: "mon_25", name: "Emberstone", hp: 47, atk: 15, def: 12, spd: 8, drop: "Cinder Ash", color: "#dd6b20" },
-  { id: "mon_26", name: "Marrowbrute", hp: 49, atk: 16, def: 12, spd: 9, drop: "Bones", color: "#e2e8f0" },
-  { id: "mon_27", name: "Sporelich", hp: 38, atk: 17, def: 10, spd: 12, drop: "Ectoplasm", color: "#9f7aea" },
-  { id: "mon_28", name: "Bilecrawler", hp: 41, atk: 15, def: 10, spd: 12, drop: "Venom Gland", color: "#48bb78" },
-  { id: "mon_29", name: "Netherwraith", hp: 37, atk: 17, def: 9, spd: 14, drop: "Ectoplasm", color: "#4fd1c5" },
-  { id: "mon_30", name: "Dreadreaper", hp: 42, atk: 18, def: 10, spd: 13, drop: "Shadow Fang", color: "#fc8181" },
-  { id: "mon_31", name: "Venomera", hp: 44, atk: 17, def: 11, spd: 12, drop: "Venom Gland", color: "#68d391" },
-  { id: "mon_32", name: "Briar Stalker", hp: 35, atk: 14, def: 9, spd: 13, drop: "Monster Pelt", color: "#5f9ea0" },
-  { id: "mon_33", name: "Tidecrawler", hp: 36, atk: 13, def: 10, spd: 11, drop: "Ooze Core", color: "#4299e1" },
-  { id: "mon_34", name: "Lantern Imp", hp: 29, atk: 15, def: 8, spd: 14, drop: "Cinder Ash", color: "#f6ad55" },
-  { id: "mon_35", name: "Hollow Husk", hp: 41, atk: 12, def: 11, spd: 7, drop: "Bones", color: "#cbd5e0" },
-  { id: "mon_36", name: "Mire Lurker", hp: 40, atk: 14, def: 10, spd: 9, drop: "Venom Gland", color: "#319795" },
-  { id: "mon_37", name: "Cinder Bat", hp: 28, atk: 14, def: 7, spd: 15, drop: "Shadow Fang", color: "#b794f4" },
-  { id: "mon_38", name: "Runestone Golem", hp: 50, atk: 15, def: 14, spd: 6, drop: "Cinder Ash", color: "#718096" },
-  { id: "mon_39", name: "Whisper Wisp", hp: 31, atk: 16, def: 8, spd: 13, drop: "Ectoplasm", color: "#90cdf4" },
-  { id: "mon_40", name: "Thornback Drake", hp: 46, atk: 17, def: 12, spd: 10, drop: "Monster Pelt", color: "#68d391" }
+  { id: "mon_01", name: "Shardgob", hp: 28, atk: 9, def: 7, spd: 8, drop: "Bones", rareDrop: "runic_shard", color: "#a0aec0" },
+  { id: "mon_02", name: "Oozeling", hp: 32, atk: 8, def: 6, spd: 6, drop: "Ooze Core", rareDrop: "prism_gel", color: "#48bb78" },
+  { id: "mon_03", name: "Rattlehelm", hp: 34, atk: 10, def: 11, spd: 6, drop: "Bones", rareDrop: "marrow_resin", color: "#e2e8f0" },
+  { id: "mon_04", name: "Fanglet", hp: 26, atk: 12, def: 6, spd: 12, drop: "Shadow Fang", rareDrop: "dread_claw", color: "#9f7aea" },
+  { id: "mon_05", name: "Cinderwisp", hp: 27, atk: 13, def: 6, spd: 11, drop: "Cinder Ash", rareDrop: "wisp_essence", color: "#ed8936" },
+  { id: "mon_06", name: "Gargolisk", hp: 38, atk: 11, def: 12, spd: 7, drop: "Bones", rareDrop: "runic_shard", color: "#718096" },
+  { id: "mon_07", name: "Peltpup", hp: 31, atk: 11, def: 8, spd: 12, drop: "Monster Pelt", rareDrop: "marrow_resin", color: "#d69e2e" },
+  { id: "mon_08", name: "Wrapkin", hp: 33, atk: 10, def: 9, spd: 7, drop: "Ectoplasm", rareDrop: "wraith_shroud", color: "#cbd5e0" },
+  { id: "mon_09", name: "Reapling", hp: 29, atk: 13, def: 7, spd: 11, drop: "Ectoplasm", rareDrop: "wraith_shroud", color: "#805ad5" },
+  { id: "mon_10", name: "Antlerskull", hp: 36, atk: 12, def: 10, spd: 8, drop: "Bones", rareDrop: "horn_fragment", color: "#ecc94b" },
+  { id: "mon_11", name: "Emberhound", hp: 34, atk: 14, def: 8, spd: 13, drop: "Cinder Ash", rareDrop: "emberheart_coal", color: "#f56565" },
+  { id: "mon_12", name: "Hornaxe", hp: 39, atk: 13, def: 11, spd: 7, drop: "Monster Pelt", rareDrop: "horn_fragment", color: "#b7791f" },
+  { id: "mon_13", name: "Wailshade", hp: 30, atk: 12, def: 7, spd: 12, drop: "Ectoplasm", rareDrop: "wisp_essence", color: "#63b3ed" },
+  { id: "mon_14", name: "Squidling", hp: 31, atk: 11, def: 8, spd: 10, drop: "Ooze Core", rareDrop: "abyssal_pearl", color: "#38b2ac" },
+  { id: "mon_15", name: "Venomspitter", hp: 32, atk: 13, def: 8, spd: 11, drop: "Venom Gland", rareDrop: "viper_scale", color: "#68d391" },
+  { id: "mon_16", name: "Prismogre", hp: 42, atk: 14, def: 11, spd: 8, drop: "Ooze Core", rareDrop: "prism_gel", color: "#d53f8c" },
+  { id: "mon_17", name: "Abyssal Maw", hp: 44, atk: 15, def: 10, spd: 10, drop: "Shadow Fang", rareDrop: "abyssal_pearl", color: "#4c51bf" },
+  { id: "mon_18", name: "Bone Wyrm", hp: 46, atk: 15, def: 12, spd: 11, drop: "Bones", rareDrop: "marrow_resin", color: "#edf2f7" },
+  { id: "mon_19", name: "Dread Hound", hp: 39, atk: 16, def: 9, spd: 14, drop: "Shadow Fang", rareDrop: "dread_claw", color: "#e53e3e" },
+  { id: "mon_20", name: "Plague Cultist", hp: 37, atk: 15, def: 9, spd: 12, drop: "Venom Gland", rareDrop: "glowcap_spores", color: "#38a169" },
+  { id: "mon_21", name: "Cragfiend", hp: 48, atk: 14, def: 13, spd: 7, drop: "Cinder Ash", rareDrop: "runic_shard", color: "#a0aec0" },
+  { id: "mon_22", name: "Boghorn", hp: 45, atk: 14, def: 11, spd: 9, drop: "Monster Pelt", rareDrop: "horn_fragment", color: "#2f855a" },
+  { id: "mon_23", name: "Gazermaw", hp: 40, atk: 16, def: 10, spd: 11, drop: "Ectoplasm", rareDrop: "wraith_shroud", color: "#805ad5" },
+  { id: "mon_24", name: "Mawgrub", hp: 43, atk: 13, def: 11, spd: 8, drop: "Ooze Core", rareDrop: "prism_gel", color: "#9ae6b4" },
+  { id: "mon_25", name: "Emberstone", hp: 47, atk: 15, def: 12, spd: 8, drop: "Cinder Ash", rareDrop: "emberheart_coal", color: "#dd6b20" },
+  { id: "mon_26", name: "Marrowbrute", hp: 49, atk: 16, def: 12, spd: 9, drop: "Bones", rareDrop: "marrow_resin", color: "#e2e8f0" },
+  { id: "mon_27", name: "Sporelich", hp: 38, atk: 17, def: 10, spd: 12, drop: "Ectoplasm", rareDrop: "glowcap_spores", color: "#9f7aea" },
+  { id: "mon_28", name: "Bilecrawler", hp: 41, atk: 15, def: 10, spd: 12, drop: "Venom Gland", rareDrop: "viper_scale", color: "#48bb78" },
+  { id: "mon_29", name: "Netherwraith", hp: 37, atk: 17, def: 9, spd: 14, drop: "Ectoplasm", rareDrop: "wraith_shroud", color: "#4fd1c5" },
+  { id: "mon_30", name: "Dreadreaper", hp: 42, atk: 18, def: 10, spd: 13, drop: "Shadow Fang", rareDrop: "dread_claw", color: "#fc8181" },
+  { id: "mon_31", name: "Venomera", hp: 44, atk: 17, def: 11, spd: 12, drop: "Venom Gland", rareDrop: "viper_scale", color: "#68d391" },
+  { id: "mon_32", name: "Briar Stalker", hp: 35, atk: 14, def: 9, spd: 13, drop: "Monster Pelt", rareDrop: "glowcap_spores", color: "#5f9ea0" },
+  { id: "mon_33", name: "Tidecrawler", hp: 36, atk: 13, def: 10, spd: 11, drop: "Ooze Core", rareDrop: "abyssal_pearl", color: "#4299e1" },
+  { id: "mon_34", name: "Lantern Imp", hp: 29, atk: 15, def: 8, spd: 14, drop: "Cinder Ash", rareDrop: "emberheart_coal", color: "#f6ad55" },
+  { id: "mon_35", name: "Hollow Husk", hp: 41, atk: 12, def: 11, spd: 7, drop: "Bones", rareDrop: "marrow_resin", color: "#cbd5e0" },
+  { id: "mon_36", name: "Mire Lurker", hp: 40, atk: 14, def: 10, spd: 9, drop: "Venom Gland", rareDrop: "glowcap_spores", color: "#319795" },
+  { id: "mon_37", name: "Cinder Bat", hp: 28, atk: 14, def: 7, spd: 15, drop: "Shadow Fang", rareDrop: "dread_claw", color: "#b794f4" },
+  { id: "mon_38", name: "Runestone Golem", hp: 50, atk: 15, def: 14, spd: 6, drop: "Cinder Ash", rareDrop: "runic_shard", color: "#718096" },
+  { id: "mon_39", name: "Whisper Wisp", hp: 31, atk: 16, def: 8, spd: 13, drop: "Ectoplasm", rareDrop: "wisp_essence", color: "#90cdf4" },
+  { id: "mon_40", name: "Thornback Drake", hp: 46, atk: 17, def: 12, spd: 10, drop: "Monster Pelt", rareDrop: "horn_fragment", color: "#68d391" }
 ];
 
 // 7 Roaming Mini Bosses (occasional roaming spawn at +5 to +8 above lead level)
+// `drop`       = the boss's own signature material (guaranteed, 1x) – see DROPS_DATA tier "mini"
+// `bonusDrops` = guaranteed extra common materials, { dropId: qty }
 const MINI_BOSSES_DATA = [
-  { id: "mini_01", name: "Belfry Warden", hp: 92, atk: 18, def: 14, spd: 12, drop: "Shadow Fang", color: "#b794f4", bonusGold: 45, bonusXp: 35 },
-  { id: "mini_02", name: "Mire Behemoth", hp: 105, atk: 17, def: 16, spd: 9, drop: "Ooze Core", color: "#48bb78", bonusGold: 50, bonusXp: 40 },
-  { id: "mini_03", name: "Cinder Stalker", hp: 88, atk: 20, def: 12, spd: 16, drop: "Cinder Ash", color: "#ed8936", bonusGold: 48, bonusXp: 38 },
-  { id: "mini_04", name: "Sunken Leviathan", hp: 102, atk: 19, def: 15, spd: 11, drop: "Ooze Core", color: "#4299e1", bonusGold: 52, bonusXp: 42 },
-  { id: "mini_05", name: "Gallowghast", hp: 86, atk: 21, def: 12, spd: 15, drop: "Ectoplasm", color: "#9f7aea", bonusGold: 50, bonusXp: 40 },
-  { id: "mini_06", name: "Ironmaw Alpha", hp: 98, atk: 20, def: 14, spd: 13, drop: "Monster Pelt", color: "#d69e2e", bonusGold: 48, bonusXp: 38 },
-  { id: "mini_07", name: "Viper Matriarch", hp: 90, atk: 21, def: 13, spd: 14, drop: "Venom Gland", color: "#68d391", bonusGold: 54, bonusXp: 42 }
+  { id: "mini_01", name: "Belfry Warden", hp: 92, atk: 18, def: 14, spd: 12, drop: "wardens_bell_clapper", bonusDrops: { shadow_fang: 2 }, color: "#b794f4", bonusGold: 45, bonusXp: 35 },
+  { id: "mini_02", name: "Mire Behemoth", hp: 105, atk: 17, def: 16, spd: 9, drop: "bogheart_moss", bonusDrops: { ooze_core: 2 }, color: "#48bb78", bonusGold: 50, bonusXp: 40 },
+  { id: "mini_03", name: "Cinder Stalker", hp: 88, atk: 20, def: 12, spd: 16, drop: "ember_glass_shard", bonusDrops: { cinder_ash: 2 }, color: "#ed8936", bonusGold: 48, bonusXp: 38 },
+  { id: "mini_04", name: "Sunken Leviathan", hp: 102, atk: 19, def: 15, spd: 11, drop: "sunken_conch", bonusDrops: { ooze_core: 2 }, color: "#4299e1", bonusGold: 52, bonusXp: 42 },
+  { id: "mini_05", name: "Gallowghast", hp: 86, atk: 21, def: 12, spd: 15, drop: "grave_iron_spur", bonusDrops: { ectoplasm: 2 }, color: "#9f7aea", bonusGold: 50, bonusXp: 40 },
+  { id: "mini_06", name: "Ironmaw Alpha", hp: 98, atk: 20, def: 14, spd: 13, drop: "alpha_mane_clasp", bonusDrops: { monster_pelt: 2 }, color: "#d69e2e", bonusGold: 48, bonusXp: 38 },
+  { id: "mini_07", name: "Viper Matriarch", hp: 90, atk: 21, def: 13, spd: 14, drop: "venom_crystal_fang", bonusDrops: { venom_gland: 2 }, color: "#68d391", bonusGold: 54, bonusXp: 42 }
 ];
 
 // 5 Quest-Only Bosses (excluded from general wild & mini-boss pools)
 const QUEST_BOSSES_DATA = [
-  { id: "boss_01", questId: "q_briar_spores", name: "Elder Mycelium", levelOffset: 10, hp: 165, atk: 25, def: 16, spd: 12, drop: "Ooze Core", color: "#68d391", bonusGold: 95, bonusXp: 70 },
-  { id: "boss_02", questId: "q_suncrest_tide", name: "Tidebreaker Kracken", levelOffset: 10, hp: 165, atk: 25, def: 17, spd: 13, drop: "Shadow Fang", color: "#4fd1c5", bonusGold: 115, bonusXp: 85 },
-  { id: "boss_03", questId: "q_dusk_warding", name: "Vesper's Hexlord", levelOffset: 10, hp: 165, atk: 25, def: 18, spd: 14, drop: "Ectoplasm", color: "#b794f4", bonusGold: 125, bonusXp: 90 },
-  { id: "boss_04", questId: "q_dusk_sovereign_hunt", name: "Reliquary Sovereign", levelOffset: 10, hp: 50, atk: 15, def: 14, spd: 6, drop: "sovereigns_reliquary_core", color: "#9f7aea", bonusGold: 300, bonusXp: 200 },
-  { id: "boss_05", questId: "q_ashspire_forge", name: "Caldera Ironclad", levelOffset: 10, hp: 165, atk: 25, def: 22, spd: 13, drop: "Cinder Ash", color: "#f56565", bonusGold: 175, bonusXp: 125 }
+  { id: "boss_01", questId: "q_briar_spores", name: "Elder Mycelium", levelOffset: 10, hp: 165, atk: 25, def: 16, spd: 12, drop: "spore_crown_mycelium", bonusDrops: { ooze_core: 3 }, color: "#68d391", bonusGold: 95, bonusXp: 70 },
+  { id: "boss_02", questId: "q_suncrest_tide", name: "Tidebreaker Kracken", levelOffset: 10, hp: 165, atk: 25, def: 17, spd: 13, drop: "leviathan_scale_plate", bonusDrops: { shadow_fang: 3 }, color: "#4fd1c5", bonusGold: 115, bonusXp: 85 },
+  { id: "boss_03", questId: "q_dusk_warding", name: "Vesper's Hexlord", levelOffset: 10, hp: 165, atk: 25, def: 18, spd: 14, drop: "hexlords_soul_gem", bonusDrops: { ectoplasm: 3 }, color: "#b794f4", bonusGold: 125, bonusXp: 90 },
+  { id: "boss_04", questId: "q_dusk_sovereign_hunt", name: "Reliquary Sovereign", levelOffset: 10, hp: 50, atk: 15, def: 14, spd: 6, drop: "sovereigns_reliquary_core", bonusDrops: { bones: 3, ectoplasm: 2 }, color: "#9f7aea", bonusGold: 300, bonusXp: 200 },
+  { id: "boss_05", questId: "q_ashspire_forge", name: "Caldera Ironclad", levelOffset: 10, hp: 165, atk: 25, def: 22, spd: 13, drop: "caldera_heartstone", bonusDrops: { cinder_ash: 3 }, color: "#f56565", bonusGold: 175, bonusXp: 125 }
 ];
 
 const ALL_MONSTERS = [...WILD_MONSTER_POOL, ...MINI_BOSSES_DATA, ...QUEST_BOSSES_DATA];
 
+// ============================================================================
+// ITEM & DROP ECONOMY
+// ----------------------------------------------------------------------------
+// SHOP PRICE RULES (buy price)
+//   single-target heal ......... ~0.85 G per HP  (+ a few G per perk)
+//   party heal ................. ~0.55 G per HP per member (assumes ~3 members)
+//   damage consumables ......... ~1.0 G per damage (+ premium for conditional bonuses)
+//   lures / wards .............. ~1.4-1.6 G per step (small bulk discount)
+// DROP SELL VALUES (Oddity Buddies pay this)
+//   common 8-16 | uncommon 30-55 | mini-boss 90-120 | quest-boss 240-400
+//   (a crafted item's value is always a bit higher than its ingredients)
+//
+// ITEM EFFECT FIELDS (all optional, combine freely)
+//   heal / healAll ........ instant HP to one ally / whole party
+//   regen {amount,turns} .. HP per turn in battle (out of battle: restores the full total at once)
+//   cure / cureAll ........ removes poison from active ally / whole party
+//   buffs {atk,def,spd} ... battle-only stat boosts for the active ally (Spd = +4% dodge per point)
+//   skillBoost ............ +damage multiplier on skill attacks for the rest of the battle
+//   damage + mult {spectral, boss} ... direct damage with conditional multipliers
+//   stunTurns / foeAtkDown / poisonFoe {dmg,turns} ... debuffs on the foe
+//   capBonus .............. extra bind chance (capture items)
+//   lureSteps / wardSteps . more / fewer wild encounters (works in and out of battle)
+//   craftOnly ............. never sold in shops
+// ============================================================================
 const ITEMS_DATA = [
-  // Food (8)
-  { id: "hardtack", name: "Hardtack", category: "food", price: 12, desc: "Sturdy ration; restores 12 HP.", effect: { type: "heal", amount: 12 }, color: "#ecc94b" },
-  { id: "trail_mix", name: "Trail Mix", category: "food", price: 18, desc: "Restores 18 HP to an ally.", effect: { type: "heal", amount: 18 }, color: "#b7791f" },
-  { id: "boar_skewer", name: "Boar Skewer", category: "food", price: 30, desc: "Restores 30 HP & boosts Atk slightly.", effect: { type: "heal", amount: 30, atkBoost: 2 }, color: "#dd6b20" },
-  { id: "spiced_cider", name: "Spiced Cider Flask", category: "food", price: 35, desc: "Restores 25 HP & grants +3 Atk in battle.", effect: { type: "heal", amount: 25, atkBoost: 3 }, color: "#dd6b20" },
-  { id: "wyvern_jerky", name: "Wyvern Jerky", category: "food", price: 40, desc: "Restores 45 HP to an ally.", effect: { type: "heal", amount: 45 }, color: "#c53030" },
-  { id: "hearth_pie", name: "Hearth Berry Pie", category: "food", price: 52, desc: "Restores 55 HP to an ally.", effect: { type: "heal", amount: 55 }, color: "#b83280" },
-  { id: "hunters_stew", name: "Hunter's Stew", category: "food", price: 55, desc: "Restores 35 HP to the entire party.", effect: { type: "healAll", amount: 35 }, color: "#d69e2e" },
-  { id: "banquet_feast_crate", name: "Hunter's Feast Crate", category: "food", price: 115, desc: "Restores 65 HP to the entire party.", effect: { type: "healAll", amount: 65 }, color: "#68d391" },
+  // ---- Food (9) ----
+  { id: "hardtack", name: "Hardtack", category: "food", price: 10, desc: "Sturdy ration; restores 12 HP.", effect: { type: "heal", heal: 12 }, color: "#ecc94b" },
+  { id: "trail_mix", name: "Trail Mix", category: "food", price: 15, desc: "Restores 18 HP to an ally.", effect: { type: "heal", heal: 18 }, color: "#b7791f" },
+  { id: "boar_skewer", name: "Boar Skewer", category: "food", price: 30, desc: "Restores 30 HP. In battle: +2 Atk.", effect: { type: "heal", heal: 30, buffs: { atk: 2 } }, color: "#dd6b20" },
+  { id: "spiced_cider", name: "Spiced Cider Flask", category: "food", price: 28, desc: "Restores 25 HP. In battle: +3 Atk.", effect: { type: "heal", heal: 25, buffs: { atk: 3 } }, color: "#dd6b20" },
+  { id: "frostpine_broth", name: "Frostpine Broth", category: "food", price: 40, desc: "Restores 20 HP, then 8 HP each turn for 3 turns in battle (44 total). Out of battle it all lands at once.", effect: { type: "regen", heal: 20, regen: { amount: 8, turns: 3 } }, color: "#9ae6b4" },
+  { id: "wyvern_jerky", name: "Wyvern Jerky", category: "food", price: 38, desc: "Restores 45 HP to an ally.", effect: { type: "heal", heal: 45 }, color: "#c53030" },
+  { id: "hearth_pie", name: "Hearth Berry Pie", category: "food", price: 47, desc: "Restores 55 HP to an ally.", effect: { type: "heal", heal: 55 }, color: "#b83280" },
+  { id: "hunters_stew", name: "Hunter's Stew", category: "food", price: 58, desc: "Restores 35 HP to the entire party.", effect: { type: "healAll", healAll: 35 }, color: "#d69e2e" },
+  { id: "banquet_feast_crate", name: "Hunter's Feast Crate", category: "food", price: 110, desc: "Restores 65 HP to the entire party.", effect: { type: "healAll", healAll: 65 }, color: "#68d391" },
 
-  // Potions (8)
-  { id: "antidote_vial", name: "Antidote Vial", category: "potions", price: 24, desc: "Cures poison & restores 15 HP.", effect: { type: "cure", amount: 15 }, color: "#48bb78" },
-  { id: "swiftwind_tonic", name: "Swiftwind Tonic", category: "potions", price: 36, desc: "Boosts Speed in battle (+5 Spd).", effect: { type: "buff", stat: "spd", amount: 5 }, color: "#4fd1c5" },
-  { id: "ironbark_elixir", name: "Ironbark Elixir", category: "potions", price: 42, desc: "Hardens Defense in battle (+5 Def).", effect: { type: "buff", stat: "def", amount: 5 }, color: "#68d391" },
-  { id: "vital_draught", name: "Vital Draught", category: "potions", price: 46, desc: "Restores 60 HP to an ally.", effect: { type: "heal", amount: 60 }, color: "#f56565" },
-  { id: "phantom_veil_potion", name: "Phantom Veil Potion", category: "potions", price: 56, desc: "Boosts Speed (+6 Spd) & cures poison (+20 HP).", effect: { type: "cure", amount: 20 }, color: "#9f7aea" },
-  { id: "soul_ember_draft", name: "Soul-Ember Draft", category: "potions", price: 65, desc: "Restores 85 HP & empowers Spirit skills.", effect: { type: "heal", amount: 85, atkBoost: 3 }, color: "#63b3ed" },
-  { id: "moonleaf_brew", name: "Moonleaf Brew", category: "potions", price: 75, desc: "Restores 95 HP to an ally.", effect: { type: "heal", amount: 95 }, color: "#4fd1c5" },
-  { id: "sovereign_elixir", name: "Sovereign Elixir", category: "potions", price: 170, desc: "Restores 120 HP & boosts Attack (+4).", effect: { type: "heal", amount: 120, atkBoost: 4 }, color: "#63b3ed" },
+  // ---- Potions (10) ----
+  { id: "antidote_vial", name: "Antidote Vial", category: "potions", price: 22, desc: "Cures poison & restores 15 HP.", effect: { type: "cure", heal: 15, cure: true }, color: "#48bb78" },
+  { id: "swiftwind_tonic", name: "Swiftwind Tonic", category: "potions", price: 36, desc: "+5 Spd in battle (about 20% chance to dodge attacks).", effect: { type: "buff", buffs: { spd: 5 } }, color: "#4fd1c5" },
+  { id: "ironbark_elixir", name: "Ironbark Elixir", category: "potions", price: 40, desc: "Hardens Defense in battle (+5 Def).", effect: { type: "buff", buffs: { def: 5 } }, color: "#68d391" },
+  { id: "vital_draught", name: "Vital Draught", category: "potions", price: 52, desc: "Restores 60 HP to an ally.", effect: { type: "heal", heal: 60 }, color: "#f56565" },
+  { id: "phantom_veil_potion", name: "Phantom Veil Potion", category: "potions", price: 56, desc: "Cures poison, restores 20 HP, and gives +6 Spd in battle (about 24% dodge).", effect: { type: "cure", heal: 20, cure: true, buffs: { spd: 6 } }, color: "#9f7aea" },
+  { id: "trollblood_tonic", name: "Trollblood Tonic", category: "potions", price: 50, desc: "Regenerates 14 HP each turn for 4 turns in battle (56 total). Out of battle it all lands at once.", effect: { type: "regen", regen: { amount: 14, turns: 4 } }, color: "#84cc16" },
+  { id: "soul_ember_draft", name: "Soul-Ember Draft", category: "potions", price: 75, desc: "Restores 85 HP, +3 Atk, and Spirit skills hit 25% harder for the rest of the battle.", effect: { type: "heal", heal: 85, buffs: { atk: 3 }, skillBoost: 0.25 }, color: "#63b3ed" },
+  { id: "moonleaf_brew", name: "Moonleaf Brew", category: "potions", price: 82, desc: "Restores 95 HP to an ally.", effect: { type: "heal", heal: 95 }, color: "#4fd1c5" },
+  { id: "panacea_salve", name: "Panacea Salve", category: "potions", price: 70, desc: "Restores 25 HP to the whole party and cures everyone's poison.", effect: { type: "healAll", healAll: 25, cureAll: true }, color: "#f0abfc" },
+  { id: "sovereign_elixir", name: "Sovereign Elixir", category: "potions", price: 110, desc: "Restores 120 HP and gives +4 Atk in battle.", effect: { type: "heal", heal: 120, buffs: { atk: 4 } }, color: "#63b3ed" },
 
-  // Warding (6)
-  { id: "consecrated_salt", name: "Consecrated Salt", category: "warding", price: 34, desc: "Deals 32 pure warding damage to wild foes.", effect: { type: "damage", amount: 32 }, color: "#edf2f7" },
-  { id: "sun_ash_incense", name: "Sun-Ash Incense", category: "warding", price: 44, desc: "Wards off weak ambushes & heals party 20 HP.", effect: { type: "healAll", amount: 20 }, color: "#f6ad55" },
-  { id: "cleansing_holy_water", name: "Cleansing Holy Water", category: "warding", price: 52, desc: "Deals 45 radiant damage to demonic/spectral foes.", effect: { type: "damage", amount: 45 }, color: "#90cdf4" },
-  { id: "reliquary_charm", name: "Reliquary Charm", category: "warding", price: 58, desc: "Grants +6 Defense & +4 Attack in battle.", effect: { type: "buff", stat: "def", amount: 6 }, color: "#b794f4" },
-  { id: "silver_ward_bell", name: "Silver Ward Bell", category: "warding", price: 68, desc: "Deals 52 warding damage to wild/boss foes.", effect: { type: "damage", amount: 52 }, color: "#e2e8f0" },
-  { id: "spirit_lantern_relic", name: "Spirit Lantern Relic", category: "warding", price: 145, desc: "Deals 75 radiant damage in battle.", effect: { type: "damage", amount: 75 }, color: "#f6e05e" },
+  // ---- Warding (7) ----
+  { id: "consecrated_salt", name: "Consecrated Salt", category: "warding", price: 34, desc: "Deals 32 warding damage. Only half as effective on bosses & mini-bosses.", effect: { type: "damage", damage: 32, mult: { boss: 0.5 } }, color: "#edf2f7" },
+  { id: "sun_ash_incense", name: "Sun-Ash Incense", category: "warding", price: 48, desc: "Heals the party 20 HP and wards off wild encounters for 30 steps.", effect: { type: "healAll", healAll: 20, wardSteps: 30 }, color: "#f6ad55" },
+  { id: "hexbreaker_powder", name: "Hexbreaker Powder", category: "warding", price: 46, desc: "Deals 30 damage and saps 4 Atk from the foe for the rest of the battle.", effect: { type: "damage", damage: 30, foeAtkDown: 4 }, color: "#c084fc" },
+  { id: "cleansing_holy_water", name: "Cleansing Holy Water", category: "warding", price: 52, desc: "Deals 45 radiant damage; +60% against spectral & shadow foes.", effect: { type: "damage", damage: 45, mult: { spectral: 1.6 } }, color: "#90cdf4" },
+  { id: "reliquary_charm", name: "Reliquary Charm", category: "warding", price: 58, desc: "Grants +6 Defense & +4 Attack in battle.", effect: { type: "buff", buffs: { def: 6, atk: 4 } }, color: "#b794f4" },
+  { id: "silver_ward_bell", name: "Silver Ward Bell", category: "warding", price: 68, desc: "Deals 52 warding damage; +30% against bosses & mini-bosses.", effect: { type: "damage", damage: 52, mult: { boss: 1.3 } }, color: "#e2e8f0" },
+  { id: "spirit_lantern_relic", name: "Spirit Lantern Relic", category: "warding", price: 140, desc: "Deals 80 radiant damage (+50% vs spectral & shadow foes) and stuns the foe for 1 turn.", effect: { type: "damage", damage: 80, mult: { spectral: 1.5 }, stunTurns: 1 }, color: "#f6e05e" },
 
-  // Hunting (9)
-  { id: "bandage_kit", name: "Bandage Kit", category: "hunting", price: 28, desc: "Quick field dressing; restores 28 HP.", effect: { type: "heal", amount: 28 }, color: "#fc8181" },
-  { id: "scent_lure", name: "Scent Lure", category: "hunting", price: 38, desc: "Attracts wild monsters & increases rare hue odds for 25 steps.", effect: { type: "lure" }, color: "#f687b3" },
-  { id: "flash_bomb", name: "Flash Bomb", category: "hunting", price: 40, desc: "Stuns & softens a wild monster (+25% capture chance).", effect: { type: "stun" }, color: "#faf089" },
-  { id: "snare_trap", name: "Snare Trap", category: "hunting", price: 42, desc: "Binds a weakened wild monster into your party (max 3 bound).", effect: { type: "capture" }, color: "#ed8936" },
-  { id: "blade_oil_whetstone", name: "Blade Oil & Whetstone", category: "hunting", price: 44, desc: "Sharpens weapons (+6 Attack in battle).", effect: { type: "buff", stat: "atk", amount: 6 }, color: "#cbd5e0" },
+  // ---- Hunting (13) ----
+  { id: "bandage_kit", name: "Bandage Kit", category: "hunting", price: 24, desc: "Quick field dressing; restores 28 HP.", effect: { type: "heal", heal: 28 }, color: "#fc8181" },
+  { id: "scent_lure", name: "Scent Lure", category: "hunting", price: 38, desc: "Attracts wild monsters & increases rare hue odds for 25 steps.", effect: { type: "lure", lureSteps: 25 }, color: "#f687b3" },
+  { id: "apex_lure_censer", name: "Apex Lure Censer", category: "hunting", price: 105, desc: "Attracts encounters & rare hues for 75 steps.", effect: { type: "lure", lureSteps: 75 }, color: "#ed64a6" },
+  { id: "silent_step_salve", name: "Silent Step Salve", category: "hunting", price: 60, desc: "Muffles your scent: far fewer wild encounters for 100 steps.", effect: { type: "ward", wardSteps: 100 }, color: "#a3e635" },
+  { id: "flash_bomb", name: "Flash Bomb", category: "hunting", price: 40, desc: "Stuns a monster for 2 turns (+25% capture chance while stunned).", effect: { type: "stun", stunTurns: 2 }, color: "#faf089" },
+  { id: "ember_flare_bomb", name: "Ember Flare Bomb", category: "hunting", price: 62, desc: "Stuns for 3 turns and singes the foe (-2 Atk). Great for setting up a bind.", effect: { type: "stun", stunTurns: 3, foeAtkDown: 2 }, color: "#f56565" },
+  { id: "venom_flask", name: "Venom Flask", category: "hunting", price: 36, desc: "Poisons the foe: 6 damage at the start of each of its turns for 4 turns (24 total).", effect: { type: "poison", poisonFoe: { dmg: 6, turns: 4 } }, color: "#65a30d" },
+  { id: "gloom_smoke_pellet", name: "Gloom Smoke Pellet", category: "hunting", price: 34, desc: "Chokes the foe in smoke: -5 Atk for the rest of the battle.", effect: { type: "debuff", foeAtkDown: 5 }, color: "#64748b" },
+  { id: "snare_trap", name: "Snare Trap", category: "hunting", price: 42, desc: "Binds a weakened wild monster into your party (max 3 bound).", effect: { type: "capture", capBonus: 0 }, color: "#ed8936" },
+  { id: "master_snare_rig", name: "Master Snare Rig", category: "hunting", price: 95, desc: "High-grade snare: +20% bind chance over a normal Snare Trap.", effect: { type: "capture", capBonus: 0.2 }, color: "#f6ad55" },
+  { id: "blade_oil_whetstone", name: "Blade Oil & Whetstone", category: "hunting", price: 44, desc: "Sharpens weapons (+6 Attack in battle).", effect: { type: "buff", buffs: { atk: 6 } }, color: "#cbd5e0" },
   {
     id: "spirit_jar",
     name: "Spirit Jar",
     category: "hunting",
     price: 45,
+    craftOnly: true,
     craftRecipe: { ooze_core: 1, ectoplasm: 1, bones: 1 },
     desc: "Craftable vessel. Seals a caught monster permanently to sell—once jarred, it cannot be released.",
     effect: { type: "jar_monster" },
     color: "#4fd1c5"
   },
   {
-  id: "reliquary_binding_seal",
-  name: "Reliquary Binding Seal",
-  category: "hunting",
-  price: 1250,
-  craftRecipe: {
-    sovereigns_reliquary_core: 1,
-    reliquary_charm: 1,
-    spirit_jar: 1
-  },
-  desc: "Craftable relic. Permanently binds a caught monster to your party so it cannot be lost on KO.",
-  effect: { type: "perm_bind" },
-  color: "#f6e05e"
-},
-  { id: "ember_flare_bomb", name: "Ember Flare Bomb", category: "hunting", price: 62, desc: "Blinds & stuns a monster to boost capture odds.", effect: { type: "stun" }, color: "#f56565" },
-  { id: "master_snare_rig", name: "Master Snare Rig", category: "hunting", price: 105, desc: "High-grade snare trap for binding tough monsters.", effect: { type: "capture" }, color: "#f6ad55" },
-  { id: "apex_lure_censer", name: "Apex Lure Censer", category: "hunting", price: 105, desc: "Attracts encounters & rare hues for 75 steps.", effect: { type: "lure" }, color: "#ed64a6" }
+    id: "reliquary_binding_seal",
+    name: "Reliquary Binding Seal",
+    category: "hunting",
+    price: 600,
+    craftOnly: true,
+    craftRecipe: {
+      sovereigns_reliquary_core: 1,
+      reliquary_charm: 1,
+      spirit_jar: 1
+    },
+    desc: "Craftable relic. Permanently binds a caught monster to your party so it cannot be lost on KO.",
+    effect: { type: "perm_bind" },
+    color: "#f6e05e"
+  }
 ];
+
+// Drop tiers: common (any wild monster) < uncommon (rare 15% roll on wild monsters)
+//             < mini (signature drop of a roaming Mini Boss) < boss (signature drop of a Quest Boss)
+// `family` is a crafting/theme tag (bone, ooze, ember, spectral, shadow, venom, hide, horn, stone, spore, sea, metal, relic)
+const DROP_TIER_ORDER = { common: 0, uncommon: 1, mini: 2, boss: 3 };
+const DROP_TIER_LABELS = { common: "Common", uncommon: "Uncommon", mini: "Mini-Boss", boss: "Boss" };
 
 const DROPS_DATA = [
-  // Standard Drops (7)
-  { id: "bones", name: "Bones", sellPrice: 12, color: "#e2e8f0", desc: "Bleached monster bones prized by craftsmen." },
-  { id: "ectoplasm", name: "Ectoplasm", sellPrice: 18, color: "#63b3ed", desc: "Luminous spectral residue." },
-  { id: "monster_pelt", name: "Monster Pelt", sellPrice: 15, color: "#b7791f", desc: "Thick, resilient beast hide." },
-  { id: "venom_gland", name: "Venom Gland", sellPrice: 20, color: "#48bb78", desc: "Potent toxin sac harvested from venomous foes." },
-  { id: "cinder_ash", name: "Cinder Ash", sellPrice: 16, color: "#ed8936", desc: "Warm volcanic soot infused with ember energy." },
-  { id: "shadow_fang", name: "Shadow Fang", sellPrice: 24, color: "#805ad5", desc: "Razor-sharp fang pulsing with dark mist." },
-  { id: "ooze_core", name: "Ooze Core", sellPrice: 22, color: "#38b2ac", desc: "Condensed gelatinous nucleus." },
+  // ---- Common (7) ----
+  { id: "bones", name: "Bones", tier: "common", family: "bone", sellPrice: 8, color: "#e2e8f0", desc: "Bleached monster bones prized by craftsmen." },
+  { id: "monster_pelt", name: "Monster Pelt", tier: "common", family: "hide", sellPrice: 10, color: "#b7791f", desc: "Thick, resilient beast hide." },
+  { id: "cinder_ash", name: "Cinder Ash", tier: "common", family: "ember", sellPrice: 11, color: "#ed8936", desc: "Warm volcanic soot infused with ember energy." },
+  { id: "ectoplasm", name: "Ectoplasm", tier: "common", family: "spectral", sellPrice: 12, color: "#63b3ed", desc: "Luminous spectral residue." },
+  { id: "ooze_core", name: "Ooze Core", tier: "common", family: "ooze", sellPrice: 13, color: "#38b2ac", desc: "Condensed gelatinous nucleus." },
+  { id: "venom_gland", name: "Venom Gland", tier: "common", family: "venom", sellPrice: 14, color: "#48bb78", desc: "Potent toxin sac harvested from venomous foes." },
+  { id: "shadow_fang", name: "Shadow Fang", tier: "common", family: "shadow", sellPrice: 16, color: "#805ad5", desc: "Razor-sharp fang pulsing with dark mist." },
 
-  // Mini Boss Special Drops (6)
-  { id: "wardens_bell_clapper", name: "Warden's Bell-Clapper", sellPrice: 110, color: "#cbd5e0", desc: "Tarnished iron clapper humming with low ward resonance." },
-  { id: "bogheart_moss", name: "Bogheart Moss", sellPrice: 120, color: "#48bb78", desc: "Dense, glowing swamp growth holding spirit energy." },
-  { id: "ember_glass_shard", name: "Ember-Glass Shard", sellPrice: 125, color: "#f6ad55", desc: "Fused volcanic glass with a warm core." },
-  { id: "grave_iron_spur", name: "Grave-Iron Spur", sellPrice: 115, color: "#a0aec0", desc: "Heavy etched iron taken from old tombs." },
-  { id: "alpha_mane_clasp", name: "Alpha Mane-Clasp", sellPrice: 105, color: "#d69e2e", desc: "Notched bone-and-hide clasp worn by pack leaders." },
-  { id: "venom_crystal_fang", name: "Venom-Crystal Fang", sellPrice: 135, color: "#38b2ac", desc: "Calcified toxin crystal harvested from venomous alphas." },
+  // ---- Uncommon (11): ~15% extra roll on matching wild monsters ----
+  { id: "horn_fragment", name: "Horn Fragment", tier: "uncommon", family: "horn", sellPrice: 30, color: "#d6bc7a", desc: "Chipped horn, hard as iron once cured." },
+  { id: "marrow_resin", name: "Marrow Resin", tier: "uncommon", family: "bone", sellPrice: 32, color: "#f6e7c1", desc: "Sticky amber-like resin rendered from old marrow." },
+  { id: "runic_shard", name: "Runic Shard", tier: "uncommon", family: "stone", sellPrice: 34, color: "#a0aec0", desc: "Stone chip still faintly glowing with carved sigils." },
+  { id: "glowcap_spores", name: "Glowcap Spores", tier: "uncommon", family: "spore", sellPrice: 36, color: "#a78bfa", desc: "Pouch of luminous fungal spores, dimly warm." },
+  { id: "wraith_shroud", name: "Wraith Shroud", tier: "uncommon", family: "spectral", sellPrice: 40, color: "#cbd5e0", desc: "Scrap of cold, weightless cloth that never quite stays solid." },
+  { id: "wisp_essence", name: "Wisp Essence", tier: "uncommon", family: "spectral", sellPrice: 42, color: "#90cdf4", desc: "Bottled flicker of drifting spirit-light." },
+  { id: "prism_gel", name: "Prism Gel", tier: "uncommon", family: "ooze", sellPrice: 44, color: "#f472b6", desc: "Shimmering gel that bends light into odd colors." },
+  { id: "viper_scale", name: "Viper Scale", tier: "uncommon", family: "venom", sellPrice: 46, color: "#4ade80", desc: "Slick green scale laced with venom residue." },
+  { id: "dread_claw", name: "Dread Claw", tier: "uncommon", family: "shadow", sellPrice: 48, color: "#6b46c1", desc: "Curved black claw that stays sharp without a whetstone." },
+  { id: "emberheart_coal", name: "Emberheart Coal", tier: "uncommon", family: "ember", sellPrice: 52, color: "#f97316", desc: "Coal that stays warm for weeks and never fully burns out." },
+  { id: "abyssal_pearl", name: "Abyssal Pearl", tier: "uncommon", family: "sea", sellPrice: 54, color: "#38bdf8", desc: "Deep-sea pearl, cold to the touch and faintly humming." },
 
-  // Quest Boss Special Drops (5)
-  { id: "spore_crown_mycelium", name: "Spore-Crown Mycelium", sellPrice: 500, color: "#9f7aea", desc: "Bioluminescent cap cluster pulsing with ancient growth." },
-  { id: "leviathan_scale_plate", name: "Leviathan Scale-Plate", sellPrice: 560, color: "#4fd1c5", desc: "Iridescent armor-grade shell plate from a sea boss." },
-  { id: "hexlords_soul_gem", name: "Hexlord's Soul-Gem", sellPrice: 620, color: "#b794f4", desc: "Dark glass holding swirling violet mist." },
-  { id: "sovereigns_reliquary_core", name: "Sovereign's Reliquary Core", sellPrice: 680, color: "#f6e05e", desc: "Ornate tarnished metal housing a steady ember." },
-  { id: "caldera_heartstone", name: "Caldera Heartstone", sellPrice: 750, color: "#f56565", desc: "Scorched ore radiating steady heat." }
+  // ---- Mini Boss signature drops (7) – one per roaming Mini Boss ----
+  { id: "alpha_mane_clasp", name: "Alpha Mane-Clasp", tier: "mini", family: "hide", sellPrice: 90, source: "mini_06", color: "#d69e2e", desc: "Notched bone-and-hide clasp worn by pack leaders." },
+  { id: "wardens_bell_clapper", name: "Warden's Bell-Clapper", tier: "mini", family: "metal", sellPrice: 95, source: "mini_01", color: "#cbd5e0", desc: "Tarnished iron clapper humming with low ward resonance." },
+  { id: "grave_iron_spur", name: "Grave-Iron Spur", tier: "mini", family: "metal", sellPrice: 100, source: "mini_05", color: "#a0aec0", desc: "Heavy etched iron taken from old tombs." },
+  { id: "bogheart_moss", name: "Bogheart Moss", tier: "mini", family: "spore", sellPrice: 105, source: "mini_02", color: "#48bb78", desc: "Dense, glowing swamp growth holding spirit energy." },
+  { id: "ember_glass_shard", name: "Ember-Glass Shard", tier: "mini", family: "ember", sellPrice: 110, source: "mini_03", color: "#f6ad55", desc: "Fused volcanic glass with a warm core." },
+  { id: "sunken_conch", name: "Leviathan's Tide-Conch", tier: "mini", family: "sea", sellPrice: 115, source: "mini_04", color: "#7dd3fc", desc: "Spiral shell that rings with the sound of deep water." },
+  { id: "venom_crystal_fang", name: "Venom-Crystal Fang", tier: "mini", family: "venom", sellPrice: 120, source: "mini_07", color: "#38b2ac", desc: "Calcified toxin crystal harvested from venomous alphas." },
+
+  // ---- Quest Boss signature drops (5) – one per Quest Boss ----
+  { id: "spore_crown_mycelium", name: "Spore-Crown Mycelium", tier: "boss", family: "spore", sellPrice: 240, source: "boss_01", color: "#9f7aea", desc: "Bioluminescent cap cluster pulsing with ancient growth." },
+  { id: "leviathan_scale_plate", name: "Leviathan Scale-Plate", tier: "boss", family: "sea", sellPrice: 280, source: "boss_02", color: "#4fd1c5", desc: "Iridescent armor-grade shell plate from a sea boss." },
+  { id: "hexlords_soul_gem", name: "Hexlord's Soul-Gem", tier: "boss", family: "spectral", sellPrice: 320, source: "boss_03", color: "#b794f4", desc: "Dark glass holding swirling violet mist." },
+  { id: "sovereigns_reliquary_core", name: "Sovereign's Reliquary Core", tier: "boss", family: "relic", sellPrice: 360, source: "boss_04", color: "#f6e05e", desc: "Ornate tarnished metal housing a steady ember. Needed to forge a Binding Seal." },
+  { id: "caldera_heartstone", name: "Caldera Heartstone", tier: "boss", family: "ember", sellPrice: 400, source: "boss_05", color: "#f56565", desc: "Scorched ore radiating steady heat." }
 ];
+
+// ---- helpers used by loot, tags and UI ----
+function getDropDef(idOrName) {
+  if (!idOrName) return null;
+  return DROPS_DATA.find((d) => d.id === idOrName || d.name === idOrName) || null;
+}
+
+// Collect crafting families from every drop a monster can give; used for combat tags.
+function getFoeTags(template) {
+  const ids = [template.drop, template.rareDrop, ...Object.keys(template.bonusDrops || {})];
+  const families = ids.map((id) => getDropDef(id)?.family).filter(Boolean);
+  const tags = new Set();
+  if (families.includes("spectral") || families.includes("shadow")) tags.add("spectral");
+  if (families.includes("venom")) tags.add("venomous");
+  return [...tags];
+}
+
+function formatMonsterDropsLabel(m) {
+  const names = [];
+  const main = getDropDef(m.drop);
+  names.push(main ? main.name : m.drop);
+  Object.entries(m.bonusDrops || {}).forEach(([id, qty]) => {
+    const d = getDropDef(id);
+    names.push(`${qty}x ${d ? d.name : id}`);
+  });
+  const rare = getDropDef(m.rareDrop);
+  if (rare) names.push(`${rare.name} (rare)`);
+  return names.join(", ");
+}
 
 // ============================================================================
 // SPIRIT JAR CRAFTING, PERMANENT SEALING & SELL HELPERS
@@ -3745,6 +3361,7 @@ const state = {
   gold: 220,
   stepCounter: 0,
   lureSteps: 0,
+  wardSteps: 0,
   activeBuff: null,
   battleLeadUid: "lead_ping",
   offsets: { ping: 0, mallow: 0 },
@@ -3891,6 +3508,7 @@ function buildPlayerSaveData() {
     gold: Number(state.gold) || 0,
     stepCounter: Number(state.stepCounter) || 0,
     lureSteps: Number(state.lureSteps) || 0,
+    wardSteps: Number(state.wardSteps) || 0,
     activeBuff: state.activeBuff ? structuredClone(state.activeBuff) : null,
     battleLeadUid: state.battleLeadUid || "lead_ping",
     offsets: state.offsets ? structuredClone(state.offsets) : { ping: 0, mallow: 0 },
@@ -3963,6 +3581,7 @@ function applyPlayerSaveData(raw) {
   if (typeof raw.gold === "number" && Number.isFinite(raw.gold)) state.gold = raw.gold;
   if (typeof raw.stepCounter === "number" && Number.isFinite(raw.stepCounter)) state.stepCounter = raw.stepCounter;
   if (typeof raw.lureSteps === "number" && Number.isFinite(raw.lureSteps)) state.lureSteps = raw.lureSteps;
+  state.wardSteps = (typeof raw.wardSteps === "number" && Number.isFinite(raw.wardSteps)) ? raw.wardSteps : 0;
   if ("activeBuff" in raw) state.activeBuff = raw.activeBuff ? structuredClone(raw.activeBuff) : null;
   if (typeof raw.battleLeadUid === "string" && raw.battleLeadUid) state.battleLeadUid = raw.battleLeadUid;
   if (raw.offsets && typeof raw.offsets === "object") {
@@ -4198,7 +3817,7 @@ function updateQuestTrackerHud() {
     const req = Number(q.required) || 1;
     const isReady = st.status === "ready";
     html += `
-      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:6px 8px; margin-bottom:5px;">
+      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:3px; padding:6px 8px; margin-bottom:5px;">
         <div style="display:flex; justify-content:space-between; gap:4px;">
           <span style="font-weight:700; color:${isReady ? "var(--accent-gold)" : "#fff"};">${q.title}</span>
           <span class="badge ${isReady ? "rare" : ""}" style="font-size:10px;">${isReady ? "READY" : `${st.progress}/${req}`}</span>
@@ -4224,6 +3843,7 @@ function updateHudParty() {
   const parts = [];
   if (state.activeBuff) parts.push(state.activeBuff.label);
   if (state.lureSteps > 0) parts.push(`Scent Lure (${state.lureSteps} steps)`);
+  if (state.wardSteps > 0) parts.push(`Ward (${state.wardSteps} steps)`);
   buffEl.textContent = parts.length ? `[${parts.join(" | ")}]` : "";
 
   const strip = document.getElementById("hud-party-strip");
@@ -4753,6 +4373,7 @@ function canOccupy(px, py, r) {
 function onEnterTile(tx, ty) {
   state.stepCounter++;
   if (state.lureSteps > 0) state.lureSteps--;
+  if (state.wardSteps > 0) state.wardSteps--;
 
   if (activeInteriorId && INTERIORS[activeInteriorId]) {
     const room = INTERIORS[activeInteriorId];
@@ -4800,7 +4421,8 @@ function onEnterTile(tx, ty) {
   const hasEncounterZone = Boolean(ovMeta?.encounter || baseMeta?.encounter);
 
   if (hasEncounterZone && !painterActive) {
-    const encounterRate = state.lureSteps > 0 ? 0.21 : 0.12;
+    // Lure raises the rate, Ward cuts it (both active = they mostly cancel out)
+    const encounterRate = (state.lureSteps > 0 ? 0.21 : 0.12) * (state.wardSteps > 0 ? 0.35 : 1);
     if (Math.random() < encounterRate) {
       if (Math.random() < 0.24) {
         triggerNiceEncounter();
@@ -4851,14 +4473,17 @@ function drawCharacterSprite(spriteId, worldX, worldY, dir, frame, baselineOffse
 
   if (nameTag) {
     ctx.save();
-    ctx.font = "bold 13px sans-serif";
+    ctx.font = "600 14px 'Alegreya Sans', 'Segoe UI', sans-serif";
     ctx.textAlign = "center";
     const tw = ctx.measureText(nameTag).width + 14;
-    ctx.fillStyle = "rgba(12, 18, 26, 0.82)";
+    ctx.fillStyle = "rgba(13, 18, 32, 0.88)";
     ctx.beginPath();
-    ctx.roundRect(worldX - tw / 2, worldY - 98 + baselineOffset, tw, 20, 6);
+    ctx.roundRect(worldX - tw / 2, worldY - 98 + baselineOffset, tw, 20, 3);
     ctx.fill();
-    ctx.fillStyle = "#edf2f7";
+    ctx.strokeStyle = "rgba(192, 153, 63, 0.7)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#ece6d4";
     ctx.fillText(nameTag, worldX, worldY - 84 + baselineOffset);
 
     if (subTag) {
@@ -4950,16 +4575,16 @@ function renderOverworld() {
       if (bx + bw < startCol * TILE_SIZE || bx > (endCol + 1) * TILE_SIZE) return;
       if (by + b.h * TILE_SIZE < startRow * TILE_SIZE || by > (endRow + 1) * TILE_SIZE) return;
 
-      ctx.fillStyle = "rgba(15, 22, 32, 0.85)";
+      ctx.fillStyle = "rgba(13, 18, 32, 0.9)";
       ctx.beginPath();
-      ctx.roundRect(bx + 16, by - 14, bw - 32, 30, 8);
+      ctx.roundRect(bx + 16, by - 14, bw - 32, 30, 3);
       ctx.fill();
-      ctx.strokeStyle = "#f6ad55";
+      ctx.strokeStyle = "#c0993f";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = "#fefcbf";
-      ctx.font = "bold 15px sans-serif";
+      ctx.fillStyle = "#ecd08a";
+      ctx.font = "700 14px Cinzel, Georgia, serif";
       ctx.textAlign = "center";
       ctx.fillText(b.name, bx + bw / 2, by + 6);
     });
@@ -5389,7 +5014,7 @@ function openWaystoneModal() {
           </div>
           <div style="font-size:12px; color:var(--accent-gold); margin-top:2px;">${t.subtitle} &bull; (${t.spawnX}, ${t.spawnY})</div>
           <p style="font-size:12px; color:var(--text-muted); margin:6px 0;">${t.desc}</p>
-          <div style="font-size:11.5px; color:#cbd5e0;"><b>Residents:</b> ${townNpcs}</div>
+          <div style="font-size:11.5px; color:var(--parchment);"><b>Residents:</b> ${townNpcs}</div>
         </div>
         <button class="primary" onclick="travelToTown('${t.id}')">Travel to ${t.name}</button>
       </div>
@@ -5454,7 +5079,7 @@ function openQuestLogModal() {
             Reward: ${q.rewards?.gold || 0}G, ${q.rewards?.xp || 0} XP${rewardItem ? `, ${q.rewards.itemQty || 1}x ${rewardItem.name}` : ""}
           </div>
         </div>
-        <div style="font-size:11px; color:#cbd5e0;">Turn-in: <b>${turnIn?.name || q.turnInId}</b> (${turnIn?.town || q.town})</div>
+        <div style="font-size:11px; color:var(--parchment);">Turn-in: <b>${turnIn?.name || q.turnInId}</b> (${turnIn?.town || q.town})</div>
       </div>
     `;
   });
@@ -5514,7 +5139,7 @@ function openNpcInteraction(npcId) {
   const readyQuest = getReadyQuestForNpc(npc.id);
   if (readyQuest) {
     questBannerHtml += `
-      <div style="background:rgba(246,173,85,0.14); border:1px solid var(--accent-gold); border-radius:10px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <div style="background:rgba(246,173,85,0.14); border:1px solid var(--accent-gold); border-radius:3px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
         <div>
           <strong style="color:var(--accent-gold);">Quest Ready to Complete: ${readyQuest.title}</strong>
           <div style="font-size:12px; color:var(--text-main);">${readyQuest.desc}</div>
@@ -5527,7 +5152,7 @@ function openNpcInteraction(npcId) {
   const availQuest = getAvailableQuestForNpc(npc.id);
   if (availQuest) {
     questBannerHtml += `
-      <div style="background:rgba(79,209,197,0.12); border:1px solid var(--accent); border-radius:10px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <div style="background:rgba(79,209,197,0.12); border:1px solid var(--accent); border-radius:3px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
         <div>
           <strong style="color:var(--accent);">New Quest Available: ${availQuest.title}</strong>
           <div style="font-size:12px; color:var(--text-main);">${availQuest.desc}</div>
@@ -5543,8 +5168,8 @@ function openNpcInteraction(npcId) {
     : (questDialogueLine || npc.dialogue?.[0] || npc.greeting);
 
   let contentHtml = `
-    <div style="display:flex; gap:14px; align-items:center; background:#1a2330; padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid #2e3e52;">
-      <img src="${spriteUrl}" style="width:72px; height:72px; object-fit:contain; background:#0f141c; border-radius:10px;" />
+    <div style="display:flex; gap:14px; align-items:center; background:var(--ink-2); padding:12px; border-radius:3px; margin-bottom:12px; border:1px solid var(--line);">
+      <img src="${spriteUrl}" style="width:72px; height:72px; object-fit:contain; background:var(--ink-0); border-radius:3px;" />
       <div>
         <div style="font-weight:700; font-size:16px; color:var(--accent);">${npc.name} (${npc.species}) &bull; <span style="font-size:12px; color:var(--accent-gold);">${npc.town}</span></div>
         <div style="font-size:13.5px; color:var(--text-main); margin-top:4px;">"${spokenLine}"</div>
@@ -5556,7 +5181,9 @@ function openNpcInteraction(npcId) {
   if (npc.service === "relic_crafting" || npc.bossCrafting) {
     contentHtml += renderRelicCrafterSection(npc);
   } else if (npc.shopCategory) {
-    const stock = ITEMS_DATA.filter((it) => it.category === npc.shopCategory);
+    const stock = ITEMS_DATA
+      .filter((it) => it.category === npc.shopCategory && !it.craftOnly)
+      .sort((a, b) => a.price - b.price);
     contentHtml += `<div class="grid-cards">`;
     stock.forEach((item) => {
       const owned = state.inventory[item.id] || 0;
@@ -5604,25 +5231,41 @@ function openNpcInteraction(npcId) {
       </div>
     `;
   } else if (npc.service === "oddities") {
-    contentHtml += `<h3 style="margin:4px 0 10px; font-size:15px;">Sell Monster Drops</h3><div class="grid-cards">`;
-    DROPS_DATA.forEach((drop) => {
-      const qty = state.drops[drop.id] || 0;
-      const icon = processedSprites[drop.id]?.dataUrl || "";
-      contentHtml += `
-        <div class="item-card">
-          <div class="item-card-top">
-            <img src="${icon}" alt="${drop.name}" />
-            <div>
-              <div style="font-weight:700; font-size:14px;">${drop.name}</div>
-              <div style="font-size:12px; color:var(--accent-gold);">Sell: ${drop.sellPrice}G &bull; Have: ${qty}</div>
+    const sellable = DROPS_DATA
+      .filter((d) => (state.drops[d.id] || 0) > 0)
+      .sort((a, b) => (DROP_TIER_ORDER[a.tier] - DROP_TIER_ORDER[b.tier]) || (a.sellPrice - b.sellPrice));
+    contentHtml += `<h3 style="margin:4px 0 10px; font-size:15px;">Sell Monster Drops</h3>`;
+    if (sellable.length === 0) {
+      contentHtml += `<p style="color:var(--text-muted); font-size:13px;">You aren't carrying any monster drops yet. Defeat monsters and bosses to collect some!</p>`;
+    } else {
+      contentHtml += `<div class="grid-cards">`;
+      sellable.forEach((drop) => {
+        const qty = state.drops[drop.id] || 0;
+        const icon = processedSprites[drop.id]?.dataUrl || "";
+        const keepWarn = drop.tier === "boss" || drop.tier === "mini"
+          ? `<div style="font-size:11px; color:var(--danger);">Rare crafting material &mdash; selling is permanent.</div>`
+          : "";
+        contentHtml += `
+          <div class="item-card">
+            <div class="item-card-top">
+              <img src="${icon}" alt="${drop.name}" />
+              <div>
+                <div style="font-weight:700; font-size:14px;">${drop.name}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${DROP_TIER_LABELS[drop.tier] || ""}</div>
+                <div style="font-size:12px; color:var(--accent-gold);">Sell: ${drop.sellPrice}G &bull; Have: ${qty}</div>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">${drop.desc}</div>
+            ${keepWarn}
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="gold" onclick="sellMonsterDrop('${drop.id}', '${npc.id}')">Sell 1 (+${drop.sellPrice}G)</button>
+              ${qty > 1 ? `<button class="gold" onclick="sellMonsterDrop('${drop.id}', '${npc.id}', true)">Sell All ${qty} (+${drop.sellPrice * qty}G)</button>` : ""}
             </div>
           </div>
-          <div style="font-size:12px; color:var(--text-muted);">${drop.desc}</div>
-          <button class="gold" ${qty <= 0 ? "disabled" : ""} onclick="sellMonsterDrop('${drop.id}', '${npc.id}')">Sell 1 (+${drop.sellPrice}G)</button>
-        </div>
-      `;
-    });
-    contentHtml += `</div>`;
+        `;
+      });
+      contentHtml += `</div>`;
+    }
   } else if (npc.service === "collector") {
     const boundCount = state.party.filter((m) => !m.isLead).length;
     contentHtml += `
@@ -5715,7 +5358,7 @@ function renderRelicCrafterSection(npc) {
 
 function buyShopItem(itemId, npcId) {
   const item = ITEMS_DATA.find(i => i.id === itemId);
-  if (!item) return;
+  if (!item || item.craftOnly) return;
   if (state.gold < item.price) {
     showToast("Not enough Gold!");
     return;
@@ -5727,13 +5370,16 @@ function buyShopItem(itemId, npcId) {
   openNpcInteraction(npcId);
 }
 
-function sellMonsterDrop(dropId, npcId) {
+function sellMonsterDrop(dropId, npcId, sellAll = false) {
   const drop = DROPS_DATA.find(d => d.id === dropId);
-  if (!drop || (state.drops[dropId] || 0) <= 0) return;
-  state.drops[dropId]--;
-  state.gold += drop.sellPrice;
+  const have = state.drops[dropId] || 0;
+  if (!drop || have <= 0) return;
+  const qty = sellAll ? have : 1;
+  state.drops[dropId] -= qty;
+  const total = drop.sellPrice * qty;
+  state.gold += total;
   updateHudParty();
-  showToast(`Sold ${drop.name} for ${drop.sellPrice} Gold!`);
+  showToast(`Sold ${qty > 1 ? qty + "x " : ""}${drop.name} for ${total} Gold!`);
   openNpcInteraction(npcId);
 }
 
@@ -5991,7 +5637,9 @@ function openBackpackModal(inBattle = false) {
   document.getElementById("main-modal-title").textContent = inBattle ? "Backpack — Choose Item in Battle" : "Backpack & Monster Drops";
 
   const ownedItems = ITEMS_DATA.filter(it => (state.inventory[it.id] || 0) > 0);
-  const ownedDrops = DROPS_DATA.filter(dr => (state.drops[dr.id] || 0) > 0);
+  const ownedDrops = DROPS_DATA
+    .filter(dr => (state.drops[dr.id] || 0) > 0)
+    .sort((a, b) => (DROP_TIER_ORDER[a.tier] - DROP_TIER_ORDER[b.tier]) || (a.sellPrice - b.sellPrice));
 
   let html = `<h3 style="margin:0 0 10px; font-size:15px; color:var(--accent);">Consumables &amp; Gear</h3>`;
   if (ownedItems.length === 0) {
@@ -6033,7 +5681,7 @@ function openBackpackModal(inBattle = false) {
               <img src="${icon}" alt="${dr.name}" />
               <div>
                 <div style="font-weight:700; font-size:14px;">${dr.name}</div>
-                <div style="font-size:12px; color:var(--accent-gold);">Qty: ${qty} &bull; Value: ${dr.sellPrice}G</div>
+                <div style="font-size:12px; color:var(--accent-gold);">Qty: ${qty} &bull; Value: ${dr.sellPrice}G &bull; ${DROP_TIER_LABELS[dr.tier] || ""}</div>
               </div>
             </div>
             <div style="font-size:12px; color:var(--text-muted);">${dr.desc}</div>
@@ -6054,39 +5702,71 @@ function openBackpackModal(inBattle = false) {
   document.getElementById("main-modal").classList.add("active");
 }
 
+function getMostWoundedAlly() {
+  const hurt = state.party.filter(m => m.hp < m.maxHp);
+  if (!hurt.length) return null;
+  return hurt.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
+}
+
+// Applies whatever part of an item works outside battle. Returns true if the item was actually used.
+function applyFieldItem(item) {
+  const fx = item.effect || {};
+  const parts = [];
+
+  const regenTotal = fx.regen ? fx.regen.amount * fx.regen.turns : 0;
+  const singleHeal = (fx.heal || 0) + regenTotal;
+  const hasFieldEffect = singleHeal > 0 || fx.healAll > 0 || fx.lureSteps > 0 || fx.wardSteps > 0;
+  if (!hasFieldEffect) {
+    showToast(`${item.name} can only be used in battle.`);
+    return false;
+  }
+
+  if (singleHeal > 0) {
+    const target = getMostWoundedAlly();
+    if (target) {
+      const before = target.hp;
+      target.hp = Math.min(target.maxHp, target.hp + singleHeal);
+      parts.push(`${target.name} +${target.hp - before} HP`);
+    }
+  }
+  if (fx.healAll > 0 && state.party.some(m => m.hp < m.maxHp)) {
+    state.party.forEach(m => { m.hp = Math.min(m.maxHp, m.hp + fx.healAll); });
+    parts.push(`party +${fx.healAll} HP`);
+  }
+  if (fx.lureSteps > 0) {
+    state.lureSteps += fx.lureSteps;
+    parts.push(`lure active (${state.lureSteps} steps)`);
+  }
+  if (fx.wardSteps > 0) {
+    state.wardSteps += fx.wardSteps;
+    parts.push(`ward active (${state.wardSteps} steps)`);
+  }
+
+  if (!parts.length) {
+    showToast("Everyone is already at full health.");
+    return false;
+  }
+  showToast(`Used ${item.name}: ${parts.join(", ")}.`);
+  return true;
+}
+
 function useBackpackItem(itemId, inBattle) {
   const item = ITEMS_DATA.find(i => i.id === itemId);
   if (!item || (state.inventory[itemId] || 0) <= 0) return;
+  const fx = item.effect || {};
 
-  if (!inBattle) {
-    if (item.effect.type === "heal") {
-      const target = state.party.find(m => m.hp < m.maxHp) || state.party[0];
-      target.hp = Math.min(target.maxHp, target.hp + item.effect.amount);
-      state.inventory[itemId]--;
-      updateHudParty();
-      showToast(`Used ${item.name} on ${target.name} (+${item.effect.amount} HP).`);
-      openBackpackModal(false);
-    } else if (item.effect.type === "healAll") {
-      state.party.forEach(m => { m.hp = Math.min(m.maxHp, m.hp + item.effect.amount); });
-      state.inventory[itemId]--;
-      updateHudParty();
-      showToast(`Used ${item.name} on entire party!`);
-      openBackpackModal(false);
-    } else if (item.effect.type === "lure") {
-      state.lureSteps += 75;
-      state.inventory[itemId]--;
-      updateHudParty();
-      showToast("Scent Lure active for 75 steps!");
-      openBackpackModal(false);
-    } else {
-      showToast(`${item.name} can't be used here.`);
-    }
+  // Jars and seals are used from the Spirit Jar / Party sections, not here.
+  if (fx.type === "jar_monster" || fx.type === "perm_bind") {
+    showToast(inBattle ? `${item.name} can't be used in battle.` : `${item.name} can't be used here.`);
     return;
   }
 
-  const battleUsable = ["heal", "cure", "healAll", "buff", "damage", "stun", "lure", "capture"];
-  if (!battleUsable.includes(item.effect.type)) {
-    showToast(`${item.name} can't be used in battle.`);
+  if (!inBattle) {
+    if (applyFieldItem(item)) {
+      state.inventory[itemId]--;
+      updateHudParty();
+      openBackpackModal(false);
+    }
     return;
   }
 
@@ -6186,7 +5866,7 @@ function openPartyModal() {
           <div>
             <div style="font-weight:700; font-size:13.5px;">${m.name}</div>
             <span class="badge ${badgeClass}">${rankLabel}</span>
-            <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Drop: ${m.drop}</div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Drops: ${formatMonsterDropsLabel(m)}</div>
           </div>
         </div>
       </div>
@@ -6241,6 +5921,10 @@ function buildScaledEncounter(template, level, kind = "wild") {
     kind,
     questId: template.questId || null,
     drop: template.drop,
+    rareDrop: template.rareDrop || null,
+    rareDropChance: template.rareDropChance ?? 0.15,
+    bonusDrops: template.bonusDrops ? { ...template.bonusDrops } : null,
+    tags: getFoeTags(template),
     bonusGold: template.bonusGold || 0,
     bonusXp: template.bonusXp || 0,
     level,
@@ -6271,6 +5955,9 @@ function startBattleWithEnemy(enemy) {
     tempAtk: 0,
     tempDef: 0,
     tempSpd: 0,
+    skillBoost: 0,
+    poison: {},
+    regen: {},
     enemy
   };
 
@@ -6396,7 +6083,10 @@ function renderBattleUI() {
   document.getElementById("battle-enemy-hp-bar").style.width = `${foePct}%`;
   document.getElementById("battle-enemy-hp-bar").style.background = foePct > 45 ? "#68d391" : foePct > 20 ? "#f6ad55" : "#fc8181";
   document.getElementById("battle-enemy-hp-text").textContent = `HP ${foe.hp}/${foe.maxHp}`;
-  document.getElementById("battle-enemy-status-tag").textContent = foe.stunnedTurns > 0 ? "STUNNED" : "";
+  const foeStatus = [];
+  if (foe.stunnedTurns > 0) foeStatus.push("STUNNED");
+  if (foe.poison && foe.poison.turns > 0) foeStatus.push("POISONED");
+  document.getElementById("battle-enemy-status-tag").textContent = foeStatus.join(" · ");
 
   document.getElementById("battle-player-name").textContent = ally.name;
   const allyBadge = document.getElementById("battle-player-badge");
@@ -6407,7 +6097,12 @@ function renderBattleUI() {
   document.getElementById("battle-player-hp-bar").style.width = `${allyPct}%`;
   document.getElementById("battle-player-hp-bar").style.background = allyPct > 45 ? "#68d391" : allyPct > 20 ? "#f6ad55" : "#fc8181";
   document.getElementById("battle-player-hp-text").textContent = `HP ${ally.hp}/${ally.maxHp}`;
-  document.getElementById("battle-player-role").textContent = ally.isLead ? "Safe on KO" : "Permadeath if 0 HP";
+  const allyStatus = [];
+  if (battle.poison?.[ally.uid]) allyStatus.push("POISONED");
+  if (battle.regen?.[ally.uid]) allyStatus.push("REGEN");
+  if (battle.tempSpd > 0) allyStatus.push("FLEET");
+  document.getElementById("battle-player-role").textContent =
+    (ally.isLead ? "Safe on KO" : "Permadeath if 0 HP") + (allyStatus.length ? ` · ${allyStatus.join(" · ")}` : "");
 
   const traps = state.inventory.snare_trap || 0;
   const btns = document.getElementById("battle-buttons");
@@ -6427,7 +6122,7 @@ function battlePlayerAttack(useSkill) {
   const foe = battle.enemy;
 
   const atkBuff = (state.activeBuff?.atkMult || 1);
-  const mult = useSkill ? 1.45 : 1.0;
+  const mult = useSkill ? 1.45 + (battle.skillBoost || 0) : 1.0;
   const rawAtk = (ally.atk + battle.tempAtk) * atkBuff * mult;
 
   const reduction = foe.def / (foe.def + 50);
@@ -6449,9 +6144,49 @@ function battleEnemyTurn() {
   const foe = battle.enemy;
   const ally = state.party[battle.activeIdx];
 
+  // --- start-of-turn status ticks ---
+  if (foe.poison && foe.poison.turns > 0) {
+    const pd = foe.poison.dmg;
+    foe.hp = Math.max(0, foe.hp - pd);
+    foe.poison.turns--;
+    appendBattleLog(`${foe.name} takes ${pd} poison damage!`, "#68d391");
+    if (foe.poison.turns <= 0) foe.poison = null;
+    if (foe.hp <= 0) {
+      handleBattleVictory();
+      return;
+    }
+  }
+  const allyRegen = battle.regen?.[ally.uid];
+  if (allyRegen) {
+    const before = ally.hp;
+    ally.hp = Math.min(ally.maxHp, ally.hp + allyRegen.amount);
+    if (ally.hp > before) appendBattleLog(`${ally.name} regenerates ${ally.hp - before} HP.`, "#68d391");
+    allyRegen.turns--;
+    if (allyRegen.turns <= 0) delete battle.regen[ally.uid];
+  }
+  const allyPoison = battle.poison?.[ally.uid];
+  if (allyPoison) {
+    // Poison can hurt but never knocks anyone out by itself.
+    const loss = Math.min(allyPoison.dmg, Math.max(0, ally.hp - 1));
+    ally.hp -= loss;
+    if (loss > 0) appendBattleLog(`${ally.name} suffers ${loss} poison damage.`, "#a3e635");
+    allyPoison.turns--;
+    if (allyPoison.turns <= 0) delete battle.poison[ally.uid];
+  }
+
   if (foe.stunnedTurns > 0) {
     foe.stunnedTurns--;
     appendBattleLog(`${foe.name} is stunned and misses its turn!`, "#faf089");
+    updateHudParty();
+    renderBattleUI();
+    return;
+  }
+
+  // Speed buffs give a dodge chance (+4% per point of temporary Spd, max 50%)
+  const dodgeChance = Math.min(0.5, (battle.tempSpd || 0) * 0.04);
+  if (dodgeChance > 0 && Math.random() < dodgeChance) {
+    appendBattleLog(`${ally.name} dodges ${foe.name}'s attack!`, "#4fd1c5");
+    updateHudParty();
     renderBattleUI();
     return;
   }
@@ -6461,6 +6196,11 @@ function battleEnemyTurn() {
   const dmg = Math.max(2, Math.round(foe.atk - effDef * 0.45 + (Math.random() * 4 - 2)));
   ally.hp = Math.max(0, ally.hp - dmg);
   appendBattleLog(`${foe.name} attacks ${ally.name} for ${dmg} damage!`, "#fc8181");
+
+  if (foe.tags?.includes("venomous") && ally.hp > 0 && !battle.poison[ally.uid] && Math.random() < 0.3) {
+    battle.poison[ally.uid] = { dmg: 3 + Math.floor((foe.level || 1) / 4), turns: 3 };
+    appendBattleLog(`${ally.name} is poisoned by ${foe.name}!`, "#a3e635");
+  }
 
   if (ally.hp <= 0) {
     if (ally.isLead || ally.isPermanent) {
@@ -6500,6 +6240,7 @@ function battleEnemyTurn() {
       battle.participants.add(state.party[nextAlive].uid);
       battle.tempAtk = 0;
       battle.tempDef = 0;
+  battle.tempSpd = 0;
     }
   }
 
@@ -6509,43 +6250,100 @@ function battleEnemyTurn() {
 
 function executeBattleItem(item) {
   if (!battle) return;
+  const fx = item.effect || {};
   const ally = state.party[battle.activeIdx];
   const foe = battle.enemy;
-  if (item.effect.type === "capture" && state.party.filter((m) => !m.isLead).length >= 3) {
+  const isBossFoe = foe.kind === "boss" || foe.kind === "miniboss";
+
+  if (fx.type === "capture" && state.party.filter((m) => !m.isLead).length >= 3) {
     appendBattleLog("Party already has 3 bound monsters (maximum active cap)! The trap was not used.", "#fc8181");
     renderBattleUI();
     return;
   }
   state.inventory[item.id]--;
 
-  if (item.effect.type === "capture") {
-    battleThrowSnare(true);
+  if (fx.type === "capture") {
+    battleThrowSnare(true, fx.capBonus || 0, item.name);
     return;
-  } else if (item.effect.type === "heal" || item.effect.type === "cure") {
-    ally.hp = Math.min(ally.maxHp, ally.hp + item.effect.amount);
-    if (item.effect.atkBoost) battle.tempAtk += item.effect.atkBoost;
-    appendBattleLog(`Used ${item.name} on ${ally.name} (+${item.effect.amount} HP)!`, "#68d391");
-  } else if (item.effect.type === "healAll") {
-    state.party.forEach(m => { m.hp = Math.min(m.maxHp, m.hp + item.effect.amount); });
-    appendBattleLog(`Used ${item.name} — restored ${item.effect.amount} HP to the whole party!`, "#68d391");
-  } else if (item.effect.type === "buff") {
-    if (item.effect.stat === "atk") battle.tempAtk += item.effect.amount;
-    if (item.effect.stat === "def") battle.tempDef += item.effect.amount;
-    if (item.effect.stat === "spd") battle.tempSpd += item.effect.amount;
-    appendBattleLog(`Used ${item.name}! Boosted ${item.effect.stat.toUpperCase()} by +${item.effect.amount}.`, "#4fd1c5");
-  } else if (item.effect.type === "damage") {
-    foe.hp = Math.max(0, foe.hp - item.effect.amount);
-    appendBattleLog(`Used ${item.name} for ${item.effect.amount} warding damage!`, "#f6ad55");
-    if (foe.hp <= 0) {
-      handleBattleVictory();
-      return;
+  }
+
+  appendBattleLog(`Used ${item.name}!`, "#edf2f7");
+
+  // --- helpful effects ---
+  if (fx.heal) {
+    const before = ally.hp;
+    ally.hp = Math.min(ally.maxHp, ally.hp + fx.heal);
+    appendBattleLog(`${ally.name} recovers ${ally.hp - before} HP.`, "#68d391");
+  }
+  if (fx.healAll) {
+    state.party.forEach(m => { m.hp = Math.min(m.maxHp, m.hp + fx.healAll); });
+    appendBattleLog(`The whole party recovers ${fx.healAll} HP!`, "#68d391");
+  }
+  if (fx.regen) {
+    battle.regen[ally.uid] = { amount: fx.regen.amount, turns: fx.regen.turns };
+    appendBattleLog(`${ally.name} will regenerate ${fx.regen.amount} HP for ${fx.regen.turns} turns.`, "#68d391");
+  }
+  if (fx.cure && battle.poison[ally.uid]) {
+    delete battle.poison[ally.uid];
+    appendBattleLog(`${ally.name}'s poison is cured!`, "#48bb78");
+  }
+  if (fx.cureAll && Object.keys(battle.poison).length) {
+    battle.poison = {};
+    appendBattleLog("Everyone's poison is cured!", "#48bb78");
+  }
+  if (fx.buffs) {
+    const bits = [];
+    if (fx.buffs.atk) { battle.tempAtk += fx.buffs.atk; bits.push(`ATK +${fx.buffs.atk}`); }
+    if (fx.buffs.def) { battle.tempDef += fx.buffs.def; bits.push(`DEF +${fx.buffs.def}`); }
+    if (fx.buffs.spd) { battle.tempSpd += fx.buffs.spd; bits.push(`SPD +${fx.buffs.spd}`); }
+    if (bits.length) appendBattleLog(`${ally.name}: ${bits.join(", ")}!`, "#4fd1c5");
+  }
+  if (fx.skillBoost) {
+    battle.skillBoost += fx.skillBoost;
+    appendBattleLog("Spirit skills surge with power!", "#63b3ed");
+  }
+  if (fx.lureSteps) {
+    state.lureSteps += fx.lureSteps;
+    appendBattleLog("Rare hue odds increased.", "#f687b3");
+  }
+  if (fx.wardSteps) {
+    state.wardSteps += fx.wardSteps;
+    appendBattleLog("A calming haze settles over the area.", "#f6ad55");
+  }
+
+  // --- harmful effects ---
+  if (fx.damage) {
+    let dmg = fx.damage;
+    const mult = fx.mult || {};
+    let note = "";
+    if (mult.spectral && foe.tags?.includes("spectral")) {
+      dmg *= mult.spectral;
+      note = " It's super effective against spectral foes!";
     }
-  } else if (item.effect.type === "stun") {
-    foe.stunnedTurns = 2;
-    appendBattleLog(`Threw a Flash Bomb! ${foe.name} is blinded and easier to snare!`, "#faf089");
-  } else if (item.effect.type === "lure") {
-    state.lureSteps += 25;
-    appendBattleLog("Lit Scent Lure! Rare hue odds increased.", "#f687b3");
+    if (mult.boss && isBossFoe) {
+      dmg *= mult.boss;
+      note = mult.boss < 1 ? " The boss shrugs it off." : " Bosses can't resist it!";
+    }
+    dmg = Math.round(dmg);
+    foe.hp = Math.max(0, foe.hp - dmg);
+    appendBattleLog(`${item.name} deals ${dmg} damage to ${foe.name}!${note}`, "#f6ad55");
+  }
+  if (fx.foeAtkDown && foe.hp > 0) {
+    foe.atk = Math.max(1, foe.atk - fx.foeAtkDown);
+    appendBattleLog(`${foe.name}'s attack drops by ${fx.foeAtkDown}!`, "#c084fc");
+  }
+  if (fx.poisonFoe && foe.hp > 0) {
+    foe.poison = { dmg: fx.poisonFoe.dmg, turns: fx.poisonFoe.turns };
+    appendBattleLog(`${foe.name} is poisoned!`, "#a3e635");
+  }
+  if (fx.stunTurns && foe.hp > 0) {
+    foe.stunnedTurns = Math.max(foe.stunnedTurns || 0, fx.stunTurns);
+    appendBattleLog(`${foe.name} is stunned for ${fx.stunTurns} turn${fx.stunTurns > 1 ? "s" : ""} and easier to snare!`, "#faf089");
+  }
+
+  if (foe.hp <= 0) {
+    handleBattleVictory();
+    return;
   }
 
   updateHudParty();
@@ -6553,7 +6351,7 @@ function executeBattleItem(item) {
   setTimeout(battleEnemyTurn, 380);
 }
 
-function battleThrowSnare(alreadyConsumed = false) {
+function battleThrowSnare(alreadyConsumed = false, itemCapBonus = 0, itemName = "Snare Trap") {
   if (!battle) return;
   const boundCount = state.party.filter(m => !m.isLead).length;
   if (boundCount >= 3) {
@@ -6570,9 +6368,9 @@ function battleThrowSnare(alreadyConsumed = false) {
   const hpRatio = foe.hp / foe.maxHp;
   const stunBonus = foe.stunnedTurns > 0 ? 0.25 : 0;
   const buffBonus = state.activeBuff?.capBonus || 0;
-  const chance = Math.min(0.95, 0.28 + (1 - hpRatio) * 0.58 + stunBonus + buffBonus);
+  const chance = Math.min(0.95, 0.28 + (1 - hpRatio) * 0.58 + stunBonus + buffBonus + itemCapBonus);
 
-  appendBattleLog(`Threw a Snare Trap at ${foe.name}... (${Math.round(chance * 100)}% bind rate)`, "#f6ad55");
+  appendBattleLog(`Threw a ${itemName} at ${foe.name}... (${Math.round(chance * 100)}% bind rate)`, "#f6ad55");
 
   if (Math.random() <= chance) {
     const newBound = {
@@ -6610,7 +6408,7 @@ function battleThrowSnare(alreadyConsumed = false) {
     showToast(`Captured ${foe.name}!`);
     endBattle();
   } else {
-    appendBattleLog(`${foe.name} broke free from the Snare Trap!`, "#fc8181");
+    appendBattleLog(`${foe.name} broke free from the ${itemName}!`, "#fc8181");
     renderBattleUI();
     setTimeout(battleEnemyTurn, 380);
   }
@@ -6634,13 +6432,26 @@ function handleBattleVictory() {
     }
   }
 
-  const dropObj = typeof DROPS_DATA !== "undefined"
-    ? DROPS_DATA.find(d => d.name === foe.drop || d.id === foe.drop)
-    : null;
-  if (dropObj) {
-    state.drops = state.drops || {};
-    state.drops[dropObj.id] = (Number(state.drops[dropObj.id]) || 0) + 1;
+  // --- Loot: signature drop (always) + bonus drops (always) + rare drop (chance roll) ---
+  state.drops = state.drops || {};
+  const dropObj = getDropDef(foe.drop);
+  const lootList = [];
+  const addLoot = (def, qty, isRareRoll = false) => {
+    if (!def || qty <= 0) return;
+    state.drops[def.id] = (Number(state.drops[def.id]) || 0) + qty;
+    lootList.push({ name: def.name, qty, isRareRoll });
+  };
+  addLoot(dropObj, 1);
+  Object.entries(foe.bonusDrops || {}).forEach(([id, qty]) => addLoot(getDropDef(id), Number(qty) || 1));
+  const rareDef = getDropDef(foe.rareDrop);
+  if (rareDef) {
+    const chance = Math.min(0.6, (foe.rareDropChance ?? 0.15) + (foe.isRareHue ? 0.10 : 0));
+    if (Math.random() < chance) addLoot(rareDef, 1, true);
   }
+  const lootText = lootList.length
+    ? " & " + lootList.map(l => `${l.qty > 1 ? l.qty + "x " : ""}${l.name}${l.isRareRoll ? " ★" : ""}`).join(", ")
+    : "";
+  if (lootList.length) appendBattleLog(`Loot: ${lootList.map(l => `${l.qty > 1 ? l.qty + "x " : ""}${l.name}${l.isRareRoll ? " ★ (rare drop!)" : ""}`).join(", ")}`, "#f6e05e");
 
   // Share XP among every conscious party member who participated in the battle
   const baseXp = foe.kind === "boss" ? 95 : foe.kind === "miniboss" ? 65 : 42;
@@ -6670,8 +6481,8 @@ function handleBattleVictory() {
   }
 
   updateHudParty();
-  logEvent(`Defeated ${foe.name}! Earned ${goldEarned}G${foe.drop ? ` & ${dropObj ? dropObj.name : foe.drop}` : ""}.`, "#68d391");
-  showToast(`Victory! +${goldEarned}G${foe.drop ? ` & ${dropObj ? dropObj.name : foe.drop}` : ""}`);
+  logEvent(`Defeated ${foe.name}! Earned ${goldEarned}G${lootText}.`, "#68d391");
+  showToast(`Victory! +${goldEarned}G${lootText}`);
   setTimeout(endBattle, 900);
 }
 
@@ -6708,6 +6519,7 @@ function switchBattleAlly(idx) {
   battle.participants.add(state.party[idx].uid);
   battle.tempAtk = 0;
   battle.tempDef = 0;
+  battle.tempSpd = 0;
   appendBattleLog(`Switched to ${state.party[idx].name}!`, "#4fd1c5");
   renderBattleUI();
   setTimeout(battleEnemyTurn, 380);
@@ -6791,7 +6603,7 @@ function renderStudioGrid() {
             <span class="badge ${isLoaded ? "rare" : ""}">${isLoaded ? "Sheet Loaded" : "Fallback 256px"}</span>
           </div>
           <div style="font-size:11px; color:var(--text-muted);">${info.desc}</div>
-          <label class="primary" style="text-align:center; padding:6px 8px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; background:linear-gradient(135deg,#319795,#2c7a7b); border:1px solid #4fd1c5;">
+          <label class="primary" style="text-align:center; padding:6px 8px; border-radius:3px; font-size:12px; font-weight:600; cursor:pointer; background:linear-gradient(135deg,#2c7f7c,#1d5c5e); border:1px solid var(--teal);">
             Upload ${rng} Sheet
             <input type="file" accept="image/*" style="display:none;" onchange="handleSheetUpload(event, '${rng}')" />
           </label>
@@ -6801,7 +6613,7 @@ function renderStudioGrid() {
     sheetCardsHtml += `</div>`;
 
     // Range filter buttons + search input
-    let filterBar = `<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#192330; padding:8px 12px; border-radius:10px; border:1px solid #2d3e52;">`;
+    let filterBar = `<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:var(--ink-2); padding:8px 12px; border-radius:3px; border:1px solid var(--line);">`;
     SHEET_RANGES.forEach(rng => {
       filterBar += `<button class="${studioTileRange === rng ? "primary" : ""}" style="padding:5px 10px; font-size:12px;" onclick="studioTileRange='${rng}'; renderStudioGrid();">Inspect ${rng}</button>`;
     });
@@ -6862,12 +6674,12 @@ function renderStudioGrid() {
         Match key: <code>${entry.id}</code>${sp?.isWalkSheet ? " &bull; 3&times;4 Sheet" : ""}
         ${supportsWalkSheet && hasWalk ? ` &bull; <span style="color:var(--accent);">Walk Ready</span>` : ""}
       </div>
-      <label style="text-align:center; padding:6px 10px; border-radius:8px; background:#253244; border:1px solid #3a4e68; font-size:12px; font-weight:600; cursor:pointer;">
+      <label style="text-align:center; padding:6px 10px; border-radius:3px; background:var(--line); border:1px solid var(--line); font-size:12px; font-weight:600; cursor:pointer;">
         Load PNG / Sheet
         <input type="file" accept="image/*" style="display:none;" onchange="handleSingleUpload(event, '${entry.id}')" />
       </label>
       ${supportsWalkSheet ? `
-        <label style="text-align:center; padding:6px 10px; border-radius:8px; background:#1c3338; border:1px solid #4fd1c5; color:var(--accent); font-size:12px; font-weight:600; cursor:pointer;">
+        <label style="text-align:center; padding:6px 10px; border-radius:3px; background:#1c3338; border:1px solid var(--teal); color:var(--accent); font-size:12px; font-weight:600; cursor:pointer;">
           ${hasWalk ? "Replace" : "Load"} Walk Sheet
           <input type="file" accept="image/*" style="display:none;" onchange="handleFollowerWalkUpload(event, '${entry.id}')" />
         </label>
@@ -7115,15 +6927,36 @@ function loadGameLocal() {
   } catch (e) {}
 }
 
+function toggleGameMenu(e) {
+  const menu = document.getElementById("game-menu");
+  const btn = document.getElementById("menu-btn");
+  const open = !menu.classList.contains("open");
+  menu.classList.toggle("open", open);
+  menu.setAttribute("aria-hidden", String(!open));
+  btn.setAttribute("aria-expanded", String(open));
+  if (e && e.detail > 0) btn.blur();
+}
+function closeGameMenu() {
+  if (document.getElementById("game-menu")?.classList.contains("open")) toggleGameMenu();
+}
+function menuAction(fn) { closeGameMenu(); fn(); }
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest("#game-menu, #menu-btn")) closeGameMenu();
+});
+
 window.addEventListener("keydown", (e) => {
   keysDown[e.code] = true;
   if (e.code === "Escape") {
     closeMainModal();
     closeStudioModal();
+    closeGameMenu();
   } else if (!isAnyOverlayOpen()) {
     if (e.code === "Space" || e.code === "Enter" || e.code === "KeyE") {
       e.preventDefault();
       triggerInteraction();
+    } else if (e.code === "Tab") {
+      e.preventDefault();
+      toggleGameMenu();
     } else if (e.code === "KeyB") {
       openBackpackModal(false);
     } else if (e.code === "KeyP") {
@@ -7161,6 +6994,8 @@ window.onload = async function () {
     if (btn) btn.style.display = "none";
     const pBtn = document.getElementById("painter-hud-btn");
     if (pBtn) pBtn.style.display = "none";
+    const ws = document.getElementById("menu-workshop");
+    if (ws) ws.style.display = "none";
   }
 
   resizeCanvas();
@@ -7199,7 +7034,7 @@ window.onload = async function () {
   }
 
   logEvent(`Spawned in Havenbrook at (12, 7)! Explore 10 connected towns & ${NPCS_DATA.length} residents.`, "#4fd1c5");
-  logEvent("Press M for Asset Studio (load 0–99..400–499 sheets), G for Map Painter, Q for Quests.", "#f6ad55");
+  logEvent("Press Tab for the menu. Shortcuts: B Backpack, Q Quests, T Towns, P Party, G Map Painter, M Asset Studio.", "#f6ad55");
 
   requestAnimationFrame(gameLoop);
 };
