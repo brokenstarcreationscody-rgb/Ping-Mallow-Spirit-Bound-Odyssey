@@ -222,7 +222,7 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--teal)}
   <!-- Floating Map Painter Dock (0-499 Tiles) -->
  <div id="painter-dock">
     <div style="padding:10px 12px; background:var(--ink-2); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
-      <strong style="color:var(--accent); font-size:13.5px;">Map Painter (0–499)</strong>
+      <strong style="color:var(--accent); font-size:13.5px;">Map Painter (0–599)</strong>
       <button type="button" style="padding:4px 8px; font-size:11px;" onclick="toggleMapPainter()">Close</button>
     </div>
 
@@ -359,7 +359,7 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--teal)}
         <div>
           <h2>Asset Studio &amp; 500-Tile Sheet Pipeline (256&times;256)</h2>
           <div style="font-size:12px; color:var(--text-muted);">
-            5 Tile Sheets (0–99, 100–199, 200–299, 300–399, 400–499) &bull; Auto #FF00FF Keying + Edge Feathering &amp; Despill &bull; IndexedDB Save
+            6 Tile Sheets (0–99, 100–199, 200–299, 300–399, 400–499, 500–599) &bull; Auto #FF00FF Keying + Edge Feathering &amp; Despill &bull; IndexedDB Save
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -2505,17 +2505,18 @@ function sellSealedSpiritJar(jarIndex) {
  * 2. 500-TILE REGISTRY (0–499 AT 256x256 PER TILE) ACROSS 5 SHEET RANGES
  * ============================================================================
  */
-const SHEET_RANGES = ["0-99", "100-199", "200-299", "300-399", "400-499"];
+const SHEET_RANGES = ["0-99", "100-199", "200-299", "300-399", "400-499", "500-599"];
 const SHEET_RANGE_META = {
   "0-99": { label: "Sheet 0–99: Core Terrain & Base Props", desc: "Meadow, ash & mossy grass, dirt/cobble paths, floors, water/bridges, cliffs & starter props." },
   "100-199": { label: "Sheet 100–199: Architecture & Structures", desc: "Timber/stone facades, walls, carpets, arches, cliffs & cavern thresholds." },
   "200-299": { label: "Sheet 200–299: Roofs, Awnings, Doors & Windows", desc: "#FF00FF keyed pitched/gabled roofs, market awnings, doors, archways & lit windows." },
   "300-399": { label: "Sheet 300–399: Fences, Trees, Foliage & Town Props", desc: "#FF00FF keyed wooden/iron fences, trees, mushrooms, rocks, logs, graves, wells & fountains." },
-  "400-499": { label: "Sheet 400–499: Interiors, Furniture & Biomes", desc: "#FF00FF keyed tables, beds, hearths, counters, cauldrons, bookshelves, banners & specialty landmarks." }
+  "400-499": { label: "Sheet 400–499: Interiors, Furniture & Biomes", desc: "#FF00FF keyed tables, beds, hearths, counters, cauldrons, bookshelves, banners & specialty landmarks." },
+  "500-599": { label: "Sheet 500–599: Terrain Blends", desc: "Soft ground-to-ground fade tiles (meadow, ash, autumn, basalt). Placed automatically along biome borders so green never jumps straight to dark." }
 };
 
 function build500TileRegistry() {
-  const reg = new Array(500);
+  const reg = new Array(600);
 
   // Explicit named definitions matching the 5 uploaded 10x10 sprite sheets (0-499)
   const explicit = {
@@ -2635,11 +2636,19 @@ function build500TileRegistry() {
     99: { name: "Havenbrook Plaza Fountain", category: "landmark", walkable: false, overlay: true, encounter: null, color: "#4fd1c5" }
   };
 
-  for (let i = 0; i < 500; i++) {
+  const BLEND_PAIR_COLORS = ["#3d5f3f", "#597a3f", "#4a6244", "#4c5d3a", "#3d4540", "#59603f"];
+  for (let i = 0; i < 600; i++) {
     const rangeIdx = Math.floor(i / 100);
     const sheetRange = SHEET_RANGES[rangeIdx];
     const localIdx = i % 100;
     const row = Math.floor(localIdx / 10);
+
+    if (rangeIdx === 5) {
+      // 500-599: generated ground-blend tiles (walkable base terrain, same encounter behaviour as the ground they blend)
+      const pIdx = i < 580 ? Math.floor((i - 500) / 20) : 4 + Math.floor((i - 580) / 3);
+      reg[i] = { idx: i, sheetRange, name: `Ground Blend #${i}`, category: "terrain", walkable: true, overlay: false, encounter: "mid", color: BLEND_PAIR_COLORS[Math.min(pIdx, 5)] };
+      continue;
+    }
 
     if (explicit[i]) {
       reg[i] = { idx: i, sheetRange, ...explicit[i] };
@@ -3002,7 +3011,7 @@ const TILE_SHEET_V2 = {
   355: ["Mossy Flat Rocks", "obstacle", 0, 1, null],
   356: ["Cracked Slab Rock", "obstacle", 0, 1, null],
   357: ["Grassy Rocks", "obstacle", 0, 1, null],
-  358: ["Cave Mouth Rocks", "obstacle", 0, 1, null],
+  358: ["Cave Entrance (rock mouth)", "door", 1, 1, null],
   359: ["Standing Stone", "obstacle", 0, 1, null],
   360: ["Mossy Log", "obstacle", 0, 1, null],
   361: ["Tree Stump", "obstacle", 0, 1, null],
@@ -3143,7 +3152,107 @@ const TILE_SHEET_V2 = {
   496: ["Hanging Herbs and Garlic", "furniture", 0, 1, null],
   497: ["Chandelier (large)", "ceiling", 1, 1, null],
   498: ["Stone Stairs", "path", 1, 1, null],
-  499: ["Small Fountain", "furniture", 0, 1, null]
+  499: ["Small Fountain", "furniture", 0, 1, null],
+  500: ["Meadow-Ash Fade 1/6 [A]", "terrain", 1, 0, "mid"],
+  501: ["Meadow-Ash Fade 1/6 [B]", "terrain", 1, 0, "mid"],
+  502: ["Meadow-Ash Fade 1/6 [C]", "terrain", 1, 0, "mid"],
+  503: ["Meadow-Ash Fade 1/6 [D]", "terrain", 1, 0, "mid"],
+  504: ["Meadow-Ash Fade 2/6 [A]", "terrain", 1, 0, "mid"],
+  505: ["Meadow-Ash Fade 2/6 [B]", "terrain", 1, 0, "mid"],
+  506: ["Meadow-Ash Fade 2/6 [C]", "terrain", 1, 0, "mid"],
+  507: ["Meadow-Ash Fade 2/6 [D]", "terrain", 1, 0, "mid"],
+  508: ["Meadow-Ash Fade 3/6 [A]", "terrain", 1, 0, "mid"],
+  509: ["Meadow-Ash Fade 3/6 [B]", "terrain", 1, 0, "mid"],
+  510: ["Meadow-Ash Fade 3/6 [C]", "terrain", 1, 0, "mid"],
+  511: ["Meadow-Ash Fade 3/6 [D]", "terrain", 1, 0, "mid"],
+  512: ["Meadow-Ash Fade 4/6 [A]", "terrain", 1, 0, "mid"],
+  513: ["Meadow-Ash Fade 4/6 [B]", "terrain", 1, 0, "mid"],
+  514: ["Meadow-Ash Fade 4/6 [C]", "terrain", 1, 0, "mid"],
+  515: ["Meadow-Ash Fade 4/6 [D]", "terrain", 1, 0, "mid"],
+  516: ["Meadow-Ash Fade 5/6 [A]", "terrain", 1, 0, "mid"],
+  517: ["Meadow-Ash Fade 5/6 [B]", "terrain", 1, 0, "mid"],
+  518: ["Meadow-Ash Fade 5/6 [C]", "terrain", 1, 0, "mid"],
+  519: ["Meadow-Ash Fade 5/6 [D]", "terrain", 1, 0, "mid"],
+  520: ["Meadow-Autumn Fade 1/6 [A]", "terrain", 1, 0, "mid"],
+  521: ["Meadow-Autumn Fade 1/6 [B]", "terrain", 1, 0, "mid"],
+  522: ["Meadow-Autumn Fade 1/6 [C]", "terrain", 1, 0, "mid"],
+  523: ["Meadow-Autumn Fade 1/6 [D]", "terrain", 1, 0, "mid"],
+  524: ["Meadow-Autumn Fade 2/6 [A]", "terrain", 1, 0, "mid"],
+  525: ["Meadow-Autumn Fade 2/6 [B]", "terrain", 1, 0, "mid"],
+  526: ["Meadow-Autumn Fade 2/6 [C]", "terrain", 1, 0, "mid"],
+  527: ["Meadow-Autumn Fade 2/6 [D]", "terrain", 1, 0, "mid"],
+  528: ["Meadow-Autumn Fade 3/6 [A]", "terrain", 1, 0, "mid"],
+  529: ["Meadow-Autumn Fade 3/6 [B]", "terrain", 1, 0, "mid"],
+  530: ["Meadow-Autumn Fade 3/6 [C]", "terrain", 1, 0, "mid"],
+  531: ["Meadow-Autumn Fade 3/6 [D]", "terrain", 1, 0, "mid"],
+  532: ["Meadow-Autumn Fade 4/6 [A]", "terrain", 1, 0, "mid"],
+  533: ["Meadow-Autumn Fade 4/6 [B]", "terrain", 1, 0, "mid"],
+  534: ["Meadow-Autumn Fade 4/6 [C]", "terrain", 1, 0, "mid"],
+  535: ["Meadow-Autumn Fade 4/6 [D]", "terrain", 1, 0, "mid"],
+  536: ["Meadow-Autumn Fade 5/6 [A]", "terrain", 1, 0, "mid"],
+  537: ["Meadow-Autumn Fade 5/6 [B]", "terrain", 1, 0, "mid"],
+  538: ["Meadow-Autumn Fade 5/6 [C]", "terrain", 1, 0, "mid"],
+  539: ["Meadow-Autumn Fade 5/6 [D]", "terrain", 1, 0, "mid"],
+  540: ["Meadow-Basalt Fade 1/6 [A]", "terrain", 1, 0, "mid"],
+  541: ["Meadow-Basalt Fade 1/6 [B]", "terrain", 1, 0, "mid"],
+  542: ["Meadow-Basalt Fade 1/6 [C]", "terrain", 1, 0, "mid"],
+  543: ["Meadow-Basalt Fade 1/6 [D]", "terrain", 1, 0, "mid"],
+  544: ["Meadow-Basalt Fade 2/6 [A]", "terrain", 1, 0, "mid"],
+  545: ["Meadow-Basalt Fade 2/6 [B]", "terrain", 1, 0, "mid"],
+  546: ["Meadow-Basalt Fade 2/6 [C]", "terrain", 1, 0, "mid"],
+  547: ["Meadow-Basalt Fade 2/6 [D]", "terrain", 1, 0, "mid"],
+  548: ["Meadow-Basalt Fade 3/6 [A]", "terrain", 1, 0, "mid"],
+  549: ["Meadow-Basalt Fade 3/6 [B]", "terrain", 1, 0, "mid"],
+  550: ["Meadow-Basalt Fade 3/6 [C]", "terrain", 1, 0, "mid"],
+  551: ["Meadow-Basalt Fade 3/6 [D]", "terrain", 1, 0, "mid"],
+  552: ["Meadow-Basalt Fade 4/6 [A]", "terrain", 1, 0, "mid"],
+  553: ["Meadow-Basalt Fade 4/6 [B]", "terrain", 1, 0, "mid"],
+  554: ["Meadow-Basalt Fade 4/6 [C]", "terrain", 1, 0, "mid"],
+  555: ["Meadow-Basalt Fade 4/6 [D]", "terrain", 1, 0, "mid"],
+  556: ["Meadow-Basalt Fade 5/6 [A]", "terrain", 1, 0, "mid"],
+  557: ["Meadow-Basalt Fade 5/6 [B]", "terrain", 1, 0, "mid"],
+  558: ["Meadow-Basalt Fade 5/6 [C]", "terrain", 1, 0, "mid"],
+  559: ["Meadow-Basalt Fade 5/6 [D]", "terrain", 1, 0, "mid"],
+  560: ["Ash-Autumn Fade 1/6 [A]", "terrain", 1, 0, "mid"],
+  561: ["Ash-Autumn Fade 1/6 [B]", "terrain", 1, 0, "mid"],
+  562: ["Ash-Autumn Fade 1/6 [C]", "terrain", 1, 0, "mid"],
+  563: ["Ash-Autumn Fade 1/6 [D]", "terrain", 1, 0, "mid"],
+  564: ["Ash-Autumn Fade 2/6 [A]", "terrain", 1, 0, "mid"],
+  565: ["Ash-Autumn Fade 2/6 [B]", "terrain", 1, 0, "mid"],
+  566: ["Ash-Autumn Fade 2/6 [C]", "terrain", 1, 0, "mid"],
+  567: ["Ash-Autumn Fade 2/6 [D]", "terrain", 1, 0, "mid"],
+  568: ["Ash-Autumn Fade 3/6 [A]", "terrain", 1, 0, "mid"],
+  569: ["Ash-Autumn Fade 3/6 [B]", "terrain", 1, 0, "mid"],
+  570: ["Ash-Autumn Fade 3/6 [C]", "terrain", 1, 0, "mid"],
+  571: ["Ash-Autumn Fade 3/6 [D]", "terrain", 1, 0, "mid"],
+  572: ["Ash-Autumn Fade 4/6 [A]", "terrain", 1, 0, "mid"],
+  573: ["Ash-Autumn Fade 4/6 [B]", "terrain", 1, 0, "mid"],
+  574: ["Ash-Autumn Fade 4/6 [C]", "terrain", 1, 0, "mid"],
+  575: ["Ash-Autumn Fade 4/6 [D]", "terrain", 1, 0, "mid"],
+  576: ["Ash-Autumn Fade 5/6 [A]", "terrain", 1, 0, "mid"],
+  577: ["Ash-Autumn Fade 5/6 [B]", "terrain", 1, 0, "mid"],
+  578: ["Ash-Autumn Fade 5/6 [C]", "terrain", 1, 0, "mid"],
+  579: ["Ash-Autumn Fade 5/6 [D]", "terrain", 1, 0, "mid"],
+  580: ["Ash-Basalt Fade 1/4", "terrain", 1, 0, "mid"],
+  581: ["Ash-Basalt Fade 2/4", "terrain", 1, 0, "mid"],
+  582: ["Ash-Basalt Fade 3/4", "terrain", 1, 0, "mid"],
+  583: ["Autumn-Basalt Fade 1/4", "terrain", 1, 0, "mid"],
+  584: ["Autumn-Basalt Fade 2/4", "terrain", 1, 0, "mid"],
+  585: ["Autumn-Basalt Fade 3/4", "terrain", 1, 0, "mid"],
+  586: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  587: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  588: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  589: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  590: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  591: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  592: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  593: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  594: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  595: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  596: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  597: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  598: ["Spare Terrain Slot", "terrain", 1, 0, "mid"],
+  599: ["Spare Terrain Slot", "terrain", 1, 0, "mid"]
 };
 
 const TILE_REGISTRY_500 = build500TileRegistry();
@@ -3154,8 +3263,8 @@ const TILE_REGISTRY_500 = build500TileRegistry();
  * ============================================================================
  */
 const processedSprites = {}; // entityId -> { canvas, dataUrl, isWalkSheet }
-const tileCanvases256 = new Array(500).fill(null); // 256x256 Canvas per tile 0..499
-const tileThumbUrls = new Array(500).fill("");
+const tileCanvases256 = new Array(600).fill(null); // 256x256 Canvas per tile 0..599
+const tileThumbUrls = new Array(600).fill("");
 const hueCache = {};
 const loadedSheetSources = {}; // rangeKey -> rawDataUrl
 
@@ -3285,7 +3394,7 @@ function sliceAndNormalizeTileSheet(imgElement, rangeKey) {
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const tileIdx = startIdx + r * cols + c;
-      if (tileIdx >= 500) break;
+      if (tileIdx >= 600) break;
 
       const rawCell = document.createElement("canvas");
       rawCell.width = 256;
@@ -3670,7 +3779,7 @@ function initAllFallbacks() {
   });
 
   // Initialize all 500 procedural 256x256 tile fallbacks
-  for (let i = 0; i < 500; i++) {
+  for (let i = 0; i < 600; i++) {
     if (!tileCanvases256[i]) {
       const c = buildProceduralTile256(i);
       tileCanvases256[i] = c;
@@ -7846,7 +7955,7 @@ let studioTileRange = "0-99";
 let studioTileSearch = "";
 
 const STUDIO_CATEGORIES = [
-  { id: "tiles_500", label: "500-Tile Sheets (0–499)" },
+  { id: "tiles_500", label: "600-Tile Sheets (0–599)" },
   { id: "leads", label: "Leads (2)", items: LEADS_DATA },
   { id: "npcs", label: "NPCs", items: NPCS_DATA },
   { id: "villagers", label: "Villager Sprites (shared, 8)", items: AMBIENT_SPRITES },
@@ -8112,7 +8221,7 @@ function exportStandalonePlayerHTML() {
   }
 
   const bakedTilesPayload = {};
-  for (let i = 0; i < 500; i++) {
+  for (let i = 0; i < 600; i++) {
     const rng = SHEET_RANGES[Math.floor(i / 100)];
     if (loadedSheetSources[rng] && tileThumbUrls[i]) {
       bakedTilesPayload[i] = tileThumbUrls[i];
