@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "exportedAt": "2026-12-20T20:41:32.103Z",
+  "exportedAt": "2026-12-20T21:05:06.546Z",
   "chromaKeyStripped": true,
   "tileSize": 256,
   "sheets": {
@@ -8,7 +8,8 @@
     "100-199": "assets/sheets/sheet_100-199.png",
     "200-299": "assets/sheets/sheet_200-299.png",
     "300-399": "assets/sheets/sheet_300-399.png",
-    "400-499": "assets/sheets/sheet_400-499.png"
+    "400-499": "assets/sheets/sheet_400-499.png",
+    "500-599": "assets/sheets/sheet_500-599.png"
   },
   "atlases": {
     "monsters": "assets/sheets/monsters_atlas.png",
