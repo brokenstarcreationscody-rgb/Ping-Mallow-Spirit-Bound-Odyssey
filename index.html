@@ -525,7 +525,8 @@ async function collectPackedAssetFiles(onlyCustom = false) {
 
   const charGroups = [
     ...(typeof LEADS_DATA !== "undefined" ? LEADS_DATA : []),
-    ...(typeof NPCS_DATA !== "undefined" ? NPCS_DATA : [])
+    ...(typeof NPCS_DATA !== "undefined" ? NPCS_DATA : []),
+    ...(typeof AMBIENT_SPRITES !== "undefined" ? AMBIENT_SPRITES : [])
   ];
   const seenCharIds = new Set();
   for (const entry of charGroups) {
@@ -779,71 +780,130 @@ const NPCS_DATA = [
   { id: "prism", name: "Prism", species: "Hue & Encounter Guide", town: "Havenbrook", role: "Hue & Encounter Guide", title: "Hue & Encounter Guide", x: 14, y: 11, color: "#b794f4", spriteId: "prism", service: "guide", dialogue: ["Rare hue-shifted monsters shimmer with unusual colors—and collectors pay handsomely for them!"], greeting: "Rare hue-shifted monsters shimmer with unusual colors—and collectors pay handsomely for them!" },
   { id: "puddles", name: "Puddles", species: "Coin & Oddity Buddy", town: "Havenbrook", role: "Coin & Oddity Buddy", title: "Coin & Oddity Buddy", x: 19, y: 11, color: "#4fd1c5", spriteId: "puddles", service: "oddities", dialogue: ["Bring me monster drops—Bones, Ectoplasm, Ooze Cores—and I'll pay top coin!"], greeting: "Bring me monster drops—Bones, Ectoplasm, Ooze Cores—and I'll pay top coin!" },
   { id: "guildmaster", name: "Guildmaster", species: "Monster Collector Guild", town: "Havenbrook", role: "Monster Collector Guild", title: "Monster Collector Guild", x: 17, y: 11, color: "#fbb6ce", spriteId: "guildmaster", service: "collector", dialogue: ["Bring me bound monsters from the wild—especially rare hue-shifted ones—and I'll pay top Gold!"], greeting: "Bring me bound monsters from the wild—especially rare hue-shifted ones—and I'll pay top Gold!" },
-  { id: "cutter", name: "Cutter", species: "Quest", town: "Havenbrook", role: "Quest", title: "Quest", x: 6, y: 8, color: "#90cdf4", spriteId: "cutter", dialogue: ["You two look like you've walked through bad roads and kept swinging. Make the rounds in Havenbrook first so folks know who's watching their backs."], greeting: "You two look like you've walked through bad roads and kept swinging. Make the rounds in Havenbrook first so folks know who's watching their backs." },
-  { id: "npc_slot_23", name: "NPC Slot 23", species: "Quest", town: "Havenbrook", role: "Quest", title: "Quest", x: 14, y: 7, color: "#81e6d9", spriteId: "npc_slot_23", dialogue: ["Unassigned quest NPC slot #23 in Havenbrook."], greeting: "Unassigned quest NPC slot #23 in Havenbrook." },
-  { id: "npc_slot_35", name: "NPC Slot 35", species: "Quest", town: "Havenbrook", role: "Quest", title: "Quest", x: 8, y: 12, color: "#81e6d9", spriteId: "npc_slot_35", dialogue: ["Unassigned quest NPC slot #35 in Havenbrook."], greeting: "Unassigned quest NPC slot #35 in Havenbrook." },
+  { id: "cutter", name: "Cutter", species: "Quest", town: "Havenbrook", role: "Quest", title: "Quest", x: 6, y: 8, color: "#90cdf4", spriteId: "cutter", roamRadius: 3, dialogue: ["You two look like you've walked through bad roads and kept swinging. Make the rounds in Havenbrook first so folks know who's watching their backs."], greeting: "You two look like you've walked through bad roads and kept swinging. Make the rounds in Havenbrook first so folks know who's watching their backs." },
+  { id: "npc_slot_23", name: "Wick", species: "Lamp Trimmer", town: "Havenbrook", role: "Lamp Trimmer", title: "Lamp Trimmer", x: 14, y: 7, color: "#81e6d9", spriteId: "npc_slot_23", dialogue: ["Somebody has to keep the fountain lamps trimmed. The oil's fine—it's the light that keeps going out."], greeting: "Somebody has to keep the fountain lamps trimmed. The oil's fine—it's the light that keeps going out." },
+  { id: "npc_slot_35", name: "Bristle", species: "Hunter's Tips", town: "Havenbrook", role: "Hunter's Tips", title: "Hunter's Tips", x: 8, y: 12, color: "#81e6d9", spriteId: "npc_slot_35", rotateDialogue: true, dialogue: ["Snare Traps work best on a monster that's already hurting. Soften it up first, then throw.", "A Flash Bomb stuns a monster for a couple of turns—and a stunned monster is much easier to bind.", "Bound monsters are lost for good if they fall in battle. Only Ping and Mallow get back up, so think twice before sending a bound ally in first.", "Spirit Jars are permanent. Jar a monster and it's strictly Guild coin—there's no taking it back out.", "A Reliquary Binding Seal makes a bound monster permanent, so a knock-out can't take it from you. Osric, Astrid, or Malakor can forge one if you bring a sovereign's core.", "A Scent Lure draws monsters in and doubles your odds of a rare hue. Prism can tell you what a shimmer is worth."], greeting: "Snare Traps work best on a monster that's already hurting. Soften it up first, then throw." },
 
   // --- Briarwood Hollow ---
   { id: "fern", name: "Fern", species: "Potions & Elixirs", town: "Briarwood Hollow", role: "Potions & Elixirs", title: "Potions & Elixirs", x: 11, y: 45, color: "#48bb78", spriteId: "bramble", shopCategory: "potions", dialogue: ["The glowing caps of Briarwood Hollow brew potent restorative elixirs.", "Could you gather 2 Ooze Cores from the marshland creatures for my spore broth?"], greeting: "The glowing caps of Briarwood Hollow brew potent restorative elixirs." },
   { id: "thornton", name: "Thornton", species: "Healer", town: "Briarwood Hollow", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 18, y: 46, color: "#b7791f", spriteId: "tusker", service: "healer", dialogue: ["Keep to the lantern posts when mist rolls through Briarwood.", "Sit by my cedar hearth—I'll patch your team right up."], greeting: "Sit by my cedar hearth—I'll patch your team right up." },
-  { id: "npc_slot_19", name: "NPC Slot 19", species: "Quest", town: "Briarwood Hollow", role: "Quest", title: "Quest", x: 13, y: 48, color: "#9ae6b4", spriteId: "npc_slot_19", dialogue: ["Unassigned quest NPC slot #19 in Briarwood Hollow."], greeting: "Unassigned quest NPC slot #19 in Briarwood Hollow." },
-  { id: "npc_slot_24", name: "NPC Slot 24", species: "Quest", town: "Briarwood Hollow", role: "Quest", title: "Quest", x: 15, y: 47, color: "#faf089", spriteId: "npc_slot_24", dialogue: ["Unassigned quest NPC slot #24 in Briarwood Hollow."], greeting: "Unassigned quest NPC slot #24 in Briarwood Hollow." },
+  { id: "npc_slot_19", name: "Hazel", species: "Quest", town: "Briarwood Hollow", role: "Grove Warden", title: "Grove Warden", x: 13, y: 48, color: "#9ae6b4", spriteId: "npc_slot_19", dialogue: ["The caps in the deep grove have been glowing wrong lately. Watch your step past the old Warden stones."], greeting: "The caps in the deep grove have been glowing wrong lately. Watch your step past the old Warden stones." },
+  { id: "npc_slot_24", name: "Elder Mycelium", species: "Boss", town: "Briarwood Hollow", role: "Grove Boss", title: "Boss", x: 15, y: 47, color: "#faf089", spriteId: "npc_slot_24", bossId: "elder_mycelium", isBossNpc: true, dialogue: ["The caps hum. The roots remember every footstep. Stay a while—everyone does."], greeting: "The caps hum. The roots remember every footstep. Stay a while—everyone does." },
   { id: "osric", name: "Osric", species: "Relic Crafter", town: "Briarwood Hollow", role: "Relic Crafter", title: "Relic Crafter", x: 17, y: 49, color: "#f6e05e", spriteId: "osric", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["Bring me sovereign cores, charms, and spirit jars—I can fuse them into relics that hold a monster's bond."], greeting: "Bring me sovereign cores, charms, and spirit jars—I can fuse them into relics that hold a monster's bond." },
 
   // --- Suncrest Shore ---
   { id: "marina", name: "Marina", species: "Food & Provisions", town: "Suncrest Shore", role: "Food & Provisions", title: "Food & Provisions", x: 45, y: 46, color: "#38b2ac", spriteId: "pippin", shopCategory: "food", dialogue: ["Fresh sea-salt skewers and harbor rations straight off the pier!", "If you're exploring Suncrest Shore, clear out 3 coastal monsters menacing our docks."], greeting: "Fresh sea-salt skewers and harbor rations straight off the pier!" },
   { id: "coral", name: "Coral", species: "Coin & Oddity Buddy", town: "Suncrest Shore", role: "Coin & Oddity Buddy", title: "Coin & Oddity Buddy", x: 52, y: 46, color: "#f687b3", spriteId: "puddles", service: "oddities", dialogue: ["Shiny shells, monster fangs, and sea-glass! Trade your monster drops here."], greeting: "Shiny shells, monster fangs, and sea-glass! Trade your monster drops here." },
   { id: "gulliver", name: "Gulliver", species: "Hue & Encounter Guide", town: "Suncrest Shore", role: "Hue & Encounter Guide", title: "Hue & Encounter Guide", x: 48, y: 51, color: "#63b3ed", spriteId: "prism", service: "guide", dialogue: ["From Suncrest Shore you can follow the eastern boardwalk straight up toward Ashspire Crag!"], greeting: "From Suncrest Shore you can follow the eastern boardwalk straight up toward Ashspire Crag!" },
-  { id: "npc_slot_20", name: "NPC Slot 20", species: "Quest", town: "Suncrest Shore", role: "Quest", title: "Quest", x: 47, y: 49, color: "#fbd38d", spriteId: "npc_slot_20", dialogue: ["Unassigned quest NPC slot #20 in Suncrest Shore."], greeting: "Unassigned quest NPC slot #20 in Suncrest Shore." },
-  { id: "npc_slot_37", name: "NPC Slot 37", species: "Quest", town: "Suncrest Shore", role: "Quest", title: "Quest", x: 50, y: 50, color: "#90cdf4", spriteId: "npc_slot_37", dialogue: ["Unassigned quest NPC slot #37 in Suncrest Shore."], greeting: "Unassigned quest NPC slot #37 in Suncrest Shore." },
+  { id: "npc_slot_20", name: "Dory", species: "Healer", town: "Suncrest Shore", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 47, y: 49, color: "#fbd38d", spriteId: "npc_slot_20", service: "healer", dialogue: ["Salt air, a hot kettle and a clean cot. Nobody leaves my dock-house limping."], greeting: "Salt air, a hot kettle and a clean cot. Nobody leaves my dock-house limping." },
+  { id: "npc_slot_37", name: "Pike", species: "Hunting Gear & Traps", town: "Suncrest Shore", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 50, y: 50, color: "#90cdf4", spriteId: "npc_slot_37", shopCategory: "hunting", dialogue: ["Nets, snares and whetstones off the boardwalk. If it can swim, crawl, or float, I've got something to catch it with."], greeting: "Nets, snares and whetstones off the boardwalk. If it can swim, crawl, or float, I've got something to catch it with." },
+  { id: "tidebreaker_kracken", name: "Tidebreaker Kracken", species: "Boss", town: "Suncrest Shore", role: "Harbor Boss", title: "Boss", x: 56, y: 50, color: "#4fd1c5", spriteId: "tidebreaker_kracken", bossId: "tidebreaker_kracken", isBossNpc: true, dialogue: ["The tide takes what the lamps cannot hold. Come closer—it is colder under the pier."], greeting: "The tide takes what the lamps cannot hold. Come closer—it is colder under the pier." },
 
   // --- Duskhollow ---
   { id: "vesper", name: "Vesper", species: "Demon-Warding Supplies", town: "Duskhollow", role: "Demon-Warding Supplies", title: "Demon-Warding Supplies", x: 65, y: 12, color: "#9f7aea", spriteId: "barnaby", shopCategory: "warding", dialogue: ["Duskhollow stands on the edge of the Blightfen tombs.", "Barnaby sent word you might come. Help banish 3 high-tier spirits in Blightfen!"], greeting: "Duskhollow stands on the edge of the Blightfen tombs." },
   { id: "mordecai", name: "Mordecai", species: "Healer", town: "Duskhollow", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 73, y: 12, color: "#a0aec0", spriteId: "tusker", service: "healer", dialogue: ["Even in the gloom of Duskhollow, our sanctuary brazier restores weary spirits."], greeting: "Even in the gloom of Duskhollow, our sanctuary brazier restores weary spirits." },
   { id: "maren", name: "Maren", species: "Quest", town: "Duskhollow", role: "Gravekeeper", title: "Gravekeeper", x: 69, y: 14, color: "#d6bcfa", spriteId: "maren", dialogue: ["Folks from Duskhollow have been going missing every time someone wanders near the fenced graveyard.", "If you two are heading down into that crypt, keep your guards up."], greeting: "Careful near the graveyard—people who go looking around the tombs don't always come back." },
   { id: "reliquary_sovereign", name: "Reliquary Sovereign", species: "Boss", town: "Duskhollow", role: "Crypt Boss", title: "Boss", x: 72, y: 16, color: "#f56565", spriteId: "reliquary_sovereign", bossId: "reliquary_sovereign", isBossNpc: true, dialogue: ["The bones in this crypt keep their own counsel. Leave before you join them."], greeting: "The bones in this crypt keep their own counsel. Leave before you join them." },
+  { id: "vespers_hexlord", name: "Vesper's Hexlord", species: "Boss", town: "Duskhollow", role: "Hexlord Boss", title: "Boss", x: 62, y: 15, color: "#b794f4", spriteId: "vespers_hexlord", bossId: "vespers_hexlord", isBossNpc: true, dialogue: ["Salt is only a sentence somebody forgot to finish. Let me finish it for you."], greeting: "Salt is only a sentence somebody forgot to finish. Let me finish it for you." },
 
   // --- Ashspire Crag ---
   { id: "cinder", name: "Cinder", species: "Hunting Gear & Traps", town: "Ashspire Crag", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 78, y: 41, color: "#ed8936", spriteId: "fizz", shopCategory: "hunting", dialogue: ["Welcome to Ashspire Crag! My whetstones and traps are tempered in volcanic ash.", "Defeat 4 crag monsters and bring Cinder Ash to prove your mettle!"], greeting: "Welcome to Ashspire Crag! My whetstones and traps are tempered in volcanic ash." },
   { id: "basalt", name: "Basalt", species: "Healer", town: "Ashspire Crag", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 84, y: 42, color: "#e2e8f0", spriteId: "tusker", service: "healer", dialogue: ["The high crags test every spirit-binder. Rest here and restore your strength."], greeting: "The high crags test every spirit-binder. Rest here and restore your strength." },
-  { id: "npc_slot_22", name: "NPC Slot 22", species: "Quest", town: "Ashspire Crag", role: "Quest", title: "Quest", x: 81, y: 43, color: "#feb2b2", spriteId: "npc_slot_22", dialogue: ["Unassigned quest NPC slot #22 in Ashspire Crag."], greeting: "Unassigned quest NPC slot #22 in Ashspire Crag." },
-  { id: "npc_slot_39", name: "NPC Slot 39", species: "Quest", town: "Ashspire Crag", role: "Quest", title: "Quest", x: 84, y: 45, color: "#feb2b2", spriteId: "npc_slot_39", dialogue: ["Unassigned quest NPC slot #39 in Ashspire Crag."], greeting: "Unassigned quest NPC slot #39 in Ashspire Crag." },
+  { id: "npc_slot_22", name: "Kettle", species: "Food & Provisions", town: "Ashspire Crag", role: "Food & Provisions", title: "Food & Provisions", x: 81, y: 43, color: "#feb2b2", spriteId: "npc_slot_22", shopCategory: "food", dialogue: ["Forge-hall stew, thick enough to stand a spoon in. Cinder won't touch the anvil without a bowl first."], greeting: "Forge-hall stew, thick enough to stand a spoon in. Cinder won't touch the anvil without a bowl first." },
+  { id: "npc_slot_39", name: "Garnet", species: "Potions & Elixirs", town: "Ashspire Crag", role: "Potions & Elixirs", title: "Potions & Elixirs", x: 84, y: 45, color: "#feb2b2", spriteId: "npc_slot_39", shopCategory: "potions", dialogue: ["Ember tonics steeped over basalt. They taste like a campfire and work like a miracle."], greeting: "Ember tonics steeped over basalt. They taste like a campfire and work like a miracle." },
+  { id: "caldera_ironclad", name: "Caldera Ironclad", species: "Boss", town: "Ashspire Crag", role: "Forge Boss", title: "Boss", x: 88, y: 43, color: "#f56565", spriteId: "caldera_ironclad", bossId: "caldera_ironclad", isBossNpc: true, dialogue: ["The mountain's heartbeat is mine now. Take your hammers and go before I take them too."], greeting: "The mountain's heartbeat is mine now. Take your hammers and go before I take them too." },
 
   // --- Frostpine Ridge ---
   { id: "frost_warden", name: "Boreas", species: "Food & Provisions", town: "Frostpine Ridge", role: "Food & Provisions", title: "Food & Provisions", x: 125, y: 11, color: "#90cdf4", spriteId: "pippin", shopCategory: "food", dialogue: ["Cold mountain air builds an appetite. Grab hot rations before heading out!"], greeting: "Cold mountain air builds an appetite. Grab hot rations before heading out!" },
   { id: "frost_healer", name: "Juniper", species: "Healer", town: "Frostpine Ridge", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 131, y: 12, color: "#68d391", spriteId: "tusker", service: "healer", dialogue: ["Warm yourself by the pine embers—Ping, Mallow, and your team can rest here anytime."], greeting: "Warm yourself by the pine embers—Ping, Mallow, and your team can rest here anytime." },
-  { id: "npc_slot_25", name: "NPC Slot 25", species: "Quest", town: "Frostpine Ridge", role: "Quest", title: "Quest", x: 123, y: 14, color: "#90cdf4", spriteId: "npc_slot_25", dialogue: ["Unassigned quest NPC slot #25 in Frostpine Ridge."], greeting: "Unassigned quest NPC slot #25 in Frostpine Ridge." },
-  { id: "npc_slot_26", name: "NPC Slot 26", species: "Quest", town: "Frostpine Ridge", role: "Quest", title: "Quest", x: 130, y: 15, color: "#bee3f8", spriteId: "npc_slot_26", dialogue: ["Unassigned quest NPC slot #26 in Frostpine Ridge."], greeting: "Unassigned quest NPC slot #26 in Frostpine Ridge." },
+  { id: "npc_slot_25", name: "Spruce", species: "Potions & Elixirs", town: "Frostpine Ridge", role: "Potions & Elixirs", title: "Potions & Elixirs", x: 123, y: 14, color: "#90cdf4", spriteId: "npc_slot_25", shopCategory: "potions", dialogue: ["Pine-resin tonics, tapped before the first frost. They warm you from the paws out."], greeting: "Pine-resin tonics, tapped before the first frost. They warm you from the paws out." },
+  { id: "npc_slot_26", name: "Sable", species: "Coin & Oddity Buddy", town: "Frostpine Ridge", role: "Coin & Oddity Buddy", title: "Coin & Oddity Buddy", x: 130, y: 15, color: "#bee3f8", spriteId: "npc_slot_26", service: "oddities", dialogue: ["Pelts, fangs, frost-glass—if a monster dropped it, I'll weigh it and pay fair."], greeting: "Pelts, fangs, frost-glass—if a monster dropped it, I'll weigh it and pay fair." },
   { id: "astrid", name: "Astrid", species: "Relic Crafter", town: "Frostpine Ridge", role: "Relic Crafter", title: "Relic Crafter", x: 134, y: 14, color: "#bee3f8", spriteId: "astrid", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["Frost tempers metal, and sovereign cores hold oaths. Step up if you have relics to forge."], greeting: "Frost tempers metal, and sovereign cores hold oaths. Step up if you have relics to forge." },
 
   // --- Thornwick Crossing ---
   { id: "thorn_trader", name: "Rowan", species: "Hunting Gear & Traps", town: "Thornwick Crossing", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 123, y: 50, color: "#f6ad55", spriteId: "fizz", shopCategory: "hunting", dialogue: ["Traps, lures, and whetstones—all stocked for travelers crossing the eastern roads."], greeting: "Traps, lures, and whetstones—all stocked for travelers crossing the eastern roads." },
   { id: "thorn_curio", name: "Pippa", species: "Coin & Oddity Buddy", town: "Thornwick Crossing", role: "Coin & Oddity Buddy", title: "Coin & Oddity Buddy", x: 130, y: 51, color: "#4fd1c5", spriteId: "puddles", service: "oddities", dialogue: ["Hauling extra monster drops from the ridges or coast? I'll trade you coin for them!"], greeting: "Hauling extra monster drops from the ridges or coast? I'll trade you coin for them!" },
-  { id: "npc_slot_27", name: "NPC Slot 27", species: "Quest", town: "Thornwick Crossing", role: "Quest", title: "Quest", x: 121, y: 52, color: "#9ae6b4", spriteId: "npc_slot_27", dialogue: ["Unassigned quest NPC slot #27 in Thornwick Crossing."], greeting: "Unassigned quest NPC slot #27 in Thornwick Crossing." },
-  { id: "npc_slot_28", name: "NPC Slot 28", species: "Quest", town: "Thornwick Crossing", role: "Quest", title: "Quest", x: 133, y: 53, color: "#c6f6d5", spriteId: "npc_slot_28", dialogue: ["Unassigned quest NPC slot #28 in Thornwick Crossing."], greeting: "Unassigned quest NPC slot #28 in Thornwick Crossing." },
-  { id: "npc_slot_41", name: "NPC Slot 41", species: "Quest", town: "Thornwick Crossing", role: "Quest", title: "Quest", x: 124, y: 55, color: "#c6f6d5", spriteId: "npc_slot_41", dialogue: ["Unassigned quest NPC slot #41 in Thornwick Crossing."], greeting: "Unassigned quest NPC slot #41 in Thornwick Crossing." },
+  { id: "npc_slot_27", name: "Dobbin", species: "Food & Provisions", town: "Thornwick Crossing", role: "Food & Provisions", title: "Food & Provisions", x: 121, y: 52, color: "#9ae6b4", spriteId: "npc_slot_27", shopCategory: "food", dialogue: ["Caravan rations, packed to survive a week of mud. Eat before you cross, friend."], greeting: "Caravan rations, packed to survive a week of mud. Eat before you cross, friend." },
+  { id: "npc_slot_28", name: "Wren", species: "Healer", town: "Thornwick Crossing", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 133, y: 53, color: "#c6f6d5", spriteId: "npc_slot_28", service: "healer", dialogue: ["Crossroads inn, spare cots, and a kettle that's never gone cold. Sit—I'll patch up the whole party."], greeting: "Crossroads inn, spare cots, and a kettle that's never gone cold. Sit—I'll patch up the whole party." },
+  { id: "npc_slot_41", name: "Tamsin", species: "Demon-Warding Supplies", town: "Thornwick Crossing", role: "Demon-Warding Supplies", title: "Demon-Warding Supplies", x: 124, y: 55, color: "#c6f6d5", spriteId: "npc_slot_41", shopCategory: "warding", dialogue: ["Every caravan that rolls through carries a bag of my salt. It wards the wagons and it wards the camp."], greeting: "Every caravan that rolls through carries a bag of my salt. It wards the wagons and it wards the camp." },
 
   // --- Mirefen Hollow ---
   { id: "mire_alchemist", name: "Sedge", species: "Potions & Elixirs", town: "Mirefen Hollow", role: "Potions & Elixirs", title: "Potions & Elixirs", x: 11, y: 82, color: "#48bb78", spriteId: "bramble", shopCategory: "potions", dialogue: ["Don't step off the raised paths in Mirefen without tonics and antidotes."], greeting: "Don't step off the raised paths in Mirefen without tonics and antidotes." },
   { id: "mire_guide", name: "Toby", species: "Hue & Encounter Guide", town: "Mirefen Hollow", role: "Hue & Encounter Guide", title: "Hue & Encounter Guide", x: 17, y: 83, color: "#b794f4", spriteId: "prism", service: "guide", dialogue: ["Rare hue-shifted spirits sometimes drift through the bog mist—keep an eye out!"], greeting: "Rare hue-shifted spirits sometimes drift through the bog mist—keep an eye out!" },
-  { id: "npc_slot_29", name: "NPC Slot 29", species: "Quest", town: "Mirefen Hollow", role: "Quest", title: "Quest", x: 8, y: 85, color: "#d6bcfa", spriteId: "npc_slot_29", dialogue: ["Unassigned quest NPC slot #29 in Mirefen Hollow."], greeting: "Unassigned quest NPC slot #29 in Mirefen Hollow." },
-  { id: "npc_slot_30", name: "NPC Slot 30", species: "Quest", town: "Mirefen Hollow", role: "Quest", title: "Quest", x: 15, y: 87, color: "#e9d8fd", spriteId: "npc_slot_30", dialogue: ["Unassigned quest NPC slot #30 in Mirefen Hollow."], greeting: "Unassigned quest NPC slot #30 in Mirefen Hollow." },
-  { id: "npc_slot_42", name: "NPC Slot 42", species: "Quest", town: "Mirefen Hollow", role: "Quest", title: "Quest", x: 20, y: 85, color: "#e9d8fd", spriteId: "npc_slot_42", dialogue: ["Unassigned quest NPC slot #42 in Mirefen Hollow."], greeting: "Unassigned quest NPC slot #42 in Mirefen Hollow." },
+  { id: "npc_slot_29", name: "Moss", species: "Healer", town: "Mirefen Hollow", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 8, y: 85, color: "#d6bcfa", spriteId: "npc_slot_29", service: "healer", dialogue: ["Stilt-house sickroom. Mind the damp—it gets into everything but the bandages."], greeting: "Stilt-house sickroom. Mind the damp—it gets into everything but the bandages." },
+  { id: "npc_slot_30", name: "Tuck", species: "Food & Provisions", town: "Mirefen Hollow", role: "Food & Provisions", title: "Food & Provisions", x: 15, y: 87, color: "#e9d8fd", spriteId: "npc_slot_30", shopCategory: "food", dialogue: ["Smoked eel, reed-bread and bog-berry jam. Better than it sounds, I promise."], greeting: "Smoked eel, reed-bread and bog-berry jam. Better than it sounds, I promise." },
+  { id: "npc_slot_42", name: "Heron", species: "Hunting Gear & Traps", town: "Mirefen Hollow", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 20, y: 85, color: "#e9d8fd", spriteId: "npc_slot_42", shopCategory: "hunting", dialogue: ["Snares woven from marsh-reed: light, quiet, and they hold. Come see."], greeting: "Snares woven from marsh-reed: light, quiet, and they hold. Come see." },
 
   // --- Sunspire Terrace ---
   { id: "sun_warder", name: "Solis", species: "Demon-Warding Supplies", town: "Sunspire Terrace", role: "Demon-Warding Supplies", title: "Demon-Warding Supplies", x: 65, y: 83, color: "#fbd38d", spriteId: "barnaby", shopCategory: "warding", dialogue: ["Salt charms and incense keep shadow pests from creeping up the terrace steps."], greeting: "Salt charms and incense keep shadow pests from creeping up the terrace steps." },
   { id: "sun_healer", name: "Clara", species: "Healer", town: "Sunspire Terrace", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 73, y: 84, color: "#edf2f7", spriteId: "tusker", service: "healer", dialogue: ["Take a breather on the terrace—I'll mend your whole party right up."], greeting: "Take a breather on the terrace—I'll mend your whole party right up." },
-  { id: "npc_slot_31", name: "NPC Slot 31", species: "Quest", town: "Sunspire Terrace", role: "Quest", title: "Quest", x: 62, y: 86, color: "#fbd38d", spriteId: "npc_slot_31", dialogue: ["Unassigned quest NPC slot #31 in Sunspire Terrace."], greeting: "Unassigned quest NPC slot #31 in Sunspire Terrace." },
-  { id: "npc_slot_32", name: "NPC Slot 32", species: "Quest", town: "Sunspire Terrace", role: "Quest", title: "Quest", x: 68, y: 87, color: "#feebc8", spriteId: "npc_slot_32", dialogue: ["Unassigned quest NPC slot #32 in Sunspire Terrace."], greeting: "Unassigned quest NPC slot #32 in Sunspire Terrace." },
-  { id: "npc_slot_43", name: "NPC Slot 43", species: "Quest", town: "Sunspire Terrace", role: "Quest", title: "Quest", x: 75, y: 87, color: "#feebc8", spriteId: "npc_slot_43", dialogue: ["Unassigned quest NPC slot #43 in Sunspire Terrace."], greeting: "Unassigned quest NPC slot #43 in Sunspire Terrace." },
+  { id: "npc_slot_31", name: "Marigold", species: "Food & Provisions", town: "Sunspire Terrace", role: "Food & Provisions", title: "Food & Provisions", x: 62, y: 86, color: "#fbd38d", spriteId: "npc_slot_31", shopCategory: "food", dialogue: ["Terrace honey-cakes and sun-dried fruit. Eat on the steps—the view is half the meal."], greeting: "Terrace honey-cakes and sun-dried fruit. Eat on the steps—the view is half the meal." },
+  { id: "npc_slot_32", name: "Brindle", species: "Hunting Gear & Traps", town: "Sunspire Terrace", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 68, y: 87, color: "#feebc8", spriteId: "npc_slot_32", shopCategory: "hunting", dialogue: ["Watchtown rangers buy their traps here. If you're hunting the south reaches, you'll want a good rig."], greeting: "Watchtown rangers buy their traps here. If you're hunting the south reaches, you'll want a good rig." },
+  { id: "npc_slot_43", name: "Nettle", species: "Potions & Elixirs", town: "Sunspire Terrace", role: "Potions & Elixirs", title: "Potions & Elixirs", x: 75, y: 87, color: "#feebc8", spriteId: "npc_slot_43", shopCategory: "potions", dialogue: ["Sharp tonics for sharp days. A little sting means it's working."], greeting: "Sharp tonics for sharp days. A little sting means it's working." },
 
   // --- Cinderfall Bastion ---
   { id: "cinder_smith", name: "Ignis", species: "Hunting Gear & Traps", town: "Cinderfall Bastion", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 124, y: 83, color: "#fc8181", spriteId: "fizz", shopCategory: "hunting", dialogue: ["Only tough hunters make it to Cinderfall Bastion. Need traps or whetstones?"], greeting: "Only tough hunters make it to Cinderfall Bastion. Need traps or whetstones?" },
   { id: "cinder_odd", name: "Vex", species: "Coin & Oddity Buddy", town: "Cinderfall Bastion", role: "Coin & Oddity Buddy", title: "Coin & Oddity Buddy", x: 131, y: 84, color: "#d69e2e", spriteId: "puddles", service: "oddities", dialogue: ["Ash, fangs, cores, or rare trophies—bring them here for a fair payout."], greeting: "Ash, fangs, cores, or rare trophies—bring them here for a fair payout." },
-  { id: "npc_slot_33", name: "NPC Slot 33", species: "Quest", town: "Cinderfall Bastion", role: "Quest", title: "Quest", x: 121, y: 86, color: "#feb2b2", spriteId: "npc_slot_33", dialogue: ["Unassigned quest NPC slot #33 in Cinderfall Bastion."], greeting: "Unassigned quest NPC slot #33 in Cinderfall Bastion." },
-  { id: "npc_slot_34", name: "NPC Slot 34", species: "Quest", town: "Cinderfall Bastion", role: "Quest", title: "Quest", x: 125, y: 87, color: "#fed7d7", spriteId: "npc_slot_34", dialogue: ["Unassigned quest NPC slot #34 in Cinderfall Bastion."], greeting: "Unassigned quest NPC slot #34 in Cinderfall Bastion." },
-  { id: "malakor", name: "Malakor", species: "Relic Crafter", town: "Cinderfall Bastion", role: "Relic Crafter", title: "Relic Crafter", x: 134, y: 85, color: "#fbd38d", spriteId: "malakor", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack."], greeting: "I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack." }
+  { id: "npc_slot_33", name: "Ashby", species: "Healer", town: "Cinderfall Bastion", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 121, y: 86, color: "#feb2b2", spriteId: "npc_slot_33", service: "healer", dialogue: ["The bastion keeps a cot for anyone who walks in alive. Sit down—you can tell me about the rest later."], greeting: "The bastion keeps a cot for anyone who walks in alive. Sit down—you can tell me about the rest later." },
+  { id: "npc_slot_34", name: "Ladle", species: "Food & Provisions", town: "Cinderfall Bastion", role: "Food & Provisions", title: "Food & Provisions", x: 125, y: 87, color: "#fed7d7", spriteId: "npc_slot_34", shopCategory: "food", dialogue: ["Mess-hall rations for hard soldiers. Salt, grease, and enough to carry you across the ember-fields."], greeting: "Mess-hall rations for hard soldiers. Salt, grease, and enough to carry you across the ember-fields." },
+  { id: "malakor", name: "Malakor", species: "Relic Crafter", town: "Cinderfall Bastion", role: "Relic Crafter", title: "Relic Crafter", x: 134, y: 85, color: "#fbd38d", spriteId: "malakor", service: "relic_crafting", shopCategory: "relics", bossCrafting: true, craftCatalog: "RELIC_CRAFT_CATALOG", dialogue: ["I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack."], greeting: "I temper boss cores in bastion slag. Hand over the parts if you want a seal that won't crack." },
+
+  // --- Townsfolk (ambient villagers: they wander their town; sprites are shared by type, tinted with `hue`) ---
+  { id: "amb_pim", name: "Pim", species: "Child", town: "Havenbrook", role: "Townsfolk", title: "Townsfolk", x: 18, y: 7, color: "#f6ad55", spriteId: "villager_child", hue: 35, ambient: true, rotateDialogue: true, dialogue: ["The fountain lamps never go out when Wick is around. He says the trick is a short wick and a lot of patience.", "The Guild keeps jars that glow when something is sealed inside. I'm not allowed to touch them.", "Mama says never follow the causeway lamps after dark. I only followed them once."], greeting: "The fountain lamps never go out when Wick is around. He says the trick is a short wick and a lot of patience." },
+  { id: "amb_hobb", name: "Old Hobb", species: "Retired Hunter", town: "Havenbrook", role: "Townsfolk", title: "Townsfolk", x: 14, y: 11, color: "#a0aec0", spriteId: "villager_elder", hue: 0, ambient: true, rotateDialogue: true, dialogue: ["Thirty years of snares and I still lose a trap to a flash bomb every season. Keep your hands clear of the spring.", "A bound monster goes quiet once it settles. Don't mistake quiet for tame.", "Lamps flickering all down the Reach, folk say. I don't like it."], greeting: "Thirty years of snares and I still lose a trap to a flash bomb every season. Keep your hands clear of the spring." },
+  { id: "amb_tansy", name: "Tansy", species: "Flower Seller", town: "Havenbrook", role: "Townsfolk", title: "Townsfolk", x: 12, y: 15, color: "#d69e2e", spriteId: "villager_merchant", hue: 300, ambient: true, rotateDialogue: true, dialogue: ["Fresh blooms for the fountain! A little colour keeps the dark away.", "Bramble buys my herbs and Pippin buys the rest. Nobody buys the thistles.", "Wildflower meadows are where the odd-coloured monsters turn up, you know."], greeting: "Fresh blooms for the fountain! A little colour keeps the dark away." },
+  { id: "amb_gus", name: "Gus", species: "Guild Courier", town: "Havenbrook", role: "Townsfolk", title: "Townsfolk", x: 9, y: 6, color: "#68d391", spriteId: "villager_traveler", hue: 170, ambient: true, rotateDialogue: true, dialogue: ["Letters for Frostpine, parcels for Cinderfall. Everything passes through Havenbrook first.", "The Guild pays on delivery, and the Guildmaster counts every coin twice.", "Roads are quiet. Too quiet, if you ask me. Good for a courier, worrying for everyone else."], greeting: "Letters for Frostpine, parcels for Cinderfall. Everything passes through Havenbrook first." },
+  { id: "amb_maude", name: "Maude", species: "Town Gossip", town: "Havenbrook", role: "Townsfolk", title: "Townsfolk", x: 15, y: 6, color: "#fc8181", spriteId: "villager_adult", hue: 215, ambient: true, rotateDialogue: true, dialogue: ["Barnaby hasn't left his counter in nine years. Slow and steady, he says.", "Fizz tests every trap before selling it. You can tell by the scorch marks.", "New faces always end up at the Guild sooner or later."], greeting: "Barnaby hasn't left his counter in nine years. Slow and steady, he says." },
+  { id: "amb_moth", name: "Moth", species: "Child", town: "Briarwood Hollow", role: "Townsfolk", title: "Townsfolk", x: 20, y: 46, color: "#f6ad55", spriteId: "villager_child", hue: 90, ambient: true, rotateDialogue: true, dialogue: ["I'm not afraid of the dark. Fern's glowing caps are brighter than any lantern.", "If a cap blinks at you, don't poke it.", "Hazel says the deep grove is no place for children, so I only go to the edge."], greeting: "I'm not afraid of the dark. Fern's glowing caps are brighter than any lantern." },
+  { id: "amb_alder", name: "Alder", species: "Woodcutter", town: "Briarwood Hollow", role: "Townsfolk", title: "Townsfolk", x: 14, y: 52, color: "#b7791f", spriteId: "villager_worker", hue: 120, ambient: true, rotateDialogue: true, dialogue: ["Briarwood oaks fall slowly and grow slower. I only take what the Hollow can spare.", "I heard humming out past the stones last week. Wasn't me. I don't hum.", "A sharp axe is worth two traps, and a dull one is worth a nap."], greeting: "Briarwood oaks fall slowly and grow slower. I only take what the Hollow can spare." },
+  { id: "amb_bracken", name: "Bracken", species: "Mushroom Picker", town: "Briarwood Hollow", role: "Townsfolk", title: "Townsfolk", x: 8, y: 46, color: "#a0aec0", spriteId: "villager_elder", hue: 55, ambient: true, rotateDialogue: true, dialogue: ["Red caps are for the pot, blue caps are for the dark, and white caps are for nobody.", "Mind the toadstools. Some of them bite back.", "The caps grow brightest around the old Warden stones. They always have."], greeting: "Red caps are for the pot, blue caps are for the dark, and white caps are for nobody." },
+  { id: "amb_sorrel", name: "Sorrel", species: "Herb Gatherer", town: "Briarwood Hollow", role: "Townsfolk", title: "Townsfolk", x: 13, y: 39, color: "#b794f4", spriteId: "villager_scholar", hue: 140, ambient: true, rotateDialogue: true, dialogue: ["Thornton's cedar tea cures everything except stubbornness.", "Antidote Vials from Bramble are worth every coin when the marsh creatures come calling.", "Ooze Cores keep for ages. Fern pays well for fresh ones."], greeting: "Thornton's cedar tea cures everything except stubbornness." },
+  { id: "amb_marlin", name: "Marlin", species: "Fisher", town: "Suncrest Shore", role: "Townsfolk", title: "Townsfolk", x: 41, y: 46, color: "#b7791f", spriteId: "villager_worker", hue: 190, ambient: true, rotateDialogue: true, dialogue: ["The tide's going out late again. The old sailors say that's a bad sign.", "I haven't seen a school of silver-fins in weeks. Something is scaring them off the pier.", "Coral buys my shells. Gulliver buys my stories."], greeting: "The tide's going out late again. The old sailors say that's a bad sign." },
+  { id: "amb_skiff", name: "Skiff", species: "Dock Kid", town: "Suncrest Shore", role: "Townsfolk", title: "Townsfolk", x: 55, y: 46, color: "#f6ad55", spriteId: "villager_child", hue: 20, ambient: true, rotateDialogue: true, dialogue: ["I can hold my breath for a whole minute! Almost.", "Marina gives free crumbs to anyone who asks nicely.", "The lamp at the end of the pier keeps going out. I think the sea is blowing on it."], greeting: "I can hold my breath for a whole minute! Almost." },
+  { id: "amb_brine", name: "Brine", species: "Sailor", town: "Suncrest Shore", role: "Townsfolk", title: "Townsfolk", x: 36, y: 47, color: "#68d391", spriteId: "villager_traveler", hue: 230, ambient: true, rotateDialogue: true, dialogue: ["Fourteen ports and I've never seen the coast lights so low.", "Up north the lamps are failing too. A whole shoreline going dark.", "Sea air is good for the lungs and bad for the coin. Spend wisely."], greeting: "Fourteen ports and I've never seen the coast lights so low." },
+  { id: "amb_gull", name: "Gull", species: "Net Mender", town: "Suncrest Shore", role: "Townsfolk", title: "Townsfolk", x: 60, y: 47, color: "#d69e2e", spriteId: "villager_merchant", hue: 75, ambient: true, rotateDialogue: true, dialogue: ["Pike sells nets by the yard and I sell patches by the dozen.", "These nets don't tear on their own. Something has been at them.", "If it can swim, it can be caught. If it can be caught, it can be bound."], greeting: "Pike sells nets by the yard and I sell patches by the dozen." },
+  { id: "amb_hollis", name: "Hollis", species: "Night Watch", town: "Duskhollow", role: "Townsfolk", title: "Townsfolk", x: 68, y: 7, color: "#63b3ed", spriteId: "villager_guard", hue: 250, ambient: true, rotateDialogue: true, dialogue: ["Keep to the lantern light after dusk. The Blightfen doesn't care who you are.", "Vesper's salt-lines are all that stand between the town and the dark. Don't scuff them.", "I walk the wall every night. Lately I hear things walking back."], greeting: "Keep to the lantern light after dusk. The Blightfen doesn't care who you are." },
+  { id: "amb_nell", name: "Nell", species: "Candle Seller", town: "Duskhollow", role: "Townsfolk", title: "Townsfolk", x: 70, y: 17, color: "#d69e2e", spriteId: "villager_merchant", hue: 330, ambient: true, rotateDialogue: true, dialogue: ["Candles, wicks and wax charms. A lit candle is the cheapest ward there is.", "Violet flame, flat and wet? Don't light it, don't look at it, and don't buy it from a stranger.", "Mordecai's brazier burns all night. That's my wax in it."], greeting: "Candles, wicks and wax charms. A lit candle is the cheapest ward there is." },
+  { id: "amb_cobb", name: "Cobb", species: "Gravedigger's Boy", town: "Duskhollow", role: "Townsfolk", title: "Townsfolk", x: 74, y: 13, color: "#f6ad55", spriteId: "villager_child", hue: 160, ambient: true, rotateDialogue: true, dialogue: ["I'm not allowed past the graveyard wall. Not that I want to go.", "People talk about the crypt like it's alive. It's just stones. Probably.", "Maren pays me a coin to polish the headstones."], greeting: "I'm not allowed past the graveyard wall. Not that I want to go." },
+  { id: "amb_dirge", name: "Old Dirge", species: "Mourner", town: "Duskhollow", role: "Townsfolk", title: "Townsfolk", x: 63, y: 14, color: "#a0aec0", spriteId: "villager_elder", hue: 270, ambient: true, rotateDialogue: true, dialogue: ["I've sat with this graveyard for forty winters. It has never been this restless.", "The dead keep their own counsel, child. It's the living who talk too much.", "Missing folk, you say? Look near the fence."], greeting: "I've sat with this graveyard for forty winters. It has never been this restless." },
+  { id: "amb_slate", name: "Slate", species: "Miner", town: "Ashspire Crag", role: "Townsfolk", title: "Townsfolk", x: 78, y: 46, color: "#b7791f", spriteId: "villager_worker", hue: 0, ambient: true, rotateDialogue: true, dialogue: ["Basalt rings when you strike it true. Everything else just clunks.", "Cinder Ash from the vents makes the best whetstones. Ask Cinder.", "The deep shafts are warm. Warmer than they ought to be."], greeting: "Basalt rings when you strike it true. Everything else just clunks." },
+  { id: "amb_pumice", name: "Pumice", species: "Forge Hand", town: "Ashspire Crag", role: "Townsfolk", title: "Townsfolk", x: 75, y: 43, color: "#b7791f", spriteId: "villager_worker", hue: 40, ambient: true, rotateDialogue: true, dialogue: ["Kettle's stew is the only reason the forge crew shows up on time.", "Garnet's tonics taste awful and work wonders.", "Cinder works the bellows by feel. Never needs a glove."], greeting: "Kettle's stew is the only reason the forge crew shows up on time." },
+  { id: "amb_rusk", name: "Rusk", species: "Ore Hauler", town: "Ashspire Crag", role: "Townsfolk", title: "Townsfolk", x: 86, y: 42, color: "#68d391", spriteId: "villager_traveler", hue: 310, ambient: true, rotateDialogue: true, dialogue: ["Haul, stack, haul. The ridge road is longer going down than up.", "Rockfalls on the north trail again. Mind the loose stones.", "The caldera rim has gone cold lately. Odd."], greeting: "Haul, stack, haul. The ridge road is longer going down than up." },
+  { id: "amb_ember", name: "Ember", species: "Forge Apprentice", town: "Ashspire Crag", role: "Townsfolk", title: "Townsfolk", x: 83, y: 45, color: "#f6ad55", spriteId: "villager_child", hue: 10, ambient: true, rotateDialogue: true, dialogue: ["I swung the hammer all by myself yesterday! The nail got hurt.", "Cinder says the forge speaks if you listen. Mine only says 'ow'.", "When I grow up I'm going to bind a monster the size of a house."], greeting: "I swung the hammer all by myself yesterday! The nail got hurt." },
+  { id: "amb_flurry", name: "Flurry", species: "Child", town: "Frostpine Ridge", role: "Townsfolk", title: "Townsfolk", x: 123, y: 12, color: "#f6ad55", spriteId: "villager_child", hue: 200, ambient: true, rotateDialogue: true, dialogue: ["Snow is good for sliding. Mud is good for nothing.", "The pines hum when the wind is right. Spruce says it's resin. I say it's ghosts.", "Boreas gives me a hot roll if I sweep his steps."], greeting: "Snow is good for sliding. Mud is good for nothing." },
+  { id: "amb_larch", name: "Larch", species: "Lumberjack", town: "Frostpine Ridge", role: "Townsfolk", title: "Townsfolk", x: 128, y: 17, color: "#b7791f", spriteId: "villager_worker", hue: 100, ambient: true, rotateDialogue: true, dialogue: ["Frost-pine is dense as iron. It dulls an axe in an afternoon.", "Astrid forges my axe-heads. Nothing else holds an edge up here.", "They say the coast lamps are dying. Up here we just light bigger fires."], greeting: "Frost-pine is dense as iron. It dulls an axe in an afternoon." },
+  { id: "amb_rime", name: "Rime", species: "Trapper", town: "Frostpine Ridge", role: "Townsfolk", title: "Townsfolk", x: 133, y: 12, color: "#68d391", spriteId: "villager_traveler", hue: 180, ambient: true, rotateDialogue: true, dialogue: ["Sable pays fair for pelts, but only clean ones.", "I found tracks in the snow last week that I couldn't name.", "Cold keeps the meat and loosens the tongue. Ask me anything."], greeting: "Sable pays fair for pelts, but only clean ones." },
+  { id: "amb_birch", name: "Birch", species: "Lamp Keeper", town: "Frostpine Ridge", role: "Townsfolk", title: "Townsfolk", x: 130, y: 14, color: "#a0aec0", spriteId: "villager_elder", hue: 60, ambient: true, rotateDialogue: true, dialogue: ["Sixteen posts on the ridge road, and I know every one by its creak.", "Keeping a lamp lit takes patience. Keeping it lit forever takes a miracle.", "A keeper's ember never really goes out. It just waits for the right hands."], greeting: "Sixteen posts on the ridge road, and I know every one by its creak." },
+  { id: "amb_ox", name: "Ox", species: "Teamster", town: "Thornwick Crossing", role: "Townsfolk", title: "Townsfolk", x: 129, y: 55, color: "#b7791f", spriteId: "villager_worker", hue: 30, ambient: true, rotateDialogue: true, dialogue: ["Wheels, hooves and a very long road. That's the whole job.", "Rowan has the best traps on the eastern roads. I'd tell you the price but I forgot.", "Crossroads in the dark are for ghosts and fools. I'm neither."], greeting: "Wheels, hooves and a very long road. That's the whole job." },
+  { id: "amb_dally", name: "Dally", species: "Caravan Driver", town: "Thornwick Crossing", role: "Townsfolk", title: "Townsfolk", x: 132, y: 50, color: "#68d391", spriteId: "villager_traveler", hue: 130, ambient: true, rotateDialogue: true, dialogue: ["Four towns in a week! My mule is retiring after this run.", "Caravans pay in gold, never in promises. Learn that early.", "Tamsin's salt keeps the wagons safe. Don't sleep without it."], greeting: "Four towns in a week! My mule is retiring after this run." },
+  { id: "amb_quill", name: "Quill", species: "Road Clerk", town: "Thornwick Crossing", role: "Townsfolk", title: "Townsfolk", x: 125, y: 47, color: "#b794f4", spriteId: "villager_scholar", hue: 220, ambient: true, rotateDialogue: true, dialogue: ["Every road has a ledger, and I keep this one.", "Pippa overpays for monster teeth and underpays for stories.", "I log every wagon through here. Ask me anything, just don't ask me to hurry."], greeting: "Every road has a ledger, and I keep this one." },
+  { id: "amb_haggle", name: "Haggle", species: "Peddler", town: "Thornwick Crossing", role: "Townsfolk", title: "Townsfolk", x: 125, y: 54, color: "#d69e2e", spriteId: "villager_merchant", hue: 280, ambient: true, rotateDialogue: true, dialogue: ["Buttons, bells and bottled luck! Luck is not guaranteed.", "For you, friend, a special price. The same special price as everyone.", "Everything's for sale except my hat."], greeting: "Buttons, bells and bottled luck! Luck is not guaranteed." },
+  { id: "amb_newt", name: "Newt", species: "Reed Cutter", town: "Mirefen Hollow", role: "Townsfolk", title: "Townsfolk", x: 14, y: 89, color: "#b7791f", spriteId: "villager_worker", hue: 150, ambient: true, rotateDialogue: true, dialogue: ["Reeds for thatch, reeds for baskets, reeds for nothing. Plenty of reeds.", "Don't step off the raised paths. The mud has opinions.", "The mist is thicker this season. Sedge says it'll clear. Sedge says a lot of things."], greeting: "Reeds for thatch, reeds for baskets, reeds for nothing. Plenty of reeds." },
+  { id: "amb_pond", name: "Pond", species: "Child", town: "Mirefen Hollow", role: "Townsfolk", title: "Townsfolk", x: 14, y: 77, color: "#f6ad55", spriteId: "villager_child", hue: 110, ambient: true, rotateDialogue: true, dialogue: ["I caught a frog! It escaped. I caught it again!", "Toby says rare hue-shifted spirits drift through the mist. I only ever see the ordinary kind.", "Moss lets me count the bandages."], greeting: "I caught a frog! It escaped. I caught it again!" },
+  { id: "amb_bittern", name: "Bittern", species: "Eel Fisher", town: "Mirefen Hollow", role: "Townsfolk", title: "Townsfolk", x: 19, y: 84, color: "#a0aec0", spriteId: "villager_elder", hue: 85, ambient: true, rotateDialogue: true, dialogue: ["Eels are patient. So am I. We'll see who wins.", "Tuck smokes whatever I catch. Best deal in the Hollow.", "On cold nights the old lanterns hum. Don't ask me why. I don't know."], greeting: "Eels are patient. So am I. We'll see who wins." },
+  { id: "amb_willow", name: "Willow", species: "Stilt Messenger", town: "Mirefen Hollow", role: "Townsfolk", title: "Townsfolk", x: 12, y: 86, color: "#68d391", spriteId: "villager_traveler", hue: 240, ambient: true, rotateDialogue: true, dialogue: ["Stilts get me over the mud and above the gossip.", "Heron's snares are quiet. Quiet is rare out here.", "The causeway lamps are the only road signs we have. Keep them lit."], greeting: "Stilts get me over the mud and above the gossip." },
+  { id: "amb_lumen", name: "Lumen", species: "Watchman", town: "Sunspire Terrace", role: "Townsfolk", title: "Townsfolk", x: 63, y: 84, color: "#63b3ed", spriteId: "villager_guard", hue: 45, ambient: true, rotateDialogue: true, dialogue: ["From the terrace you can see the whole southern reach. Nothing out there looks friendly.", "Clara keeps the sanctuary open all night. I appreciate that.", "Brindle's rangers cover the road. I cover the view."], greeting: "From the terrace you can see the whole southern reach. Nothing out there looks friendly." },
+  { id: "amb_zephyr", name: "Zephyr", species: "Kite Kid", town: "Sunspire Terrace", role: "Townsfolk", title: "Townsfolk", x: 75, y: 84, color: "#f6ad55", spriteId: "villager_child", hue: 320, ambient: true, rotateDialogue: true, dialogue: ["My kite touched a cloud! Almost.", "Marigold's honey-cakes taste like sunshine.", "The wind has been carrying a smell of smoke up from the south lately."], greeting: "My kite touched a cloud! Almost." },
+  { id: "amb_clementine", name: "Clementine", species: "Fruit Vendor", town: "Sunspire Terrace", role: "Townsfolk", title: "Townsfolk", x: 66, y: 81, color: "#d69e2e", spriteId: "villager_merchant", hue: 20, ambient: true, rotateDialogue: true, dialogue: ["Sun-dried fruit! Nature's trail ration.", "Nettle's tonics are sour and my fruit is sweet. Balanced diet.", "The terrace sun does everything: ripens fruit, bakes bread, fades banners."], greeting: "Sun-dried fruit! Nature's trail ration." },
+  { id: "amb_basil", name: "Basil", species: "Terrace Gardener", town: "Sunspire Terrace", role: "Townsfolk", title: "Townsfolk", x: 71, y: 81, color: "#fc8181", spriteId: "villager_adult", hue: 95, ambient: true, rotateDialogue: true, dialogue: ["Herbs love the terrace: plenty of sun and plenty of wall to lean on.", "Solis uses my lavender in the salt charms.", "I plant for people I'll never meet. That's gardening."], greeting: "Herbs love the terrace: plenty of sun and plenty of wall to lean on." },
+  { id: "amb_brand", name: "Corporal Brand", species: "Bastion Guard", town: "Cinderfall Bastion", role: "Townsfolk", title: "Townsfolk", x: 122, y: 84, color: "#63b3ed", spriteId: "villager_guard", hue: 350, ambient: true, rotateDialogue: true, dialogue: ["The bastion walls have held since before the forges were lit. They'll hold.", "The ember-fields glow brighter every year. Nobody has explained why.", "State your business, then move along. Nothing personal."], greeting: "The bastion walls have held since before the forges were lit. They'll hold." },
+  { id: "amb_slag", name: "Slag", species: "Ember-Field Scout", town: "Cinderfall Bastion", role: "Townsfolk", title: "Townsfolk", x: 133, y: 83, color: "#68d391", spriteId: "villager_traveler", hue: 15, ambient: true, rotateDialogue: true, dialogue: ["Out in the ember-fields the ground glows right through your boots.", "Ignis sells good traps. I sell good warnings: don't go east.", "I found a cinder-wisp nest and left it alone. Smart, right?"], greeting: "Out in the ember-fields the ground glows right through your boots." },
+  { id: "amb_kindle", name: "Kindle", species: "Runner", town: "Cinderfall Bastion", role: "Townsfolk", title: "Townsfolk", x: 128, y: 78, color: "#f6ad55", spriteId: "villager_child", hue: 50, ambient: true, rotateDialogue: true, dialogue: ["I run messages between the forge and the mess hall. Fast as sparks!", "Ladle lets me lick the spoon.", "Ashby says I'll wear out my boots. That's what boots are for."], greeting: "I run messages between the forge and the mess hall. Fast as sparks!" },
+  { id: "amb_tinder", name: "Tinder", species: "Cook's Helper", town: "Cinderfall Bastion", role: "Townsfolk", title: "Townsfolk", x: 125, y: 81, color: "#b7791f", spriteId: "villager_worker", hue: 200, ambient: true, rotateDialogue: true, dialogue: ["Peeling potatoes for forty soldiers. Forty! One potato each is still forty potatoes.", "Ladle's stew could tame a basilisk.", "Vex trades odd things. I swapped a button for a charm last week."], greeting: "Peeling potatoes for forty soldiers. Forty! One potato each is still forty potatoes." }
 ];
+
+// Shared villager sprite types. Load a 4x3 walk sheet under any of these ids in the Asset Studio (Villager Sprites tab).
+const AMBIENT_SPRITES = [
+  { id: "villager_child", name: "Villager: Child", color: "#f6ad55" },
+  { id: "villager_elder", name: "Villager: Elder", color: "#a0aec0" },
+  { id: "villager_worker", name: "Villager: Worker", color: "#b7791f" },
+  { id: "villager_merchant", name: "Villager: Merchant", color: "#d69e2e" },
+  { id: "villager_guard", name: "Villager: Guard", color: "#63b3ed" },
+  { id: "villager_traveler", name: "Villager: Traveler", color: "#68d391" },
+  { id: "villager_scholar", name: "Villager: Scholar", color: "#b794f4" },
+  { id: "villager_adult", name: "Villager: Townsfolk", color: "#fc8181" }
+];
+
 
 // ============================================================================
 // QUEST SYSTEM DATA (CUTTER TUTORIAL CHAIN + STARTER QUESTS)
@@ -1056,6 +1116,179 @@ const QUESTS_DATA = [
       "Maren: \"Duskhollow owes you two. Take this—and keep an eye on the crypt if its essence ever stirs again.\""
     ],
     rewards: { gold: 220, xp: 240, itemId: "sovereign_elixir", itemQty: 1 }
+  },
+  // ==========================================================================
+  // BRIARWOOD GROVE BOSS CHAIN (Hazel -> Elder Mycelium), same flow as the Duskhollow crypt
+  // ==========================================================================
+  {
+    id: "q_briar_grove_investigate",
+    title: "Glow in the Deep Grove",
+    town: "Briarwood Hollow",
+    giverId: "npc_slot_19",
+    turnInId: "npc_slot_19",
+    prereq: "q_starter_briarwood",
+    unlocksQuestId: "q_briar_spores",
+    desc: "Foragers keep disappearing into the deep grove beyond the Warden stones. Investigate the grove and find what is waking the caps, then report back to Hazel.",
+    type: "investigate_boss",
+    required: 1,
+    storyBeat: "Hazel: “Foragers keep going into the deep grove and coming back humming—or not at all. Something under the roots is awake.”",
+    offerDialogue: "Hazel: “The caps past the old Warden stones are glowing where they never grew, and two foragers walked out there at dusk and haven't come back. The ones who do return hum, and can't tell me why. Take your lantern and see what's waking the roots.”",
+    activeDialogue: "Hazel: “Past the Warden stones, where the caps glow brightest. If the spores thicken, breathe through your scarf and don't stay long.”",
+    turnInDialogue: [
+      "Ping: “Found it. Some huge mushroom elder, rooted dead center in the stones, wearing a crown of glowing caps. It didn't say much. Mostly hummed.”",
+      "Mallow: “The Warden stones are cracked all the way around it, Hazel. Something that old doesn't wake up for no reason.”",
+      "Hazel: “The Elder Mycelium. The old keepers' notes called it the grove's sleeper. If it's awake, it won't stop at the stones. Do you think you two can put it back down?”"
+    ],
+    rewards: { gold: 90, xp: 100, itemId: "antidote_vial", itemQty: 2 }
+  },
+  {
+    id: "q_briar_spores",
+    title: "Elder of the Spore-Crown",
+    town: "Briarwood Hollow",
+    giverId: "npc_slot_19",
+    turnInId: "npc_slot_19",
+    prereq: "q_briar_grove_investigate",
+    desc: "Return to the deep grove, confront the Elder Mycelium, and defeat or bind it—then report back to Hazel.",
+    type: "defeat_quest_boss",
+    required: 1,
+    storyBeat: "Hazel: “If the Elder is behind the missing foragers, don't let it spread another cap past the stones.”",
+    offerDialogue: "Hazel: “If the Elder is behind the missing foragers, we can't leave it humming under the roots. Go back to the stones, talk to it, and put it down—or bind it, if you can hold it.”",
+    activeDialogue: "Hazel: “Back to the stones. Talk to the Elder, and don't let it hum you to sleep.”",
+    turnInDialogue: [
+      "Ping: “Elder's down. It barely got through its second verse.”",
+      "Mallow: “The caps are going dark one by one. Whatever it was feeding on, it's quiet now.”",
+      "Hazel: “Briarwood owes you two. Take this—and tell Fern the grove is safe to forage again. The stones will still need watching.”"
+    ],
+    rewards: { gold: 230, xp: 250, itemId: "moonleaf_brew", itemQty: 2 }
+  },
+  // ==========================================================================
+  // TOWN BOSS CHAINS (investigate -> hunt), same flow as the crypt and the grove
+  // ==========================================================================
+  // --- Suncrest Shore: Marina -> Tidebreaker Kracken ---
+  {
+    id: "q_suncrest_tide_investigate",
+    title: "What Pulls the Tide",
+    town: "Suncrest Shore",
+    giverId: "marina",
+    turnInId: "marina",
+    prereq: "q_sun_docks_siege",
+    unlocksQuestId: "q_suncrest_tide",
+    desc: "Something large is dragging crates and moorings under the Suncrest piers at night. Walk to the far end of the boardwalk and see what it is, then report back to Marina.",
+    type: "investigate_boss",
+    required: 1,
+    storyBeat: "Marina: “The shore creatures were only the first wave. Something much bigger is working the water under our piers.”",
+    offerDialogue: "Marina: “The docks are quiet, but not because the sea gave up. Crates, mooring lines, even whole pilings are going under at night, and the harbor lamps at the end of the pier won't stay lit. Walk the boardwalk out to the far end and see what's pulling at the tide.”",
+    activeDialogue: "Marina: “Out to the far end of the boardwalk. Keep to the planks—the water is colder there than it should be.”",
+    turnInDialogue: [
+      "Ping: “Found it. A tentacled thing the size of a fishing boat, wrapped around the pilings like it owns the place.”",
+      "Mallow: “Every lamp near it has gone dark, Marina. The pilings are scored with claw marks all the way down.”",
+      "Marina: “The Tidebreaker. The old sailors told stories about it. If it's awake, no boat leaves this harbor. Can you two make it let go?”"
+    ],
+    rewards: { gold: 100, xp: 110, itemId: "hunters_stew", itemQty: 2 }
+  },
+  {
+    id: "q_suncrest_tide",
+    title: "Tidebreaker of the Harbor",
+    town: "Suncrest Shore",
+    giverId: "marina",
+    turnInId: "marina",
+    prereq: "q_suncrest_tide_investigate",
+    desc: "Return to the end of the boardwalk, face the Tidebreaker Kracken, and defeat or bind it—then report back to Marina.",
+    type: "defeat_quest_boss",
+    required: 1,
+    storyBeat: "Marina: “If it's the Tidebreaker, we can't leave it coiled under the pier. The harbor won't last the season.”",
+    offerDialogue: "Marina: “If it's the Tidebreaker, we can't leave it coiled under the pier. Go back, talk to it, and put it down—or bind it, if you can hold something that size.”",
+    activeDialogue: "Marina: “End of the boardwalk. Talk to the Tidebreaker, and mind the tentacles.”",
+    turnInDialogue: [
+      "Ping: “The Tidebreaker's down. Took half the pier railing with it. Sorry about that.”",
+      "Mallow: “The water's calmer already, and the harbor lamps are catching again.”",
+      "Marina: “Then supper's on the house for a month. Take this—and tell every sailor you meet the harbor is open.”"
+    ],
+    rewards: { gold: 250, xp: 270, itemId: "banquet_feast_crate", itemQty: 1 }
+  },
+  // --- Duskhollow: Vesper -> Vesper's Hexlord ---
+  {
+    id: "q_dusk_warding_investigate",
+    title: "Wards Coming Undone",
+    town: "Duskhollow",
+    giverId: "vesper",
+    turnInId: "vesper",
+    prereq: "q_dusk_banish_spirits",
+    unlocksQuestId: "q_dusk_warding",
+    desc: "Someone is unpicking Duskhollow's salt-lines and warding glyphs at night. Follow the broken wards to their source at the edge of the Blightfen, then report back to Vesper.",
+    type: "investigate_boss",
+    required: 1,
+    storyBeat: "Vesper: “Salt lines swept away, glyphs scratched out backwards. Spirits don't do that. Somebody taught them where the gaps are.”",
+    offerDialogue: "Vesper: “The spirits you banished are only half of it. Every morning another salt-line is swept away and another glyph is scratched out backwards. Spirits don't do that—someone is teaching them where the gaps are. Follow the broken wards to the Blightfen edge and tell me who.”",
+    activeDialogue: "Vesper: “Follow the broken salt-lines to the Blightfen edge. If the light turns violet and flat, stay out of arm's reach.”",
+    turnInDialogue: [
+      "Ping: “Found your culprit. Hooded thing, standing in a ring of flat violet light, picking your wards apart like knots.”",
+      "Mallow: “It was drawing the glyphs backward, Vesper. Every line it undoes lets another spirit through.”",
+      "Vesper: “A hexlord. I wondered who taught the spirits to knock first. Can the two of you unmake it before it finishes the town's wards?”"
+    ],
+    rewards: { gold: 120, xp: 130, itemId: "consecrated_salt", itemQty: 3 }
+  },
+  {
+    id: "q_dusk_warding",
+    title: "Unmake the Hexlord",
+    town: "Duskhollow",
+    giverId: "vesper",
+    turnInId: "vesper",
+    prereq: "q_dusk_warding_investigate",
+    desc: "Return to the Blightfen edge, confront the Hexlord, and defeat or bind it—then report back to Vesper.",
+    type: "defeat_quest_boss",
+    required: 1,
+    storyBeat: "Vesper: “If it's a hexlord, salt alone won't hold it. It has to be unmade before it finishes the wards.”",
+    offerDialogue: "Vesper: “If it's a hexlord, salt alone won't hold it. Go back, face it, and put it down—or bind it, if it'll sit still long enough.”",
+    activeDialogue: "Vesper: “Blightfen edge. Talk to the Hexlord, and don't look too long at the violet.”",
+    turnInDialogue: [
+      "Ping: “Hexlord's down. It tried to hex my boots, which is just personal.”",
+      "Mallow: “The violet went out with it. Flat and wet one second, then nothing.”",
+      "Vesper: “The braziers have never burned so steady. Take this relic—and keep your salt close. Wards only hold if somebody keeps tying them.”"
+    ],
+    rewards: { gold: 260, xp: 280, itemId: "spirit_lantern_relic", itemQty: 1 }
+  },
+  // --- Ashspire Crag: Cinder -> Caldera Ironclad ---
+  {
+    id: "q_ashspire_forge_investigate",
+    title: "The Forge Goes Cold",
+    town: "Ashspire Crag",
+    giverId: "cinder",
+    turnInId: "cinder",
+    prereq: "q_ash_crag_trials",
+    unlocksQuestId: "q_ashspire_forge",
+    desc: "Ashspire's forge-fires are burning lower every week. Climb to the old caldera rim, find what is drawing the heat away, then report back to Cinder.",
+    type: "investigate_boss",
+    required: 1,
+    storyBeat: "Cinder: “My bellows are fine and my coal is fine. Something up on the ridge is drinking the heat.”",
+    offerDialogue: "Cinder: “You proved you can survive the ridge, so here's the real trouble. The forges have burned lower all season. The bellows are fine, the coal is fine—something up at the old caldera rim is drinking the heat. Climb up and see what.”",
+    activeDialogue: "Cinder: “Old caldera rim. Mind the ground—the stone is warm where it shouldn't be and cold where it should be hot.”",
+    turnInDialogue: [
+      "Ping: “Found it. A walking furnace in armor made of slag, perched on the rim like it's warming its hands.”",
+      "Mallow: “Every ember up there leans toward it, Cinder. The whole ridge is cooling to feed it.”",
+      "Cinder: “The Caldera Ironclad. The old forgers had a rule never to hammer near the rim after dusk. Looks like somebody broke it. Can you two put it out?”"
+    ],
+    rewards: { gold: 130, xp: 140, itemId: "blade_oil_whetstone", itemQty: 2 }
+  },
+  {
+    id: "q_ashspire_forge",
+    title: "Heart of the Caldera",
+    town: "Ashspire Crag",
+    giverId: "cinder",
+    turnInId: "cinder",
+    prereq: "q_ashspire_forge_investigate",
+    desc: "Return to the caldera rim, face the Caldera Ironclad, and defeat or bind it—then report back to Cinder.",
+    type: "defeat_quest_boss",
+    required: 1,
+    storyBeat: "Cinder: “If it keeps feeding, the whole ridge goes cold. It has to be put out.”",
+    offerDialogue: "Cinder: “If it's the Ironclad, it'll keep feeding until the whole ridge is cold. Go back, talk to it, and put it out. Bind it if you can—I'd love to see my forges burn bright again.”",
+    activeDialogue: "Cinder: “Caldera rim. Talk to the Ironclad, and keep your boots out of the slag.”",
+    turnInDialogue: [
+      "Ping: “The Ironclad's down. It cooled right off—then fell over.”",
+      "Mallow: “The ridge is warming up already. I can feel it through my boots.”",
+      "Cinder: “Forge is roaring for the first time all season. Take this—and if you see my uncle on the ridge road, don't tell him I said thanks.”"
+    ],
+    rewards: { gold: 270, xp: 290, itemId: "master_snare_rig", itemQty: 1 }
   },
   // ==========================================================================
   // WARD-LINE STORY CHAIN (Havenbrook) — from the book, chapters 21-25
@@ -1281,7 +1514,21 @@ const STORY_LINES = [
   { npc: "marina", when: { done: "q_line_3_violet_night" }, line: "Word came down the coast road: the Havenbrook causeway is burning again. The harbor lamps burned a little steadier last night." },
   { npc: "vesper", when: { done: "q_line_3_violet_night" }, line: "A ridge-road caravan says the Havenbrook causeway lit itself. Barnaby's cousin has been telling the story at every inn between here and the coast." },
   { npc: "maren", when: { done: "q_line_3_violet_night" }, line: "The causeway lamps woke by themselves, they say. A keeper's ember. Then you'll understand why I'm uneasy about what lies under the fence." },
-  { npc: "cinder", when: { done: "q_line_3_violet_night" }, line: "Heard the Reach's old lamp-line is burning in Havenbrook. Interesting. My forges have been burning lower all season." }
+  { npc: "cinder", when: { done: "q_line_3_violet_night" }, line: "Heard the Reach's old lamp-line is burning in Havenbrook. Interesting. My forges have been burning lower all season." },
+  // --- Wick, Havenbrook's lamp trimmer ---
+  { npc: "npc_slot_23", when: { active: "q_line_2_dead_lamps" }, line: "Nine of the nineteen causeway posts are dark, Cutter says. I trim one lamp a night, and I'd trade my best shears to see every post lit by spring." },
+  { npc: "npc_slot_23", when: { done: "q_line_2_dead_lamps" }, line: "Thirteen posts burning on the causeway! I climbed the wall to look. Mine's the one that doesn't smoke." },
+  { npc: "npc_slot_23", when: { done: "q_line_3_violet_night" }, line: "Nineteen burning. I stood on the wall and watched them catch, one after another. I didn't dare blink." },
+  // --- Villagers react to what you have done (these join their normal chatter) ---
+  { npc: "amb_pim", when: { done: "q_line_2_dead_lamps" }, line: "Thirteen posts are burning on the causeway now! I counted them from the wall." },
+  { npc: "amb_gus", when: { done: "q_line_3_violet_night" }, line: "Word on the road is the causeway lit itself. Best news a courier has heard all year." },
+  { npc: "amb_quill", when: { done: "q_line_3_violet_night" }, line: "I wrote it in the ledger myself: the Havenbrook causeway is burning again." },
+  { npc: "amb_birch", when: { done: "q_line_3_violet_night" }, line: "Nineteen posts burning down in Havenbrook, they say. Somebody is keeping the old promise." },
+  { npc: "amb_hollis", when: { done: "q_dusk_sovereign_hunt" }, line: "The crypt has been quiet since you two went down. First calm nights I've had in months." },
+  { npc: "amb_marlin", when: { done: "q_suncrest_tide" }, line: "The pier is quiet and the silver-fins are back. Thank whoever dealt with it." },
+  { npc: "amb_rusk", when: { done: "q_ashspire_forge" }, line: "The caldera rim is glowing again. The whole ridge feels warmer." },
+  { npc: "amb_moth", when: { done: "q_briar_spores" }, line: "The caps in the grove stopped humming. It's almost too quiet." },
+  { npc: "amb_nell", when: { done: "q_dusk_warding" }, line: "The violet light is gone from the fen edge. Candles burn true again." }
 ];
 function storyCondMet(w) {
   if (!w) return true;
@@ -1291,7 +1538,7 @@ function storyCondMet(w) {
   return true;
 }
 function getStoryLine(npc) {
-  if (!npc) return null;
+  if (!npc || npc.ambient) return null;
   ensureQuestStateShape();
   const lines = STORY_LINES.filter((s) => s.npc === npc.id && storyCondMet(s.when));
   return lines.length ? lines[lines.length - 1].line : null;
@@ -1640,23 +1887,124 @@ function startBossRespawnCooldown(bossId, cooldownMs = RELIQUARY_COOLDOWN_MS) {
   };
 }
 
-function canFightReliquarySovereign() {
+// ============================================================================
+// QUEST BOSS ENCOUNTERS
+// Every boss NPC (isBossNpc) follows the same flow: a quest giver sends you to
+// investigate -> talking to the boss NPC completes the investigation -> the hunt
+// quest unlocks the fight -> the boss respawns after a cooldown.
+// To add another boss: add a QUEST_BOSSES_DATA entry, an investigate + hunt quest,
+// a boss NPC (bossId + isBossNpc: true) and one entry here.
+// ============================================================================
+const BOSS_ENCOUNTERS = {
+  reliquary_sovereign: {
+    bossId: "reliquary_sovereign",
+    templateId: "boss_04",
+    investigateQuestId: "q_dusk_graveyard_investigate",
+    huntQuestId: "q_dusk_sovereign_hunt",
+    sightingLine: "You spot the Reliquary Sovereign stalking among piles of bone in the crypt. Head back to Maren in Duskhollow to report what you found.",
+    notStartedHint: "Investigate the graveyard and speak with <b>Maren</b> in Duskhollow before fighting the {name}.",
+    reportHint: "Report your findings to <b>Maren</b> in Duskhollow so she can send you back to fight the {name}.",
+    cooldownHint: "The crypt falls quiet. The {name} will reform in",
+    readyHint: "{name} stirs amidst piles of bone",
+    lockedToast: "Investigate the graveyard and speak with Maren first.",
+    cooldownMs: RELIQUARY_COOLDOWN_MS
+  },
+  elder_mycelium: {
+    bossId: "elder_mycelium",
+    templateId: "boss_01",
+    investigateQuestId: "q_briar_grove_investigate",
+    huntQuestId: "q_briar_spores",
+    sightingLine: "You find the Elder Mycelium rooted among the cracked Warden stones, its crown of caps glowing and humming. Head back to Hazel in Briarwood Hollow to report what you found.",
+    notStartedHint: "Take on <b>Hazel</b>'s task in Briarwood Hollow and investigate the deep grove before facing the {name}.",
+    reportHint: "Report your findings to <b>Hazel</b> in Briarwood Hollow before returning to fight the {name}.",
+    cooldownHint: "The grove goes still and the caps dim. The {name} will take root again in",
+    readyHint: "{name} sways among its glowing caps, spores drifting in the air",
+    lockedToast: "Speak with Hazel in Briarwood Hollow and investigate the grove first.",
+    cooldownMs: RELIQUARY_COOLDOWN_MS
+  },
+  tidebreaker_kracken: {
+    bossId: "tidebreaker_kracken",
+    templateId: "boss_02",
+    investigateQuestId: "q_suncrest_tide_investigate",
+    huntQuestId: "q_suncrest_tide",
+    sightingLine: "You find the Tidebreaker Kracken coiled around the pier pilings, every harbor lamp near it gone dark. Head back to Marina in Suncrest Shore to report what you found.",
+    notStartedHint: "Take on <b>Marina</b>'s task in Suncrest Shore and investigate the end of the boardwalk before facing the {name}.",
+    reportHint: "Report your findings to <b>Marina</b> in Suncrest Shore before returning to fight the {name}.",
+    cooldownHint: "The water settles and the harbor lamps flicker back on. The {name} will surface again in",
+    readyHint: "{name} rises from the water, tentacles gripping the pilings",
+    lockedToast: "Speak with Marina in Suncrest Shore and investigate the boardwalk first.",
+    cooldownMs: RELIQUARY_COOLDOWN_MS
+  },
+  vespers_hexlord: {
+    bossId: "vespers_hexlord",
+    templateId: "boss_03",
+    investigateQuestId: "q_dusk_warding_investigate",
+    huntQuestId: "q_dusk_warding",
+    sightingLine: "You find the Hexlord ringed in flat violet light, unpicking Duskhollow's wards one knot at a time. Head back to Vesper in Duskhollow to report what you found.",
+    notStartedHint: "Take on <b>Vesper</b>'s task in Duskhollow and follow the broken wards before facing the {name}.",
+    reportHint: "Report your findings to <b>Vesper</b> in Duskhollow before returning to fight the {name}.",
+    cooldownHint: "The violet light gutters out and the wards hold. The {name} will return in",
+    readyHint: "{name} stands in a ring of flat violet light, one hand already on a ward",
+    lockedToast: "Speak with Vesper in Duskhollow and follow the broken wards first.",
+    cooldownMs: RELIQUARY_COOLDOWN_MS
+  },
+  caldera_ironclad: {
+    bossId: "caldera_ironclad",
+    templateId: "boss_05",
+    investigateQuestId: "q_ashspire_forge_investigate",
+    huntQuestId: "q_ashspire_forge",
+    sightingLine: "You find the Caldera Ironclad crouched on the caldera rim, every ember on the ridge bending toward it. Head back to Cinder in Ashspire Crag to report what you found.",
+    notStartedHint: "Take on <b>Cinder</b>'s task in Ashspire Crag and investigate the caldera rim before facing the {name}.",
+    reportHint: "Report your findings to <b>Cinder</b> in Ashspire Crag before returning to fight the {name}.",
+    cooldownHint: "The rim cools and the embers settle. The {name} will reignite in",
+    readyHint: "{name} glows on the caldera rim, slag dripping from its armor",
+    lockedToast: "Speak with Cinder in Ashspire Crag and investigate the caldera rim first.",
+    cooldownMs: RELIQUARY_COOLDOWN_MS
+  }
+};
+
+function getBossEncounter(bossKey) {
+  return BOSS_ENCOUNTERS[bossKey] || null;
+}
+
+function getBossEncounterForFoe(foe) {
+  if (!foe) return null;
+  return Object.values(BOSS_ENCOUNTERS).find(
+    (enc) => (foe.questId && enc.huntQuestId === foe.questId) || enc.templateId === foe.id
+  ) || null;
+}
+
+function canFightBoss(bossKey) {
+  const enc = getBossEncounter(bossKey);
+  if (!enc) return true;
   ensureQuestStateShape();
-  const huntState = state.quests["q_dusk_sovereign_hunt"]?.status;
+  const huntState = state.quests[enc.huntQuestId]?.status;
   return huntState === "active" || huntState === "ready" || huntState === "completed";
 }
 
-function triggerReliquarySovereignBattle() {
-  if (isBossOnCooldown("reliquary_sovereign")) {
-    showToast(`Reliquary Sovereign returns in ${formatCooldownRemaining(getBossRespawnRemainingMs("reliquary_sovereign"))}.`);
+function triggerBossBattle(bossKey) {
+  const enc = getBossEncounter(bossKey);
+  if (!enc) return false;
+  if (isBossOnCooldown(enc.bossId)) {
+    const tpl = QUEST_BOSSES_DATA.find((b) => b.questId === enc.huntQuestId);
+    showToast(`${tpl?.name || "The boss"} returns in ${formatCooldownRemaining(getBossRespawnRemainingMs(enc.bossId))}.`);
     return false;
   }
-  if (!canFightReliquarySovereign()) {
-    showToast("Investigate the graveyard and speak with Maren first.");
+  if (!canFightBoss(enc.bossId)) {
+    showToast(enc.lockedToast);
     return false;
   }
   closeMainModal();
-  return triggerQuestBossBattle("q_dusk_sovereign_hunt");
+  return triggerQuestBossBattle(enc.huntQuestId);
+}
+
+// Kept so older saves / handlers that still call these names keep working.
+function canFightReliquarySovereign() {
+  return canFightBoss("reliquary_sovereign");
+}
+
+function triggerReliquarySovereignBattle() {
+  return triggerBossBattle("reliquary_sovereign");
 }
 
 const NICE_ENCOUNTERS_DATA = [
@@ -1716,23 +2064,27 @@ const WILD_MONSTER_POOL = [
 // 7 Roaming Mini Bosses (occasional roaming spawn at +5 to +8 above lead level)
 // `drop`       = the boss's own signature material (guaranteed, 1x) – see DROPS_DATA tier "mini"
 // `bonusDrops` = guaranteed extra common materials, { dropId: qty }
+// Base stats are normal-monster range (the wild pool averages hp ~38, atk ~14, def ~10, spd ~10).
+// buildScaledEncounter adds +20% for mini bosses on top of the level scaling.
 const MINI_BOSSES_DATA = [
-  { id: "mini_01", name: "Belfry Warden", hp: 92, atk: 18, def: 14, spd: 12, drop: "wardens_bell_clapper", bonusDrops: { shadow_fang: 2 }, color: "#b794f4", bonusGold: 45, bonusXp: 35 },
-  { id: "mini_02", name: "Mire Behemoth", hp: 105, atk: 17, def: 16, spd: 9, drop: "bogheart_moss", bonusDrops: { ooze_core: 2 }, color: "#48bb78", bonusGold: 50, bonusXp: 40 },
-  { id: "mini_03", name: "Cinder Stalker", hp: 88, atk: 20, def: 12, spd: 16, drop: "ember_glass_shard", bonusDrops: { cinder_ash: 2 }, color: "#ed8936", bonusGold: 48, bonusXp: 38 },
-  { id: "mini_04", name: "Sunken Leviathan", hp: 102, atk: 19, def: 15, spd: 11, drop: "sunken_conch", bonusDrops: { ooze_core: 2 }, color: "#4299e1", bonusGold: 52, bonusXp: 42 },
-  { id: "mini_05", name: "Gallowghast", hp: 86, atk: 21, def: 12, spd: 15, drop: "grave_iron_spur", bonusDrops: { ectoplasm: 2 }, color: "#9f7aea", bonusGold: 50, bonusXp: 40 },
-  { id: "mini_06", name: "Ironmaw Alpha", hp: 98, atk: 20, def: 14, spd: 13, drop: "alpha_mane_clasp", bonusDrops: { monster_pelt: 2 }, color: "#d69e2e", bonusGold: 48, bonusXp: 38 },
-  { id: "mini_07", name: "Viper Matriarch", hp: 90, atk: 21, def: 13, spd: 14, drop: "venom_crystal_fang", bonusDrops: { venom_gland: 2 }, color: "#68d391", bonusGold: 54, bonusXp: 42 }
+  { id: "mini_01", name: "Belfry Warden", hp: 36, atk: 13, def: 10, spd: 10, drop: "wardens_bell_clapper", bonusDrops: { shadow_fang: 2 }, color: "#b794f4", bonusGold: 45, bonusXp: 35 },
+  { id: "mini_02", name: "Mire Behemoth", hp: 42, atk: 12, def: 11, spd: 7, drop: "bogheart_moss", bonusDrops: { ooze_core: 2 }, color: "#48bb78", bonusGold: 50, bonusXp: 40 },
+  { id: "mini_03", name: "Cinder Stalker", hp: 35, atk: 14, def: 8, spd: 13, drop: "ember_glass_shard", bonusDrops: { cinder_ash: 2 }, color: "#ed8936", bonusGold: 48, bonusXp: 38 },
+  { id: "mini_04", name: "Sunken Leviathan", hp: 40, atk: 13, def: 10, spd: 9, drop: "sunken_conch", bonusDrops: { ooze_core: 2 }, color: "#4299e1", bonusGold: 52, bonusXp: 42 },
+  { id: "mini_05", name: "Gallowghast", hp: 34, atk: 15, def: 8, spd: 12, drop: "grave_iron_spur", bonusDrops: { ectoplasm: 2 }, color: "#9f7aea", bonusGold: 50, bonusXp: 40 },
+  { id: "mini_06", name: "Ironmaw Alpha", hp: 39, atk: 14, def: 10, spd: 10, drop: "alpha_mane_clasp", bonusDrops: { monster_pelt: 2 }, color: "#d69e2e", bonusGold: 48, bonusXp: 38 },
+  { id: "mini_07", name: "Viper Matriarch", hp: 36, atk: 15, def: 9, spd: 11, drop: "venom_crystal_fang", bonusDrops: { venom_gland: 2 }, color: "#68d391", bonusGold: 54, bonusXp: 42 }
 ];
 
 // 5 Quest-Only Bosses (excluded from general wild & mini-boss pools)
+// Base stats are normal-monster range; buildScaledEncounter adds +50% for bosses, and levelOffset
+// (+10 levels) supplies most of the extra challenge. boss_04 keeps its hand-set stats.
 const QUEST_BOSSES_DATA = [
-  { id: "boss_01", questId: "q_briar_spores", name: "Elder Mycelium", levelOffset: 10, hp: 165, atk: 25, def: 16, spd: 12, drop: "spore_crown_mycelium", bonusDrops: { ooze_core: 3 }, color: "#68d391", bonusGold: 95, bonusXp: 70 },
-  { id: "boss_02", questId: "q_suncrest_tide", name: "Tidebreaker Kracken", levelOffset: 10, hp: 165, atk: 25, def: 17, spd: 13, drop: "leviathan_scale_plate", bonusDrops: { shadow_fang: 3 }, color: "#4fd1c5", bonusGold: 115, bonusXp: 85 },
-  { id: "boss_03", questId: "q_dusk_warding", name: "Vesper's Hexlord", levelOffset: 10, hp: 165, atk: 25, def: 18, spd: 14, drop: "hexlords_soul_gem", bonusDrops: { ectoplasm: 3 }, color: "#b794f4", bonusGold: 125, bonusXp: 90 },
+  { id: "boss_01", questId: "q_briar_spores", name: "Elder Mycelium", levelOffset: 10, hp: 37, atk: 14, def: 8, spd: 9, drop: "spore_crown_mycelium", bonusDrops: { ooze_core: 3 }, color: "#68d391", bonusGold: 95, bonusXp: 70 },
+  { id: "boss_02", questId: "q_suncrest_tide", name: "Tidebreaker Kracken", levelOffset: 10, hp: 37, atk: 14, def: 9, spd: 10, drop: "leviathan_scale_plate", bonusDrops: { shadow_fang: 3 }, color: "#4fd1c5", bonusGold: 115, bonusXp: 85 },
+  { id: "boss_03", questId: "q_dusk_warding", name: "Vesper's Hexlord", levelOffset: 10, hp: 37, atk: 14, def: 9, spd: 11, drop: "hexlords_soul_gem", bonusDrops: { ectoplasm: 3 }, color: "#b794f4", bonusGold: 125, bonusXp: 90 },
   { id: "boss_04", questId: "q_dusk_sovereign_hunt", name: "Reliquary Sovereign", levelOffset: 10, hp: 50, atk: 15, def: 14, spd: 6, drop: "sovereigns_reliquary_core", bonusDrops: { bones: 3, ectoplasm: 2 }, color: "#9f7aea", bonusGold: 300, bonusXp: 200 },
-  { id: "boss_05", questId: "q_ashspire_forge", name: "Caldera Ironclad", levelOffset: 10, hp: 165, atk: 25, def: 22, spd: 13, drop: "caldera_heartstone", bonusDrops: { cinder_ash: 3 }, color: "#f56565", bonusGold: 175, bonusXp: 125 }
+  { id: "boss_05", questId: "q_ashspire_forge", name: "Caldera Ironclad", levelOffset: 10, hp: 37, atk: 14, def: 12, spd: 10, drop: "caldera_heartstone", bonusDrops: { cinder_ash: 3 }, color: "#f56565", bonusGold: 175, bonusXp: 125 }
 ];
 
 const ALL_MONSTERS = [...WILD_MONSTER_POOL, ...MINI_BOSSES_DATA, ...QUEST_BOSSES_DATA];
@@ -2375,8 +2727,424 @@ function build500TileRegistry() {
       }
     }
   }
+  for (const [key, d] of Object.entries(TILE_SHEET_V2)) {
+    const i = Number(key);
+    if (!reg[i]) continue;
+    reg[i] = { ...reg[i], name: d[0], category: d[1], walkable: Boolean(d[2]), overlay: Boolean(d[3]), encounter: d[4] || null };
+  }
   return reg;
 }
+
+// ============================================================================
+// TILE SHEET DEFINITIONS (match the edited sheets)
+// index: [name, category, walkable, overlay, encounter]. Applied on top of the base
+// registry. Gates ("gate"/"arch") are walkable; closed gates, fences, stone walls and
+// windows are solid; rugs, cave floors, stairs and chandeliers are walkable décor.
+// ============================================================================
+const TILE_SHEET_V2 = {
+  47: ["Wooden Table", "prop", 0, 1, null],
+  56: ["Open Stone Archway", "arch", 1, 1, null],
+  66: ["Iron Fence Corner", "fence", 0, 1, null],
+  100: ["Timber Lattice Wall (upper)", "wall", 0, 0, null],
+  101: ["Timber Lattice Wall (upper)", "wall", 0, 0, null],
+  102: ["Fieldstone Wall (upper)", "wall", 0, 0, null],
+  103: ["Fieldstone Wall (upper)", "wall", 0, 0, null],
+  104: ["Gothic Panel Wall (upper)", "wall", 0, 0, null],
+  105: ["Gothic Panel Wall (upper)", "wall", 0, 0, null],
+  106: ["Red Brick Wall (upper)", "wall", 0, 0, null],
+  107: ["Red Brick Wall (upper)", "wall", 0, 0, null],
+  108: ["Log Cabin Wall (upper)", "wall", 0, 0, null],
+  109: ["Log Cabin Wall (upper)", "wall", 0, 0, null],
+  110: ["Timber Lattice Wall (lower)", "wall", 0, 0, null],
+  111: ["Timber Lattice Wall (lower)", "wall", 0, 0, null],
+  112: ["Fieldstone Wall (lower)", "wall", 0, 0, null],
+  113: ["Fieldstone Wall (lower)", "wall", 0, 0, null],
+  114: ["Gothic Panel Wall (lower)", "wall", 0, 0, null],
+  115: ["Gothic Panel Wall (lower)", "wall", 0, 0, null],
+  116: ["Red Brick Wall (lower)", "wall", 0, 0, null],
+  117: ["Red Brick Wall (lower)", "wall", 0, 0, null],
+  118: ["Log Cabin Wall (lower)", "wall", 0, 0, null],
+  119: ["Log Cabin Wall (lower)", "wall", 0, 0, null],
+  120: ["Sandstone Frieze Wall", "wall", 0, 0, null],
+  121: ["Sandstone Frieze Wall", "wall", 0, 0, null],
+  122: ["Blue Slate Brick Wall", "wall", 0, 0, null],
+  123: ["Blue Slate Brick Wall", "wall", 0, 0, null],
+  124: ["Terracotta Frieze Wall", "wall", 0, 0, null],
+  125: ["Terracotta Frieze Wall", "wall", 0, 0, null],
+  126: ["Studded Dark Wall", "wall", 0, 0, null],
+  127: ["Studded Dark Wall", "wall", 0, 0, null],
+  128: ["Mossy Timber Wall", "wall", 0, 0, null],
+  129: ["Mossy Timber Wall", "wall", 0, 0, null],
+  130: ["Herringbone Timber Wall", "wall", 0, 0, null],
+  131: ["Herringbone Timber Wall", "wall", 0, 0, null],
+  132: ["Whitewash Battlement Wall", "wall", 0, 0, null],
+  133: ["Whitewash Battlement Wall", "wall", 0, 0, null],
+  134: ["Palisade Wall", "wall", 0, 0, null],
+  135: ["Palisade Wall", "wall", 0, 0, null],
+  136: ["Ochre Plaster Wall", "wall", 0, 0, null],
+  137: ["Ochre Plaster Wall", "wall", 0, 0, null],
+  138: ["Cream Sandstone Wall", "wall", 0, 0, null],
+  139: ["Cream Sandstone Wall", "wall", 0, 0, null],
+  140: ["Plank Floor", "floor", 1, 0, null],
+  141: ["Parquet Floor", "floor", 1, 0, null],
+  142: ["Parquet Floor (alt)", "floor", 1, 0, null],
+  143: ["Slate Flagstone Floor", "floor", 1, 0, null],
+  144: ["Cracked Slate Floor", "floor", 1, 0, null],
+  145: ["Slate Flagstone Floor (alt)", "floor", 1, 0, null],
+  146: ["Checker Floor (dark)", "floor", 1, 0, null],
+  147: ["Checker Floor (dark, alt)", "floor", 1, 0, null],
+  148: ["White Marble Floor", "floor", 1, 0, null],
+  149: ["Red Carpet (corner)", "floor", 1, 0, null],
+  150: ["Red Carpet (long, left)", "floor", 1, 0, null],
+  151: ["Red Carpet (long, middle)", "floor", 1, 0, null],
+  152: ["Red Carpet (long, right)", "floor", 1, 0, null],
+  153: ["Red Carpet (small)", "floor", 1, 0, null],
+  154: ["Purple Carpet", "floor", 1, 0, null],
+  155: ["Purple Carpet Runner", "floor", 1, 0, null],
+  156: ["Stone Floor with Drain", "floor", 1, 0, null],
+  157: ["Cracked Ember Floor", "floor", 1, 0, null],
+  158: ["Grey Flagstone Floor", "floor", 1, 0, null],
+  159: ["Grey Flagstone Floor (alt)", "floor", 1, 0, null],
+  160: ["Wainscot Plaster Wall", "wall", 0, 0, null],
+  161: ["Wainscot Plaster Wall (alt)", "wall", 0, 0, null],
+  162: ["Wainscot Plaster Wall (corner)", "wall", 0, 0, null],
+  163: ["Torch-Lit Stone Wall", "wall", 0, 0, null],
+  164: ["Torch-Lit Stone Wall (alt)", "wall", 0, 0, null],
+  165: ["Arched Stone Wall", "wall", 0, 0, null],
+  166: ["Arched Stone Wall (alt)", "wall", 0, 0, null],
+  167: ["Arched Stone Wall (alt 2)", "wall", 0, 0, null],
+  168: ["Pillared Stone Wall", "wall", 0, 0, null],
+  169: ["Pillared Stone Wall (alt)", "wall", 0, 0, null],
+  170: ["Grass-Topped Cliff", "cliff", 0, 0, null],
+  171: ["Cliff Face", "cliff", 0, 0, null],
+  172: ["Cliff Face (alt)", "cliff", 0, 0, null],
+  173: ["Stepped Cliff", "cliff", 0, 0, null],
+  174: ["Stepped Cliff (alt)", "cliff", 0, 0, null],
+  175: ["Plateau Cliff", "cliff", 0, 0, null],
+  176: ["Plateau Cliff (alt)", "cliff", 0, 0, null],
+  177: ["Cave Floor (dirt)", "floor", 1, 0, null],
+  178: ["Cave Floor (dirt, wide)", "floor", 1, 0, null],
+  179: ["Cave Floor (dirt, end)", "floor", 1, 0, null],
+  180: ["Cliff over Water", "cliff", 0, 0, null],
+  181: ["Waterfall Gap", "cliff", 0, 0, null],
+  182: ["Cliff Face (water edge)", "cliff", 0, 0, null],
+  183: ["Cave Mouth", "door", 1, 0, null],
+  184: ["Cave Mouth (alt)", "door", 1, 0, null],
+  185: ["Cave Entrance", "door", 1, 0, null],
+  186: ["Cave Entrance (alt)", "door", 1, 0, null],
+  187: ["Cave Entrance (alt 2)", "door", 1, 0, null],
+  188: ["Rock Alcove Entrance", "door", 1, 0, null],
+  189: ["Rock Alcove Entrance (alt)", "door", 1, 0, null],
+  190: ["Grassy Shore", "water", 0, 0, null],
+  191: ["Shore Inlet", "water", 0, 0, null],
+  192: ["Shore Cove", "water", 0, 0, null],
+  193: ["Shore Peninsula", "water", 0, 0, null],
+  194: ["Rocky Shore", "water", 0, 0, null],
+  195: ["Swamp Cavern Water", "water", 0, 0, null],
+  196: ["Cave Dirt Path", "floor", 1, 0, null],
+  197: ["Reedy Pool Edge", "water", 0, 0, null],
+  199: ["Open Water", "water", 0, 0, null],
+  200: ["Terracotta Roof - Flat", "roof", 0, 1, null],
+  201: ["Terracotta Roof - Gable", "roof", 0, 1, null],
+  202: ["Terracotta Roof - Dormer", "roof", 0, 1, null],
+  203: ["Terracotta Roof - Gable (alt)", "roof", 0, 1, null],
+  204: ["Terracotta Roof - Hip", "roof", 0, 1, null],
+  205: ["Blue Slate Roof - Flat", "roof", 0, 1, null],
+  206: ["Blue Slate Roof - Gable", "roof", 0, 1, null],
+  207: ["Blue Slate Roof - Dormer", "roof", 0, 1, null],
+  208: ["Blue Slate Roof - Gable (alt)", "roof", 0, 1, null],
+  209: ["Blue Slate Roof - Hip", "roof", 0, 1, null],
+  210: ["Moss Shingle Roof - Flat", "roof", 0, 1, null],
+  211: ["Moss Shingle Roof - Gable", "roof", 0, 1, null],
+  212: ["Moss Shingle Roof - Dormer", "roof", 0, 1, null],
+  213: ["Moss Shingle Roof - Gable (alt)", "roof", 0, 1, null],
+  214: ["Moss Shingle Roof - Hip", "roof", 0, 1, null],
+  215: ["Dark Slate Roof - Flat", "roof", 0, 1, null],
+  216: ["Dark Slate Roof - Gable", "roof", 0, 1, null],
+  217: ["Dark Slate Roof - Dormer", "roof", 0, 1, null],
+  218: ["Dark Slate Roof - Gable (alt)", "roof", 0, 1, null],
+  219: ["Dark Slate Roof - Hip", "roof", 0, 1, null],
+  220: ["Wood Shingle Roof - Flat", "roof", 0, 1, null],
+  221: ["Wood Shingle Roof - Gable", "roof", 0, 1, null],
+  222: ["Wood Shingle Roof - Dormer", "roof", 0, 1, null],
+  223: ["Wood Shingle Roof - Gable (alt)", "roof", 0, 1, null],
+  224: ["Wood Shingle Roof - Hip", "roof", 0, 1, null],
+  225: ["Crimson Tile Roof - Flat", "roof", 0, 1, null],
+  226: ["Crimson Tile Roof - Gable", "roof", 0, 1, null],
+  227: ["Crimson Tile Roof - Dormer", "roof", 0, 1, null],
+  228: ["Crimson Tile Roof - Gable (alt)", "roof", 0, 1, null],
+  229: ["Crimson Tile Roof - Hip", "roof", 0, 1, null],
+  230: ["Thatch Roof - Flat", "roof", 0, 1, null],
+  231: ["Thatch Roof - Gable", "roof", 0, 1, null],
+  232: ["Thatch Roof - Dormer", "roof", 0, 1, null],
+  233: ["Thatch Roof - Gable (alt)", "roof", 0, 1, null],
+  234: ["Thatch Roof - Hip", "roof", 0, 1, null],
+  235: ["Verdigris Copper Roof - Flat", "roof", 0, 1, null],
+  236: ["Verdigris Copper Roof - Gable", "roof", 0, 1, null],
+  237: ["Verdigris Copper Roof - Dormer", "roof", 0, 1, null],
+  238: ["Verdigris Copper Roof - Gable (alt)", "roof", 0, 1, null],
+  239: ["Verdigris Copper Roof - Hip", "roof", 0, 1, null],
+  240: ["Red-Gold Awning", "awning", 0, 1, null],
+  241: ["Red-Gold Awning (alt)", "awning", 0, 1, null],
+  242: ["Red-Gold Awning (alt 2)", "awning", 0, 1, null],
+  243: ["Red-Gold Awning (slope L)", "awning", 0, 1, null],
+  244: ["Red-Gold Awning (slope R)", "awning", 0, 1, null],
+  245: ["Blue-White Awning", "awning", 0, 1, null],
+  246: ["Blue-White Awning (alt)", "awning", 0, 1, null],
+  247: ["Green Stall Cover", "awning", 0, 1, null],
+  248: ["Tan Stall Cover", "awning", 0, 1, null],
+  249: ["Canvas Tent Cover", "awning", 0, 1, null],
+  250: ["Purple Scalloped Awning", "awning", 0, 1, null],
+  251: ["Purple Scalloped Awning (alt)", "awning", 0, 1, null],
+  252: ["Purple Scalloped Awning (alt 2)", "awning", 0, 1, null],
+  253: ["Cream Canvas Awning", "awning", 0, 1, null],
+  254: ["Cream Canvas Awning (alt)", "awning", 0, 1, null],
+  255: ["Wooden Shelter Roof", "awning", 0, 1, null],
+  256: ["Wooden Eave Bracket", "awning", 0, 1, null],
+  257: ["Wooden Pergola", "awning", 0, 1, null],
+  258: ["Wooden Corbel", "awning", 0, 1, null],
+  259: ["Iron Sign Bracket", "awning", 0, 1, null],
+  260: ["Plank Door", "door", 1, 1, null],
+  261: ["Arched Door (stone frame)", "door", 1, 1, null],
+  262: ["Round Timber Door", "door", 1, 1, null],
+  263: ["Arched Door (stone, panel)", "door", 1, 1, null],
+  264: ["Arched Door (stone, plain)", "door", 1, 1, null],
+  265: ["Iron-Banded Door", "door", 1, 1, null],
+  266: ["Dark Iron-Banded Door", "door", 1, 1, null],
+  267: ["Cellar Hatch Doors", "door", 1, 1, null],
+  268: ["Round Plank Door", "door", 1, 1, null],
+  269: ["Barred Iron Door", "door", 1, 1, null],
+  270: ["Glass Double Doors", "door", 1, 1, null],
+  271: ["Glass Double Doors (alt)", "door", 1, 1, null],
+  272: ["Great Arched Doors", "door", 1, 1, null],
+  273: ["Great Arched Doors (alt)", "door", 1, 1, null],
+  274: ["Great Arched Doors (plain)", "door", 1, 1, null],
+  275: ["Stone Archway Door", "door", 1, 1, null],
+  276: ["Portcullis in Stone Wall", "door", 1, 1, null],
+  277: ["Arched Door in Stone Wall", "door", 1, 1, null],
+  278: ["Round Door (alt)", "door", 1, 1, null],
+  279: ["Stone-Frame Door (alt)", "door", 1, 1, null],
+  280: ["Bay Window", "window", 0, 1, null],
+  281: ["Bay Window (alt)", "window", 0, 1, null],
+  282: ["Stained Glass Window", "window", 0, 1, null],
+  283: ["Stained Glass Window (alt)", "window", 0, 1, null],
+  284: ["Rose Window", "window", 0, 1, null],
+  285: ["Lattice Window", "window", 0, 1, null],
+  286: ["Lit Lattice Window", "window", 0, 1, null],
+  287: ["Hanging Lantern", "prop", 0, 1, null],
+  288: ["Gothic Window", "window", 0, 1, null],
+  289: ["Gothic Window (alt)", "window", 0, 1, null],
+  290: ["Barred Window", "window", 0, 1, null],
+  291: ["Barred Window (alt)", "window", 0, 1, null],
+  292: ["Boarded Window", "window", 0, 1, null],
+  293: ["Shuttered Window (flowers)", "window", 0, 1, null],
+  294: ["Shuttered Window (flowers, alt)", "window", 0, 1, null],
+  295: ["Round Window", "window", 0, 1, null],
+  296: ["Tunnel Archway", "door", 1, 1, null],
+  297: ["Tunnel Archway (alt)", "door", 1, 1, null],
+  298: ["Narrow Gothic Window", "window", 0, 1, null],
+  299: ["Narrow Gothic Window (alt)", "window", 0, 1, null],
+  300: ["Wood Fence", "fence", 0, 1, null],
+  301: ["Wood Fence Post", "fence", 0, 1, null],
+  302: ["Wood Fence Corner (top-left)", "fence", 0, 1, null],
+  303: ["Wood Fence Corner (top-right)", "fence", 0, 1, null],
+  304: ["Wood Fence Corner (bottom-left)", "fence", 0, 1, null],
+  305: ["Wood Fence Corner (bottom-right)", "fence", 0, 1, null],
+  306: ["Wood Fence End", "fence", 0, 1, null],
+  307: ["Wood Fence (thin)", "fence", 0, 1, null],
+  308: ["Wooden Gate (closed)", "fence", 0, 1, null],
+  309: ["Wooden Gate (open)", "gate", 1, 1, null],
+  310: ["Iron Fence", "fence", 0, 1, null],
+  311: ["Iron Fence Post", "fence", 0, 1, null],
+  312: ["Iron Fence + Post (left)", "fence", 0, 1, null],
+  313: ["Iron Fence + Post (right)", "fence", 0, 1, null],
+  314: ["Iron Fence + Post (left, alt)", "fence", 0, 1, null],
+  315: ["Iron Fence + Post (right, alt)", "fence", 0, 1, null],
+  316: ["Iron Latch Post", "fence", 0, 1, null],
+  317: ["Broken Iron Fence", "fence", 0, 1, null],
+  318: ["Iron Gate in Stone Pillars (closed)", "fence", 0, 1, null],
+  319: ["Iron Gate in Stone Pillars (open)", "gate", 1, 1, null],
+  320: ["Stone Wall", "fence", 0, 1, null],
+  321: ["Stone Wall (vertical)", "fence", 0, 1, null],
+  322: ["Stone Wall Corner (top-left)", "fence", 0, 1, null],
+  323: ["Stone Wall Corner (top-right)", "fence", 0, 1, null],
+  324: ["Stone Wall Corner (bottom-left)", "fence", 0, 1, null],
+  325: ["Stone Wall Corner (bottom-right)", "fence", 0, 1, null],
+  326: ["Stone Pillar", "fence", 0, 1, null],
+  327: ["Stone Wall (low)", "fence", 0, 1, null],
+  328: ["Broken Stone Wall", "fence", 0, 1, null],
+  329: ["Stone Pillar (alt)", "fence", 0, 1, null],
+  330: ["Oak Tree", "foliage", 0, 1, null],
+  331: ["Pine Tree", "foliage", 0, 1, null],
+  332: ["Bare Tree", "foliage", 0, 1, null],
+  333: ["Autumn Tree", "foliage", 0, 1, null],
+  334: ["Cherry Blossom Tree", "foliage", 0, 1, null],
+  335: ["Willow Tree", "foliage", 0, 1, null],
+  336: ["Birch Tree", "foliage", 0, 1, null],
+  337: ["Dark Pine", "foliage", 0, 1, null],
+  338: ["Gnarled Oak", "foliage", 0, 1, null],
+  339: ["Hollow Dead Tree", "foliage", 0, 1, null],
+  340: ["Berry Bush", "foliage", 0, 1, null],
+  341: ["Lilac Bush", "foliage", 0, 1, null],
+  342: ["Bramble Thicket", "foliage", 0, 1, null],
+  343: ["Rose Bush", "foliage", 0, 1, null],
+  344: ["Fern Patch", "foliage", 1, 1, "low"],
+  345: ["Glowing Mushrooms", "foliage", 1, 1, "low"],
+  346: ["Toadstool Cluster", "foliage", 1, 1, "low"],
+  347: ["Wildflower Patch", "foliage", 1, 1, "low"],
+  348: ["Gorse Bush", "foliage", 0, 1, null],
+  349: ["Red Coral Shrub", "foliage", 0, 1, null],
+  350: ["Mossy Boulder", "obstacle", 0, 1, null],
+  351: ["Dark Boulder", "obstacle", 0, 1, null],
+  352: ["Crystal Rocks", "obstacle", 0, 1, null],
+  353: ["Grey Boulders", "obstacle", 0, 1, null],
+  354: ["Flat Rocks", "obstacle", 0, 1, null],
+  355: ["Mossy Flat Rocks", "obstacle", 0, 1, null],
+  356: ["Cracked Slab Rock", "obstacle", 0, 1, null],
+  357: ["Grassy Rocks", "obstacle", 0, 1, null],
+  358: ["Cave Mouth Rocks", "obstacle", 0, 1, null],
+  359: ["Standing Stone", "obstacle", 0, 1, null],
+  360: ["Mossy Log", "obstacle", 0, 1, null],
+  361: ["Tree Stump", "obstacle", 0, 1, null],
+  362: ["Mushroom Log", "obstacle", 0, 1, null],
+  363: ["Stacked Logs", "obstacle", 0, 1, null],
+  364: ["Chopped Stump", "obstacle", 0, 1, null],
+  365: ["Hollow Stump", "obstacle", 0, 1, null],
+  366: ["Root Tangle", "obstacle", 0, 1, null],
+  367: ["Dead Branches", "obstacle", 0, 1, null],
+  368: ["Branch Pile", "obstacle", 0, 1, null],
+  369: ["Cattails", "obstacle", 0, 1, null],
+  370: ["Weathered Headstone", "landmark", 0, 1, null],
+  371: ["Stone Mausoleum", "landmark", 0, 1, null],
+  372: ["Celtic Cross", "landmark", 0, 1, null],
+  373: ["Bone Pile", "landmark", 0, 1, null],
+  374: ["Tomb Slab", "landmark", 0, 1, null],
+  375: ["Angel Statue", "landmark", 0, 1, null],
+  376: ["Obelisk", "landmark", 0, 1, null],
+  377: ["Grave Mound", "landmark", 0, 1, null],
+  378: ["Iron Streetlamp", "landmark", 0, 1, null],
+  379: ["Gargoyle Statue", "landmark", 0, 1, null],
+  380: ["Iron Lamp Post", "prop", 0, 1, null],
+  381: ["Wall Lantern", "prop", 0, 1, null],
+  382: ["Signpost", "prop", 0, 1, null],
+  383: ["Roofed Well", "prop", 0, 1, null],
+  384: ["Fire Brazier", "prop", 0, 1, null],
+  385: ["Campfire", "prop", 0, 1, null],
+  386: ["Stone Steps", "path", 1, 1, null],
+  387: ["Crates and Sacks", "prop", 0, 1, null],
+  388: ["Barrels and Crates", "prop", 0, 1, null],
+  389: ["Market Cart", "prop", 0, 1, null],
+  390: ["Heraldic Banner Stand", "prop", 0, 1, null],
+  391: ["Notice Board", "prop", 0, 1, null],
+  392: ["Anvil on Stump", "prop", 0, 1, null],
+  393: ["Forge Fire Pit", "prop", 0, 1, null],
+  394: ["Stone Bench", "prop", 0, 1, null],
+  395: ["Wooden Bench", "prop", 0, 1, null],
+  396: ["Hitching Rail", "prop", 0, 1, null],
+  397: ["Water Trough", "prop", 0, 1, null],
+  398: ["Town Fountain", "prop", 0, 1, null],
+  399: ["Hanging Cage", "prop", 0, 1, null],
+  400: ["Wide Table", "furniture", 0, 1, null],
+  401: ["Long Table", "furniture", 0, 1, null],
+  402: ["Round Table", "furniture", 0, 1, null],
+  403: ["Chair (front)", "furniture", 0, 1, null],
+  404: ["Chair (side)", "furniture", 0, 1, null],
+  405: ["Red Sofa", "furniture", 0, 1, null],
+  406: ["Booth Seats", "furniture", 0, 1, null],
+  407: ["Stool", "furniture", 0, 1, null],
+  408: ["Rocking Chair", "furniture", 0, 1, null],
+  409: ["Small Table", "furniture", 0, 1, null],
+  410: ["Bed (red)", "furniture", 0, 1, null],
+  411: ["Bed (blue)", "furniture", 0, 1, null],
+  412: ["Canopy Bed", "furniture", 0, 1, null],
+  413: ["Stone Fireplace", "furniture", 0, 1, null],
+  414: ["Brick Fireplace", "furniture", 0, 1, null],
+  415: ["Gilt Mirror", "furniture", 0, 1, null],
+  416: ["Grandfather Clock", "furniture", 0, 1, null],
+  417: ["Dresser", "furniture", 0, 1, null],
+  418: ["Wardrobe", "furniture", 0, 1, null],
+  419: ["Nightstand", "furniture", 0, 1, null],
+  420: ["Round Rug", "rug", 1, 1, null],
+  421: ["Patterned Rug", "rug", 1, 1, null],
+  422: ["Wooden Chest", "furniture", 0, 1, null],
+  423: ["Iron-Bound Chest", "furniture", 0, 1, null],
+  424: ["Wash Tub", "furniture", 0, 1, null],
+  425: ["Writing Desk", "furniture", 0, 1, null],
+  426: ["Candle Table", "furniture", 0, 1, null],
+  427: ["Wooden Bench", "furniture", 0, 1, null],
+  428: ["Screen and Coat Rack", "furniture", 0, 1, null],
+  429: ["Crockery Hutch", "furniture", 0, 1, null],
+  430: ["Counter", "furniture", 0, 1, null],
+  431: ["Counter (alt)", "furniture", 0, 1, null],
+  432: ["Counter Corner (left)", "furniture", 0, 1, null],
+  433: ["Counter Corner (right)", "furniture", 0, 1, null],
+  434: ["Swinging Counter Gate", "furniture", 0, 1, null],
+  435: ["Counter (notched)", "furniture", 0, 1, null],
+  436: ["Counter with Register", "furniture", 0, 1, null],
+  437: ["Potion Shelf", "furniture", 0, 1, null],
+  438: ["Herb and Potion Shelf", "furniture", 0, 1, null],
+  439: ["Jar Shelf", "furniture", 0, 1, null],
+  440: ["Stone Workbench", "furniture", 0, 1, null],
+  441: ["Diamond Rug", "rug", 1, 1, null],
+  442: ["Anvil", "furniture", 0, 1, null],
+  443: ["Forge Furnace", "furniture", 0, 1, null],
+  444: ["Water Trough", "furniture", 0, 1, null],
+  445: ["Bubbling Cauldron", "furniture", 0, 1, null],
+  446: ["Open Book Lectern", "furniture", 0, 1, null],
+  447: ["Scroll Lectern", "furniture", 0, 1, null],
+  448: ["Alchemy Table", "furniture", 0, 1, null],
+  449: ["Herb Drying Rack", "furniture", 0, 1, null],
+  450: ["Bookshelf", "furniture", 0, 1, null],
+  451: ["Bookshelf (alt)", "furniture", 0, 1, null],
+  452: ["Weapon Rack", "furniture", 0, 1, null],
+  453: ["Armor Stand", "furniture", 0, 1, null],
+  454: ["Stacked Crates", "furniture", 0, 1, null],
+  455: ["Grain Barrels", "furniture", 0, 1, null],
+  456: ["Grain Sacks", "furniture", 0, 1, null],
+  457: ["Flour Sacks", "furniture", 0, 1, null],
+  458: ["Merchant Scales", "furniture", 0, 1, null],
+  459: ["Tool Bench", "furniture", 0, 1, null],
+  460: ["Lion Banner", "furniture", 0, 1, null],
+  461: ["Moon Banner", "furniture", 0, 1, null],
+  462: ["Leaf Banner", "furniture", 0, 1, null],
+  463: ["Wing Banner", "furniture", 0, 1, null],
+  464: ["Tavern Sign", "furniture", 0, 1, null],
+  465: ["Potion Shop Sign", "furniture", 0, 1, null],
+  466: ["Smithy Sign", "furniture", 0, 1, null],
+  467: ["Wall Lantern", "furniture", 0, 1, null],
+  468: ["Hanging Lantern Post", "furniture", 0, 1, null],
+  469: ["Hook Post", "furniture", 0, 1, null],
+  470: ["Fountain", "furniture", 0, 1, null],
+  471: ["Bird Bath", "furniture", 0, 1, null],
+  472: ["Red Flower Box", "furniture", 0, 1, null],
+  473: ["Mixed Flower Box", "furniture", 0, 1, null],
+  474: ["Firewood Stack", "furniture", 0, 1, null],
+  475: ["Kindling", "furniture", 0, 1, null],
+  476: ["Candelabras", "furniture", 0, 1, null],
+  477: ["Chandelier", "ceiling", 1, 1, null],
+  478: ["Chandelier (alt)", "ceiling", 1, 1, null],
+  479: ["Wall Torches", "furniture", 0, 1, null],
+  480: ["Stone Columns", "furniture", 0, 1, null],
+  481: ["Broken Columns", "furniture", 0, 1, null],
+  482: ["Stone Tomb", "furniture", 0, 1, null],
+  483: ["Shrine Altar", "furniture", 0, 1, null],
+  484: ["Reading Lectern", "furniture", 0, 1, null],
+  485: ["Gargoyle Statue", "furniture", 0, 1, null],
+  486: ["Urn and Plant", "furniture", 0, 1, null],
+  487: ["Hanging Banners", "furniture", 0, 1, null],
+  488: ["Stag Head", "furniture", 0, 1, null],
+  489: ["Fire Brazier", "furniture", 0, 1, null],
+  490: ["Wine Racks", "furniture", 0, 1, null],
+  491: ["Kegs", "furniture", 0, 1, null],
+  492: ["Stools", "furniture", 0, 1, null],
+  493: ["Floor Grate", "floor", 1, 1, null],
+  494: ["Open Trapdoor", "furniture", 0, 1, null],
+  495: ["Rope Coils", "furniture", 0, 1, null],
+  496: ["Hanging Herbs and Garlic", "furniture", 0, 1, null],
+  497: ["Chandelier (large)", "ceiling", 1, 1, null],
+  498: ["Stone Stairs", "path", 1, 1, null],
+  499: ["Small Fountain", "furniture", 0, 1, null]
+};
 
 const TILE_REGISTRY_500 = build500TileRegistry();
 
@@ -2885,6 +3653,9 @@ function initAllFallbacks() {
   NPCS_DATA.forEach(n => {
     if (!processedSprites[n.id]) processedSprites[n.id] = buildProceduralFallback(n.id, n.name, n.color, "npc");
   });
+  AMBIENT_SPRITES.forEach(v => {
+    if (!processedSprites[v.id]) processedSprites[v.id] = buildProceduralFallback(v.id, v.name, v.color, "npc");
+  });
   NICE_ENCOUNTERS_DATA.forEach(e => {
     if (!processedSprites[e.id]) processedSprites[e.id] = buildProceduralFallback(e.id, e.name, e.color, "nice");
   });
@@ -3110,7 +3881,8 @@ function applyCustomAssetKey(key, dataUrl, saveToDb = true) {
         };
 
         Object.keys(hueCache).forEach(k => {
-          if (k === key || k.startsWith(key + "_") || k.startsWith(baseKey + "_")) {
+          if (k === key || k.startsWith(key + "_") || k.startsWith(baseKey + "_") ||
+              k.startsWith("canvas:" + key + "_") || k.startsWith("canvas:" + baseKey + "_")) {
             delete hueCache[k];
           }
         });
@@ -3172,48 +3944,84 @@ const OVERLAY_ROT_MAP = Array.from({ length: MAP_ROWS }, () => Array(MAP_COLS).f
 
 const BUILDINGS = [
   // Havenbrook Buildings
-  { name: "Pippin's Provisions", town: "Havenbrook", npcId: "pippin", x: 3, y: 1, w: 4, h: 3, doorX: 5, doorY: 3 },
-  { name: "Bramble's Apothecary", town: "Havenbrook", npcId: "bramble", x: 8, y: 1, w: 4, h: 3, doorX: 9, doorY: 3 },
-  { name: "Barnaby's Sanctum", town: "Havenbrook", npcId: "barnaby", x: 14, y: 1, w: 4, h: 3, doorX: 15, doorY: 3 },
-  { name: "Fizz's Trapworks", town: "Havenbrook", npcId: "fizz", x: 19, y: 1, w: 4, h: 3, doorX: 20, doorY: 3 },
-  { name: "Tusker's Rest Camp", town: "Havenbrook", npcId: "tusker", x: 3, y: 12, w: 4, h: 2, doorX: 5, doorY: 12 },
-  { name: "Monster Collector Guild", town: "Havenbrook", npcId: "guildmaster", service: "collector", x: 16, y: 12, w: 5, h: 3, doorX: 18, doorY: 12 },
+  { name: "Pippin's Provisions", town: "Havenbrook", npcId: "pippin", x: 3, y: 1, w: 4, h: 3, doorX: 5, doorY: 3, npcInX: 5, npcInY: 3 },
+  { name: "Bramble's Apothecary", town: "Havenbrook", npcId: "bramble", x: 8, y: 1, w: 4, h: 3, doorX: 9, doorY: 3, npcInX: 5, npcInY: 3 },
+  { name: "Barnaby's Sanctum", town: "Havenbrook", npcId: "barnaby", x: 14, y: 1, w: 4, h: 3, doorX: 15, doorY: 3, npcInX: 5, npcInY: 3 },
+  { name: "Fizz's Trapworks", town: "Havenbrook", npcId: "fizz", x: 19, y: 1, w: 4, h: 3, doorX: 20, doorY: 3, npcInX: 5, npcInY: 3 },
+  { name: "Tusker's Rest Camp", town: "Havenbrook", npcId: "tusker", x: 3, y: 12, w: 4, h: 2, doorX: 5, doorY: 12, npcInX: 5, npcInY: 3 },
+  { name: "Monster Collector Guild", town: "Havenbrook", npcId: "guildmaster", service: "collector", x: 16, y: 12, w: 5, h: 3, doorX: 18, doorY: 12, npcInX: 5, npcInY: 3 },
 
   // Briarwood Hollow Buildings
-  { name: "Fern's Spore Apothecary", town: "Briarwood Hollow", npcId: "fern", x: 9, y: 41, w: 4, h: 3, doorX: 11, doorY: 43 },
-  { name: "Thornton's Cedar Lodge", town: "Briarwood Hollow", npcId: "thornton", x: 16, y: 41, w: 4, h: 3, doorX: 18, doorY: 43 },
+  { name: "Fern's Spore Apothecary", town: "Briarwood Hollow", npcId: "fern", x: 9, y: 41, w: 4, h: 3, doorX: 11, doorY: 43, npcInX: 5, npcInY: 3 },
+  { name: "Thornton's Cedar Lodge", town: "Briarwood Hollow", npcId: "thornton", x: 16, y: 41, w: 4, h: 3, doorX: 18, doorY: 43, npcInX: 5, npcInY: 3 },
 
   // Suncrest Shore Buildings
-  { name: "Marina's Harbor Galley", town: "Suncrest Shore", npcId: "marina", x: 43, y: 42, w: 4, h: 3, doorX: 45, doorY: 44 },
-  { name: "Coral's Tidepool Curios", town: "Suncrest Shore", npcId: "coral", x: 50, y: 42, w: 4, h: 3, doorX: 52, doorY: 44 },
+  { name: "Marina's Harbor Galley", town: "Suncrest Shore", npcId: "marina", x: 43, y: 42, w: 4, h: 3, doorX: 45, doorY: 44, npcInX: 5, npcInY: 3 },
+  { name: "Coral's Tidepool Curios", town: "Suncrest Shore", npcId: "coral", x: 50, y: 42, w: 4, h: 3, doorX: 52, doorY: 44, npcInX: 5, npcInY: 3 },
 
   // Duskhollow Buildings
-  { name: "Vesper's Lantern Archive", town: "Duskhollow", npcId: "vesper", x: 63, y: 8, w: 4, h: 3, doorX: 65, doorY: 10 },
-  { name: "Mordecai's Sanctuary", town: "Duskhollow", npcId: "mordecai", x: 71, y: 8, w: 4, h: 3, doorX: 73, doorY: 10 },
+  { name: "Vesper's Lantern Archive", town: "Duskhollow", npcId: "vesper", x: 63, y: 8, w: 4, h: 3, doorX: 65, doorY: 10, npcInX: 5, npcInY: 3 },
+  { name: "Mordecai's Sanctuary", town: "Duskhollow", npcId: "mordecai", x: 71, y: 8, w: 4, h: 3, doorX: 73, doorY: 10, npcInX: 5, npcInY: 3 },
 
   // Ashspire Crag Buildings
-  { name: "Cinder's Obsidian Forge", town: "Ashspire Crag", npcId: "cinder", x: 76, y: 37, w: 4, h: 3, doorX: 78, doorY: 39 },
-  { name: "Basalt's Summit Camp", town: "Ashspire Crag", npcId: "basalt", x: 82, y: 37, w: 4, h: 3, doorX: 84, doorY: 39 },
+  { name: "Cinder's Obsidian Forge", town: "Ashspire Crag", npcId: "cinder", x: 76, y: 37, w: 4, h: 3, doorX: 78, doorY: 39, npcInX: 5, npcInY: 3 },
+  { name: "Basalt's Summit Camp", town: "Ashspire Crag", npcId: "basalt", x: 82, y: 37, w: 4, h: 3, doorX: 84, doorY: 39, npcInX: 5, npcInY: 3 },
 
   // Frostpine Ridge Buildings
-  { name: "Frostpine Provisioner", town: "Frostpine Ridge", npcId: "frost_warden", x: 121, y: 6, w: 4, h: 3, doorX: 123, doorY: 8 },
-  { name: "Frostpine Rest Hearth", town: "Frostpine Ridge", npcId: "frost_healer", x: 131, y: 6, w: 4, h: 3, doorX: 133, doorY: 8 },
+  { name: "Frostpine Provisioner", town: "Frostpine Ridge", npcId: "frost_warden", x: 121, y: 6, w: 4, h: 3, doorX: 123, doorY: 8, npcInX: 5, npcInY: 3 },
+  { name: "Frostpine Rest Hearth", town: "Frostpine Ridge", npcId: "frost_healer", x: 131, y: 6, w: 4, h: 3, doorX: 133, doorY: 8, npcInX: 5, npcInY: 3 },
 
   // Thornwick Crossing Buildings
-  { name: "Thornwick Trade Hall", town: "Thornwick Crossing", npcId: "thorn_trader", x: 119, y: 45, w: 4, h: 3, doorX: 121, doorY: 47 },
-  { name: "Thornwick Wayfarer Inn", town: "Thornwick Crossing", npcId: "thorn_curio", x: 130, y: 45, w: 4, h: 3, doorX: 132, doorY: 47 },
+  { name: "Thornwick Trade Hall", town: "Thornwick Crossing", npcId: "thorn_trader", x: 119, y: 45, w: 4, h: 3, doorX: 121, doorY: 47, npcInX: 5, npcInY: 3 },
+  { name: "Thornwick Wayfarer Inn", town: "Thornwick Crossing", npcId: "thorn_curio", x: 130, y: 45, w: 4, h: 3, doorX: 132, doorY: 47, npcInX: 5, npcInY: 2 },
 
   // Mirefen Hollow Buildings
-  { name: "Mirefen Herbalist Hut", town: "Mirefen Hollow", npcId: "mire_alchemist", x: 6, y: 78, w: 4, h: 3, doorX: 8, doorY: 80 },
-  { name: "Mirefen Causeway Camp", town: "Mirefen Hollow", npcId: "mire_guide", x: 17, y: 78, w: 4, h: 3, doorX: 19, doorY: 80 },
+  { name: "Mirefen Herbalist Hut", town: "Mirefen Hollow", npcId: "mire_alchemist", x: 6, y: 78, w: 4, h: 3, doorX: 8, doorY: 80, npcInX: 5, npcInY: 3 },
+  { name: "Mirefen Causeway Camp", town: "Mirefen Hollow", npcId: "mire_guide", x: 17, y: 78, w: 4, h: 3, doorX: 19, doorY: 80, npcInX: 5, npcInY: 3 },
 
   // Sunspire Terrace Buildings
-  { name: "Sunspire Curio Pavilion", town: "Sunspire Terrace", npcId: "sun_warder", x: 60, y: 78, w: 4, h: 3, doorX: 62, doorY: 80 },
-  { name: "Sunspire Sanctuary", town: "Sunspire Terrace", npcId: "sun_healer", x: 73, y: 78, w: 4, h: 3, doorX: 75, doorY: 80 },
+  { name: "Sunspire Curio Pavilion", town: "Sunspire Terrace", npcId: "sun_warder", x: 60, y: 78, w: 4, h: 3, doorX: 62, doorY: 80, npcInX: 5, npcInY: 3 },
+  { name: "Sunspire Sanctuary", town: "Sunspire Terrace", npcId: "sun_healer", x: 73, y: 78, w: 4, h: 3, doorX: 75, doorY: 80, npcInX: 5, npcInY: 3 },
 
   // Cinderfall Bastion Buildings
-  { name: "Cinderfall Armory", town: "Cinderfall Bastion", npcId: "cinder_smith", x: 119, y: 78, w: 4, h: 3, doorX: 121, doorY: 80 },
-  { name: "Cinderfall Ward Post", town: "Cinderfall Bastion", npcId: "cinder_odd", x: 130, y: 78, w: 4, h: 3, doorX: 132, doorY: 80 }
+  { name: "Cinderfall Armory", town: "Cinderfall Bastion", npcId: "cinder_smith", x: 119, y: 78, w: 4, h: 3, doorX: 121, doorY: 80, npcInX: 5, npcInY: 3 },
+  { name: "Cinderfall Ward Post", town: "Cinderfall Bastion", npcId: "cinder_odd", x: 130, y: 78, w: 4, h: 3, doorX: 132, doorY: 80, npcInX: 5, npcInY: 3 },
+  // ---- Homes, workplaces and lairs added for the NPCs (interiors live in the map file) ----
+  { name: "Cutter's Gatehouse", town: "Havenbrook", x: 3, y: 5, w: 4, h: 3, doorX: 5, doorY: 7, interiorId: "home_cutter" },
+  { name: "Prism's Hue Parlor", town: "Havenbrook", npcId: "prism", x: 21, y: 8, w: 3, h: 3, doorX: 22, doorY: 10, interiorId: "home_prism" },
+  { name: "Puddles' Oddity Shop", town: "Havenbrook", npcId: "puddles", x: 8, y: 10, w: 3, h: 3, doorX: 9, doorY: 12, interiorId: "home_puddles" },
+  { name: "Wick's Lamp Loft", town: "Havenbrook", npcId: "npc_slot_23", x: 6, y: 17, w: 4, h: 3, doorX: 8, doorY: 19, interiorId: "home_wick" },
+  { name: "Bristle's Lodge", town: "Havenbrook", npcId: "npc_slot_35", x: 15, y: 17, w: 4, h: 3, doorX: 17, doorY: 19, interiorId: "home_bristle" },
+  { name: "Hazel's Grove Lodge", town: "Briarwood Hollow", npcId: "npc_slot_19", x: 9, y: 48, w: 4, h: 3, doorX: 11, doorY: 50, interiorId: "home_hazel" },
+  { name: "Osric's Relic Forge", town: "Briarwood Hollow", npcId: "osric", x: 17, y: 48, w: 4, h: 3, doorX: 19, doorY: 50, interiorId: "home_osric" },
+  { name: "Gulliver's Guide Hall", town: "Suncrest Shore", npcId: "gulliver", x: 42, y: 48, w: 4, h: 3, doorX: 44, doorY: 50, interiorId: "home_gulliver" },
+  { name: "Dory's Dock Infirmary", town: "Suncrest Shore", npcId: "npc_slot_20", x: 47, y: 48, w: 4, h: 3, doorX: 49, doorY: 50, interiorId: "home_dory" },
+  { name: "Pike's Net & Trap Shed", town: "Suncrest Shore", npcId: "npc_slot_37", x: 52, y: 48, w: 4, h: 3, doorX: 54, doorY: 50, interiorId: "home_pike" },
+  { name: "Dobbin's Caravan Kitchen", town: "Thornwick Crossing", npcId: "npc_slot_27", x: 120, y: 50, w: 4, h: 3, doorX: 122, doorY: 52, interiorId: "home_dobbin" },
+  { name: "Wren's Crossroads Clinic", town: "Thornwick Crossing", npcId: "npc_slot_28", x: 120, y: 54, w: 4, h: 3, doorX: 122, doorY: 56, interiorId: "home_wren" },
+  { name: "Tamsin's Salt & Wards", town: "Thornwick Crossing", npcId: "npc_slot_41", x: 131, y: 52, w: 4, h: 3, doorX: 133, doorY: 54, interiorId: "home_tamsin" },
+  { name: "Moss's Stilt Sickroom", town: "Mirefen Hollow", npcId: "npc_slot_29", x: 7, y: 82, w: 4, h: 3, doorX: 9, doorY: 84, interiorId: "home_moss" },
+  { name: "Tuck's Smokehouse", town: "Mirefen Hollow", npcId: "npc_slot_30", x: 7, y: 86, w: 4, h: 3, doorX: 9, doorY: 88, interiorId: "home_tuck" },
+  { name: "Heron's Snare Shop", town: "Mirefen Hollow", npcId: "npc_slot_42", x: 17, y: 86, w: 4, h: 3, doorX: 19, doorY: 88, interiorId: "home_heron" },
+  { name: "Marigold's Terrace Cafe", town: "Sunspire Terrace", npcId: "npc_slot_31", x: 61, y: 86, w: 4, h: 3, doorX: 63, doorY: 88, interiorId: "home_marigold" },
+  { name: "Brindle's Ranger Supply", town: "Sunspire Terrace", npcId: "npc_slot_32", x: 67, y: 86, w: 4, h: 3, doorX: 69, doorY: 88, interiorId: "home_brindle" },
+  { name: "Nettle's Tonic Stall", town: "Sunspire Terrace", npcId: "npc_slot_43", x: 73, y: 86, w: 4, h: 3, doorX: 75, doorY: 88, interiorId: "home_nettle" },
+  { name: "Ashby's Field Infirmary", town: "Cinderfall Bastion", npcId: "npc_slot_33", x: 120, y: 86, w: 4, h: 3, doorX: 122, doorY: 88, interiorId: "home_ashby" },
+  { name: "Ladle's Mess Hall", town: "Cinderfall Bastion", npcId: "npc_slot_34", x: 126, y: 86, w: 4, h: 3, doorX: 128, doorY: 88, interiorId: "home_ladle" },
+  { name: "Malakor's Slag Forge", town: "Cinderfall Bastion", npcId: "malakor", x: 131, y: 86, w: 4, h: 3, doorX: 133, doorY: 88, interiorId: "home_malakor" },
+  { name: "Astrid's Relic Forge", town: "Frostpine Ridge", npcId: "astrid", x: 132, y: 14, w: 3, h: 3, doorX: 133, doorY: 16, interiorId: "home_astrid" },
+  { name: "Spruce's Tonic House", town: "Frostpine Ridge", npcId: "npc_slot_25", x: 125, y: 15, w: 2, h: 3, doorX: 126, doorY: 17, interiorId: "home_spruce" },
+  { name: "Sable's Pelt Exchange", town: "Frostpine Ridge", npcId: "npc_slot_26", x: 119, y: 14, w: 2, h: 3, doorX: 120, doorY: 16, interiorId: "home_sable" },
+  { name: "Trapper's Cottage", town: "Frostpine Ridge", x: 119, y: 10, w: 2, h: 2, doorX: 119, doorY: 11, interiorId: "home_trapper" },
+  { name: "Woodcutter's Cottage", town: "Frostpine Ridge", x: 137, y: 10, w: 2, h: 3, doorX: 138, doorY: 12, interiorId: "home_woodcutter" },
+  { name: "Maren's Gravekeeper Lodge", town: "Duskhollow", npcId: "maren", x: 58, y: 10, w: 3, h: 3, doorX: 60, doorY: 12, interiorId: "home_maren" },
+  { name: "Duskhollow Cottage", town: "Duskhollow", x: 58, y: 14, w: 3, h: 3, doorX: 58, doorY: 16, interiorId: "home_duskcottage" },
+  { name: "Lamp-Keeper's Cottage", town: "Duskhollow", x: 63, y: 16, w: 3, h: 3, doorX: 65, doorY: 18, interiorId: "home_lampkeeper" },
+  { name: "Kettle's Forge Kitchen", town: "Ashspire Crag", npcId: "npc_slot_22", x: 88, y: 38, w: 2, h: 2, doorX: 88, doorY: 39, interiorId: "home_kettle" },
+  { name: "Garnet's Apothecary", town: "Ashspire Crag", npcId: "npc_slot_39", x: 72, y: 42, w: 2, h: 3, doorX: 73, doorY: 44, interiorId: "home_garnet" },
+  { name: "Ashspire Bunkhouse", town: "Ashspire Crag", x: 89, y: 42, w: 3, h: 3, doorX: 91, doorY: 44, interiorId: "home_bunkhouse" },
+  { name: "Ping & Mallow's Cabin", town: "Havenbrook", x: 20, y: 23, w: 5, h: 3, doorX: 22, doorY: 25, interiorId: "home_cabin" },
+  { name: "Ruined Violet Chapel", town: "Duskhollow", x: 84, y: 18, w: 4, h: 3, doorX: 86, doorY: 20, interiorId: "lair_vespers_hexlord" }
 ];
 
 let activeInteriorId = null;
@@ -3295,9 +4103,16 @@ function initBuildingInteriors() {
     if (b.npcId) {
       const npc = NPCS_DATA.find(n => n.id === b.npcId);
       if (npc) {
+        // Keep an NPC's explicit spot inside the room (from BUILDINGS or a loaded map); only guess for a new home.
+        const hadHome = npc.interiorId === interiorId && Number.isFinite(npc.interiorX) && Number.isFinite(npc.interiorY);
         npc.interiorId = interiorId;
-        npc.interiorX = Math.max(2, Math.min(room.cols - 3, Math.floor(room.cols / 2) + 1));
-        npc.interiorY = Math.max(2, Math.min(room.rows - 3, 3));
+        if (Number.isFinite(b.npcInX) && Number.isFinite(b.npcInY)) {
+          npc.interiorX = b.npcInX;
+          npc.interiorY = b.npcInY;
+        } else if (!hadHome) {
+          npc.interiorX = Math.max(2, Math.min(room.cols - 3, Math.floor(room.cols / 2) + 1));
+          npc.interiorY = Math.max(2, Math.min(room.rows - 3, 3));
+        }
       }
     }
   });
@@ -4310,11 +5125,68 @@ function getNpcRuntime(npc) {
       animTimer: 0,
       animFrame: 0,
       moving: false,
+      path: [],
+      homeTownId: (!isInt && typeof getTownAt === "function") ? (getTownAt(homeTx, homeTy)?.id || null) : null,
       waitTimer: 0.5 + Math.random() * 3.0
     };
     npcRuntimeState[npc.id] = rt;
   }
   return rt;
+}
+
+// ---- NPC wandering ---------------------------------------------------------------------------
+// Instead of one-tile hops, an NPC picks a reachable spot near home and walks the whole path.
+// Indoors it stays inside the room; outdoors it stays inside its own town. NPCs with an explicit
+// roamPattern keep the old pattern movement.
+function npcCanStand(npc, rt, tx, ty) {
+  if (!isTileWalkable(tx, ty)) return false;
+  // (DOOR_WARPS holds overworld doorways, so it only applies outdoors; indoors the exit door is a door tile.)
+  if (isDoorTile(tx, ty) || (!activeInteriorId && DOOR_WARPS[`${tx},${ty}`])) return false;
+  if (activeInteriorId) {
+    const room = INTERIORS[activeInteriorId];
+    if (room && (tx < 1 || ty < 1 || tx > room.cols - 2 || ty > room.rows - 2)) return false;
+  } else if (rt.homeTownId) {
+    const town = getTownAt(tx, ty);
+    if (!town || town.id !== rt.homeTownId) return false;
+  }
+  return true;
+}
+
+function planNpcWander(npc, rt, startTx, startTy) {
+  const maxSteps = Number(npc.roamRadius) || (activeInteriorId ? 6 : 8);
+  const key = (x, y) => `${x},${y}`;
+  const prev = new Map([[key(startTx, startTy), null]]);
+  const dist = new Map([[key(startTx, startTy), 0]]);
+  const queue = [[startTx, startTy]];
+  const reachable = [];
+  while (queue.length) {
+    const [x, y] = queue.shift();
+    const d = dist.get(key(x, y));
+    if (d >= maxSteps) continue;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      const k = key(nx, ny);
+      if (dist.has(k)) continue;
+      if (Math.abs(nx - rt.homeTx) + Math.abs(ny - rt.homeTy) > maxSteps) continue;
+      if (!npcCanStand(npc, rt, nx, ny)) continue;
+      dist.set(k, d + 1);
+      prev.set(k, [x, y]);
+      queue.push([nx, ny]);
+      if (d + 1 >= 2) reachable.push([nx, ny, d + 1]);
+    }
+  }
+  if (!reachable.length) return [];
+  const far = reachable.filter((r) => r[2] >= 3);   // prefer a proper walk over a shuffle
+  const pool = far.length ? far : reachable;
+  const goal = pool[Math.floor(Math.random() * pool.length)];
+  const path = [];
+  let cur = goal;
+  while (cur && !(cur[0] === startTx && cur[1] === startTy)) {
+    path.unshift({ x: cur[0], y: cur[1] });
+    cur = prev.get(key(cur[0], cur[1]));
+  }
+  return path;
 }
 
 function updateNpcs(dt) {
@@ -4359,7 +5231,7 @@ function updateNpcs(dt) {
         rt.py = goalY;
         rt.moving = false;
         rt.animFrame = 0;
-        rt.waitTimer = 0.6 + Math.random() * 2.2;
+        rt.waitTimer = (rt.path && rt.path.length) ? 0 : 0.8 + Math.random() * 3.0;
       } else {
         rt.px += (dx / dist) * speed * dt;
         rt.py += (dy / dist) * speed * dt;
@@ -4375,6 +5247,44 @@ function updateNpcs(dt) {
 
     rt.waitTimer -= dt;
     if (rt.waitTimer > 0) return;
+
+    if (!npc.roamPattern) {
+      const curX = Math.floor(rt.px / TILE_SIZE);
+      const curY = Math.floor(rt.py / TILE_SIZE);
+      if (!rt.path || !rt.path.length) {
+        rt.path = planNpcWander(npc, rt, curX, curY);
+        if (!rt.path.length) {
+          rt.waitTimer = 1.5 + Math.random() * 2.5;
+          return;
+        }
+      }
+      const nxt = rt.path[0];
+      const pX = Math.floor(state.player.x / TILE_SIZE);
+      const pY = Math.floor(state.player.y / TILE_SIZE);
+      const taken = visibleNpcs.some((o) => {
+        if (o.id === npc.id) return false;
+        const ort = getNpcRuntime(o);
+        return (ort.targetTx === nxt.x && ort.targetTy === nxt.y) ||
+               (Math.floor(ort.px / TILE_SIZE) === nxt.x && Math.floor(ort.py / TILE_SIZE) === nxt.y);
+      });
+      if (!npcCanStand(npc, rt, nxt.x, nxt.y) || (nxt.x === pX && nxt.y === pY) || taken) {
+        rt.stuckTries++;
+        if (rt.stuckTries >= 3) { rt.path = []; rt.stuckTries = 0; }
+        rt.waitTimer = 0.5 + Math.random() * 0.8;
+        return;
+      }
+      rt.path.shift();
+      rt.stuckTries = 0;
+      rt.targetTx = nxt.x;
+      rt.targetTy = nxt.y;
+      const sdx = nxt.x - curX;
+      const sdy = nxt.y - curY;
+      rt.dir = sdx !== 0 ? (sdx < 0 ? 2 : 3) : (sdy < 0 ? 1 : 0);
+      rt.moving = true;
+      rt.animTimer = 0;
+      rt.animFrame = 1;
+      return;
+    }
 
     const pattern = NPC_ROAM_PATTERNS[rt.patternKey] || NPC_ROAM_PATTERNS.pace_lr;
     const rawOffset = pattern[rt.patternIndex % pattern.length];
@@ -4405,7 +5315,7 @@ function updateNpcs(dt) {
       const ntx = curTx + s.dx;
       const nty = curTy + s.dy;
       if (!isTileWalkable(ntx, nty)) return false;
-      if (isDoorTile(ntx, nty) || DOOR_WARPS[`${ntx},${nty}`]) return false;
+      if (isDoorTile(ntx, nty) || (!activeInteriorId && DOOR_WARPS[`${ntx},${nty}`])) return false;
       if (ntx === ptx && nty === pty) return false;
       const occupied = visibleNpcs.some(other => {
         if (other.id === npc.id) return false;
@@ -4786,6 +5696,22 @@ function onEnterTile(tx, ty) {
   }
 }
 
+// Hue-tinted copies are built once and reused (a canvas filter on every NPC every frame is slow).
+function getHueCanvas(spriteId, deg, entry) {
+  const key = `canvas:${spriteId}_${deg}`;
+  let c = hueCache[key];
+  if (!c || c.width !== entry.canvas.width || c.height !== entry.canvas.height) {
+    c = document.createElement("canvas");
+    c.width = entry.canvas.width;
+    c.height = entry.canvas.height;
+    const cx = c.getContext("2d");
+    cx.filter = `hue-rotate(${deg}deg) saturate(1.22)`;
+    cx.drawImage(entry.canvas, 0, 0);
+    hueCache[key] = c;
+  }
+  return c;
+}
+
 function drawCharacterSprite(spriteId, worldX, worldY, dir, frame, baselineOffset = 0, nameTag = "", subTag = "", hueDeg = 0) {
   const entry = processedSprites[spriteId];
   if (!entry) return;
@@ -4795,17 +5721,15 @@ function drawCharacterSprite(spriteId, worldX, worldY, dir, frame, baselineOffse
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  if (deg) {
-    ctx.filter = `hue-rotate(${deg}deg) saturate(1.22)`;
-  }
+  const srcCanvas = deg ? getHueCanvas(spriteId, deg, entry) : entry.canvas;
 
   const targetH = 114;
   let drawW = 96;
   let drawH = targetH;
 
   if (entry.isWalkSheet) {
-    const sw = entry.canvas.width / 4;
-    const sh = entry.canvas.height / 3;
+    const sw = srcCanvas.width / 4;
+    const sh = srcCanvas.height / 3;
     const aspect = sw / sh;
     drawW = Math.round(targetH * aspect);
     const row = dir === 3 ? 2 : dir;
@@ -4814,13 +5738,13 @@ function drawCharacterSprite(spriteId, worldX, worldY, dir, frame, baselineOffse
 
     ctx.translate(worldX, worldY + 28 + baselineOffset);
     if (dir === 3) ctx.scale(-1, 1);
-    ctx.drawImage(entry.canvas, sx, sy, sw, sh, -drawW / 2, -drawH, drawW, drawH);
+    ctx.drawImage(srcCanvas, sx, sy, sw, sh, -drawW / 2, -drawH, drawW, drawH);
   } else {
-    const aspect = entry.canvas.width / entry.canvas.height;
+    const aspect = srcCanvas.width / srcCanvas.height;
     drawW = Math.round(targetH * aspect);
     ctx.translate(worldX, worldY + 28 + baselineOffset);
     if (dir === 3) ctx.scale(-1, 1);
-    ctx.drawImage(entry.canvas, -drawW / 2, -drawH, drawW, drawH);
+    ctx.drawImage(srcCanvas, -drawW / 2, -drawH, drawW, drawH);
   }
   ctx.restore();
 
@@ -4871,6 +5795,9 @@ function drawRotatedTile(tCanvas, col, row, rotSteps, hueDeg = 0) {
   ctx.restore();
 }
 
+// Name banners over building roofs. Set to true to show them again.
+const SHOW_BUILDING_LABELS = false;
+
 function renderOverworld() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -4919,8 +5846,8 @@ function renderOverworld() {
     }
   }
 
-  // Building Roof Banners (Overworld only)
-  if (!activeInteriorId) {
+  // Building Roof Banners (Overworld only; hidden unless SHOW_BUILDING_LABELS is true)
+  if (SHOW_BUILDING_LABELS && !activeInteriorId) {
     BUILDINGS.forEach(b => {
       const bx = b.x * TILE_SIZE;
       const by = b.y * TILE_SIZE;
@@ -4950,6 +5877,8 @@ function renderOverworld() {
       return;
     }
     const rt = getNpcRuntime(npc);
+    const ntx = rt.px / TILE_SIZE, nty = rt.py / TILE_SIZE;
+    if (ntx < startCol - 2 || ntx > endCol + 3 || nty < startRow - 3 || nty > endRow + 3) return;
     let questMark = "";
     if (npc.completesQuestId && state.quests[npc.completesQuestId]?.status === "ready") {
       questMark = "?";
@@ -4965,8 +5894,9 @@ function renderOverworld() {
         rt.dir,
         rt.animFrame,
         0,
-        `${npc.name} (${npc.species})`,
-        questMark
+        (npc.ambient && Math.hypot(state.player.x - rt.px, state.player.y - rt.py) > TILE_SIZE * 3.2) ? "" : `${npc.name} (${npc.species})`,
+        questMark,
+        npc.hue || 0
       )
     });
   });
@@ -5317,15 +6247,19 @@ function triggerInteraction() {
   const py = state.player.y;
 
   const visibleNpcs = NPCS_DATA.filter(npc => (npc.interiorId || null) === activeInteriorId);
+  let nearestNpc = null;
+  let nearestDist = TILE_SIZE * 1.55;
   for (const npc of visibleNpcs) {
     if (npc.isBossNpc && typeof isBossOnCooldown === "function" && isBossOnCooldown(npc.bossId || npc.id)) {
       continue;
     }
     const rt = getNpcRuntime(npc);
-    if (Math.hypot(px - rt.px, py - rt.py) <= TILE_SIZE * 1.55) {
-      openNpcInteraction(npc.id);
-      return;
-    }
+    const d = Math.hypot(px - rt.px, py - rt.py);
+    if (d <= nearestDist) { nearestDist = d; nearestNpc = npc; }
+  }
+  if (nearestNpc) {
+    openNpcInteraction(nearestNpc.id);
+    return;
   }
 
   if (activeInteriorId && INTERIORS[activeInteriorId]) {
@@ -5461,6 +6395,20 @@ function triggerNiceEncounter() {
   showToast(enc.text);
 }
 
+// Most NPCs show their first line; NPCs flagged rotateDialogue cycle through all of theirs.
+function pickNpcLine(npc) {
+  const lines = Array.isArray(npc.dialogue) ? npc.dialogue.slice() : [];
+  if (npc.ambient) {
+    ensureQuestStateShape();
+    STORY_LINES.filter((sl) => sl.npc === npc.id && storyCondMet(sl.when)).forEach((sl) => lines.push(sl.line));
+  }
+  if (npc.rotateDialogue && lines.length > 1) {
+    npc._lineIdx = ((Number.isInteger(npc._lineIdx) ? npc._lineIdx : -1) + 1) % lines.length;
+    return lines[npc._lineIdx];
+  }
+  return lines[0] || npc.greeting;
+}
+
 function openNpcInteraction(npcId) {
   const npc = NPCS_DATA.find((n) => n.id === npcId);
   if (!npc) return;
@@ -5471,20 +6419,20 @@ function openNpcInteraction(npcId) {
     ensureBossRespawnShape();
   }
 
-  const isReliquary = npc.id === "reliquary_sovereign" || npc.bossId === "reliquary_sovereign";
+  const bossEnc = npc.isBossNpc ? getBossEncounter(npc.bossId || npc.id) : null;
   let triggeredFirstSighting = false;
 
-  if (isReliquary) {
-    const invQuest = state.quests["q_dusk_graveyard_investigate"];
+  if (bossEnc) {
+    const invQuest = state.quests[bossEnc.investigateQuestId];
     if (invQuest && invQuest.status === "active") {
       invQuest.progress = 1;
       triggeredFirstSighting = true;
-      setQuestReadyIfComplete("q_dusk_graveyard_investigate");
+      setQuestReadyIfComplete(bossEnc.investigateQuestId);
       updateQuestTrackerHud();
     }
   }
 
-  const spriteUrl = getSingleSpriteDataUrl(npc.spriteId || npc.id, 0);
+  const spriteUrl = getSingleSpriteDataUrl(npc.spriteId || npc.id, npc.hue || 0);
   document.getElementById("main-modal-title").textContent = `${npc.name} — ${npc.role} (${npc.town})`;
 
   let questBannerHtml = "";
@@ -5516,8 +6464,8 @@ function openNpcInteraction(npcId) {
 
   const questDialogueLine = handleCutterQuestDialogue(npc);
   const spokenLine = triggeredFirstSighting
-    ? "You spot the Reliquary Sovereign stalking among piles of bone in the crypt. Head back to Maren in Duskhollow to report what you found."
-    : (questDialogueLine || (availQuest && availQuest.offerDialogue) || getStoryLine(npc) || npc.dialogue?.[0] || npc.greeting);
+    ? (bossEnc ? bossEnc.sightingLine : "")
+    : (questDialogueLine || (availQuest && availQuest.offerDialogue) || getStoryLine(npc) || pickNpcLine(npc));
 
   let contentHtml = `
     <div style="display:flex; gap:14px; align-items:center; background:var(--ink-2); padding:12px; border-radius:3px; margin-bottom:12px; border:1px solid var(--line);">
@@ -5632,14 +6580,18 @@ function openNpcInteraction(npcId) {
 
   if (npc.isBossNpc) {
     const bossKey = npc.bossId || npc.id;
+    const enc = getBossEncounter(bossKey);
     const remMs = typeof getBossRespawnRemainingMs === "function" ? getBossRespawnRemainingMs(bossKey) : 0;
-    const unlocked = typeof canFightReliquarySovereign === "function" ? canFightReliquarySovereign() : true;
+    const unlocked = canFightBoss(bossKey);
+    const fillName = (t) => String(t || "").replace(/\{name\}/g, npc.name);
+    const bossTpl = enc ? QUEST_BOSSES_DATA.find((b) => b.questId === enc.huntQuestId) : null;
+    const bossLv = getLeadLevel() + (bossTpl?.levelOffset ?? 6);
 
     if (remMs > 0) {
       contentHtml += `
         <div style="text-align:center; padding:14px;">
           <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">
-            The crypt falls quiet. The ${npc.name} will reform in <b>${formatCooldownRemaining(remMs)}</b>.
+            ${fillName(enc?.cooldownHint || "The {name} has vanished and will return in")} <b>${formatCooldownRemaining(remMs)}</b>.
           </p>
           <button disabled>Respawning (${formatCooldownRemaining(remMs)})</button>
         </div>
@@ -5648,9 +6600,7 @@ function openNpcInteraction(npcId) {
       contentHtml += `
         <div style="text-align:center; padding:14px;">
           <p style="font-size:13.5px; color:var(--text-muted); margin:0;">
-            ${triggeredFirstSighting
-              ? `Report your findings to <b>Maren</b> in Duskhollow so she can send you back to fight the ${npc.name}.`
-              : `Investigate the graveyard and speak with <b>Maren</b> in Duskhollow before fighting the ${npc.name}.`}
+            ${fillName(triggeredFirstSighting ? enc?.reportHint : enc?.notStartedHint)}
           </p>
         </div>
       `;
@@ -5658,9 +6608,9 @@ function openNpcInteraction(npcId) {
       contentHtml += `
         <div style="text-align:center; padding:14px;">
           <p style="font-size:13.5px; color:var(--danger); margin-bottom:12px;">
-            ${npc.name} stirs amidst piles of bone (Lv.${getLeadLevel() + 10}). Ready to battle?
+            ${fillName(enc?.readyHint || "{name} blocks your path")} (Lv.${bossLv}). Ready to battle?
           </p>
-          <button class="danger" onclick="triggerReliquarySovereignBattle()">Fight ${npc.name}</button>
+          <button class="danger" onclick="triggerBossBattle('${bossKey}')">Fight ${npc.name}</button>
         </div>
       `;
     }
@@ -6264,7 +7214,9 @@ function buildScaledEncounter(template, level, kind = "wild") {
   const isRareHue = kind === "wild" && Math.random() < rareOdds;
   const hue = isRareHue ? [60, 130, 210, 285][Math.floor(Math.random() * 4)] : 0;
 
-  const kindMult = kind === "boss" ? 1.45 : kind === "miniboss" ? 1.22 : 1.0;
+  // Mini bosses hit ~20% harder than a normal monster and bosses ~50% harder. Their base stats
+  // below are in normal-monster range, so the rest of their challenge comes from their level offset.
+  const kindMult = kind === "boss" ? 1.5 : kind === "miniboss" ? 1.2 : 1.0;
   const scale = (1 + (level - 1) * 0.12 + (isRareHue ? 0.15 : 0)) * kindMult;
 
   return {
@@ -6748,14 +7700,10 @@ function battleThrowSnare(alreadyConsumed = false, itemCapBonus = 0, itemName = 
       advanceQuestProgress("q_tut_3_bind_3", 1);
     }
 
-    const isReliquaryBoss = foe.id === "boss_04" || foe.questId === "q_dusk_sovereign_hunt" || foe.name === "Reliquary Sovereign";
-    if (isReliquaryBoss) {
-      if (typeof advanceQuestProgress === "function") {
-        advanceQuestProgress("q_dusk_sovereign_hunt", 1);
-      }
-      if (typeof startBossRespawnCooldown === "function") {
-        startBossRespawnCooldown("reliquary_sovereign");
-      }
+    const bossEnc = getBossEncounterForFoe(foe);
+    if (bossEnc) {
+      advanceQuestProgress(bossEnc.huntQuestId, 1);
+      startBossRespawnCooldown(bossEnc.bossId, bossEnc.cooldownMs);
     }
 
     updateHudParty();
@@ -6776,15 +7724,11 @@ function handleBattleVictory() {
   const goldEarned = 16 + foe.level * 3 + (foe.isRareHue ? 30 : 0) + kindBonusGold + (foe.bonusGold || 0);
   state.gold = (Number(state.gold) || 0) + goldEarned;
 
-  const isReliquaryBoss = foe.id === "boss_04" || foe.questId === "q_dusk_sovereign_hunt" || foe.name === "Reliquary Sovereign";
-  if (isReliquaryBoss) {
+  const bossEnc = getBossEncounterForFoe(foe);
+  if (bossEnc) {
     state.drops = state.drops || {};
-    if (typeof advanceQuestProgress === "function") {
-      advanceQuestProgress("q_dusk_sovereign_hunt", 1);
-    }
-    if (typeof startBossRespawnCooldown === "function") {
-      startBossRespawnCooldown("reliquary_sovereign");
-    }
+    advanceQuestProgress(bossEnc.huntQuestId, 1);
+    startBossRespawnCooldown(bossEnc.bossId, bossEnc.cooldownMs);
   }
 
   // --- Loot: signature drop (always) + bonus drops (always) + rare drop (chance roll) ---
@@ -6905,6 +7849,7 @@ const STUDIO_CATEGORIES = [
   { id: "tiles_500", label: "500-Tile Sheets (0–499)" },
   { id: "leads", label: "Leads (2)", items: LEADS_DATA },
   { id: "npcs", label: "NPCs", items: NPCS_DATA },
+  { id: "villagers", label: "Villager Sprites (shared, 8)", items: AMBIENT_SPRITES },
   { id: "nice", label: "Nice Encounters (7)", items: NICE_ENCOUNTERS_DATA },
   { id: "wild_mon", label: "Wild Monsters (40)", items: WILD_MONSTER_POOL },
   { id: "mini_boss", label: "Mini Bosses (7)", items: MINI_BOSSES_DATA },
@@ -7101,7 +8046,7 @@ async function handleBatchUpload(event) {
     : [...WILD_MONSTER_POOL, ...MINI_BOSSES_DATA, ...QUEST_BOSSES_DATA];
 
   const allRegistry = [
-    ...LEADS_DATA, ...NPCS_DATA, ...NICE_ENCOUNTERS_DATA,
+    ...LEADS_DATA, ...NPCS_DATA, ...AMBIENT_SPRITES, ...NICE_ENCOUNTERS_DATA,
     ...monsterPool, ...ITEMS_DATA, ...DROPS_DATA
   ];
 
