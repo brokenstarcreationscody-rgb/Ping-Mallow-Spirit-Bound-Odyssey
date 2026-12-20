@@ -1205,6 +1205,9 @@ function getAvailableQuestForNpc(npcId) {
     if (state.quests[q.id]) return false;
     if (q.prereq && state.quests[q.prereq]?.status !== "completed") return false;
     if (q.id === "q_tut_1_intros") return false; // Cutter auto-starts q_tut_1_intros on talk
+    // Enforce the chain: a quest that another quest unlocks stays hidden until that quest is completed.
+    const unlockers = QUESTS_DATA.filter((o) => o.unlocksQuestId === q.id);
+    if (unlockers.length && !unlockers.some((o) => state.quests[o.id]?.status === "completed")) return false;
     if (q.starterQuest) return tut1Done || guild3Done;
     return true;
   }) || null;
@@ -1223,7 +1226,8 @@ function handleCutterQuestDialogue(npc) {
   }
 
   if (npc.id === "cutter") {
-    if (!state.quests["q_tut_1_intros"] && state.quests["q_tut_1_intros"] !== undefined ? false : !Object.values(state.quests).some((q) => q.status === "active" || q.status === "ready")) {
+    // First conversation with Cutter kicks off the tutorial chain.
+    if (!state.quests["q_tut_1_intros"]) {
       startQuest("q_tut_1_intros");
     }
     const activeQuest = QUESTS_DATA.find((q) => {
@@ -3063,7 +3067,7 @@ function enterInterior(interiorId, returnX, returnY) {
   state.mallow.y = room.spawnY * TILE_SIZE + TILE_SIZE / 2;
   state.trail = [];
   if (typeof resetFollowerPositions === "function") {
-    resetFollowerPositions(state.mallow.x, state.mallow.y, state.player.dir);
+    resetFollowerPositions();
   }
   lastTileKey = `${room.spawnX},${room.spawnY}`;
 
@@ -3097,7 +3101,7 @@ function exitInteriorToOverworld() {
   state.mallow.y = ry * TILE_SIZE + TILE_SIZE / 2;
   state.trail = [];
   if (typeof resetFollowerPositions === "function") {
-    resetFollowerPositions(state.mallow.x, state.mallow.y, state.player.dir);
+    resetFollowerPositions();
   }
   lastTileKey = `${rx},${ry}`;
 
@@ -3501,9 +3505,24 @@ function normalizeSpiritJars(rawJars) {
 
 const PLAYER_SAVE_VERSION = 1;
 
+// Position to persist: if the player is indoors, save the doorstep outside (interior coordinates
+// mean nothing once the overworld map is loaded again).
+function getSavablePlayerPosition() {
+  if (activeInteriorId) {
+    return {
+      ...state.player,
+      x: overworldReturnPos.x * TILE_SIZE + TILE_SIZE / 2,
+      y: overworldReturnPos.y * TILE_SIZE + TILE_SIZE / 2,
+      moving: false
+    };
+  }
+  return { ...state.player, moving: false };
+}
+
 function buildPlayerSaveData() {
   return {
     schemaVersion: PLAYER_SAVE_VERSION,
+    bossRespawns: state.bossRespawns ? structuredClone(state.bossRespawns) : {},
     savedAt: new Date().toISOString(),
     gold: Number(state.gold) || 0,
     stepCounter: Number(state.stepCounter) || 0,
@@ -3512,9 +3531,9 @@ function buildPlayerSaveData() {
     activeBuff: state.activeBuff ? structuredClone(state.activeBuff) : null,
     battleLeadUid: state.battleLeadUid || "lead_ping",
     offsets: state.offsets ? structuredClone(state.offsets) : { ping: 0, mallow: 0 },
-    player: state.player ? structuredClone(state.player) : null,
+    player: state.player ? getSavablePlayerPosition() : null,
     mallow: state.mallow ? structuredClone(state.mallow) : null,
-    trail: Array.isArray(state.trail) ? structuredClone(state.trail) : [],
+    trail: [],
     party: Array.isArray(state.party) ? structuredClone(state.party) : [],
     spiritJars: normalizeSpiritJars(state.spiritJars),
     inventory: state.inventory ? structuredClone(state.inventory) : {},
@@ -3570,6 +3589,9 @@ function applyPlayerSaveData(raw) {
     throw new Error("Invalid JSON save structure.");
   }
 
+  // Saved coordinates are overworld coordinates, so make sure the overworld map is the active one.
+  if (activeInteriorId) exitInteriorToOverworld();
+
   const maxX = Math.max(TILE_SIZE / 2, MAP_COLS * TILE_SIZE - TILE_SIZE / 2);
   const maxY = Math.max(TILE_SIZE / 2, MAP_ROWS * TILE_SIZE - TILE_SIZE / 2);
   const clamp = (val, min, max, fallback) => {
@@ -3578,6 +3600,10 @@ function applyPlayerSaveData(raw) {
     return Math.min(Math.max(num, min), max);
   };
 
+  if (raw.bossRespawns && typeof raw.bossRespawns === "object") {
+    state.bossRespawns = structuredClone(raw.bossRespawns);
+    ensureBossRespawnShape();
+  }
   if (typeof raw.gold === "number" && Number.isFinite(raw.gold)) state.gold = raw.gold;
   if (typeof raw.stepCounter === "number" && Number.isFinite(raw.stepCounter)) state.stepCounter = raw.stepCounter;
   if (typeof raw.lureSteps === "number" && Number.isFinite(raw.lureSteps)) state.lureSteps = raw.lureSteps;
@@ -3641,6 +3667,10 @@ function applyPlayerSaveData(raw) {
   if (Array.isArray(raw.collectorRequests)) {
     state.collectorRequests = structuredClone(raw.collectorRequests);
   }
+
+  // Re-form Mallow and any sealed followers behind Ping at the loaded position.
+  lastTileKey = `${Math.floor(state.player.x / TILE_SIZE)},${Math.floor(state.player.y / TILE_SIZE)}`;
+  resetFollowerPositions();
 
   updateHudParty();
   updateQuestTrackerHud();
@@ -4167,6 +4197,31 @@ function isTileWalkable(tx, ty) {
 
 const followerPositions = {};
 
+// Distance (px, measured along Ping's breadcrumb trail) between each member of the line:
+// Ping -> Mallow -> follower 1 -> follower 2 -> ... Every gap is identical so nobody overlaps.
+const FOLLOW_GAP = 84;
+
+// Returns the breadcrumb that lies `dist` px behind the player along the trail.
+function getTrailPoint(dist) {
+  const trail = state.trail;
+  if (!trail.length) return null;
+  let acc = 0;
+  for (let i = 1; i < trail.length; i++) {
+    const seg = Math.hypot(trail[i].x - trail[i - 1].x, trail[i].y - trail[i - 1].y);
+    if (acc + seg >= dist) {
+      // Interpolate inside this segment so the gap is exact instead of snapping to the 8px crumbs.
+      const t = seg > 0 ? (dist - acc) / seg : 0;
+      return {
+        x: trail[i - 1].x + (trail[i].x - trail[i - 1].x) * t,
+        y: trail[i - 1].y + (trail[i].y - trail[i - 1].y) * t,
+        dir: trail[i].dir
+      };
+    }
+    acc += seg;
+  }
+  return trail[trail.length - 1];
+}
+
 function movePlayer(vx, vy, dt) {
   const p = state.player;
   if (Math.abs(vx) > Math.abs(vy)) {
@@ -4200,16 +4255,8 @@ function movePlayer(vx, vy, dt) {
     if (state.trail.length > 160) state.trail.pop();
   }
 
-  let distAccum = 0;
-  let targetCrumb = state.trail[state.trail.length - 1];
-  for (let i = 1; i < state.trail.length; i++) {
-    const seg = Math.hypot(state.trail[i].x - state.trail[i - 1].x, state.trail[i].y - state.trail[i - 1].y);
-    distAccum += seg;
-    if (distAccum >= 84) {
-      targetCrumb = state.trail[i];
-      break;
-    }
-  }
+  // Mallow trails Ping by one FOLLOW_GAP along the breadcrumb path.
+  const targetCrumb = getTrailPoint(FOLLOW_GAP);
   if (targetCrumb) {
     state.mallow.x += (targetCrumb.x - state.mallow.x) * Math.min(1, dt * 14);
     state.mallow.y += (targetCrumb.y - state.mallow.y) * Math.min(1, dt * 14);
@@ -4250,7 +4297,11 @@ function getFollowerHueShift(mon) {
   return 0;
 }
 
-function resetFollowerPositions(baseX = state.player.x, baseY = state.player.y, dir = state.player.dir) {
+// Re-forms the whole line behind Ping (used after warps, doors, loads and wipes).
+// Seeds a straight breadcrumb trail behind the player, then places Mallow and every
+// permanent follower on it, FOLLOW_GAP apart, so nothing starts out stacked.
+function resetFollowerPositions() {
+  const p = state.player;
   const permList = getPermanentFollowers();
   const activeUids = new Set(permList.map(m => m.uid));
 
@@ -4258,18 +4309,47 @@ function resetFollowerPositions(baseX = state.player.x, baseY = state.player.y, 
     if (!activeUids.has(uid)) delete followerPositions[uid];
   }
 
-  permList.forEach((mon, idx) => {
-    const offset = (idx + 1) * 64;
-    let ox = -offset;
-    let oy = 0;
-    if (dir === 1) { ox = 0; oy = offset; }
-    else if (dir === 0) { ox = 0; oy = -offset; }
-    else if (dir === 2) { ox = offset; oy = 0; }
+  const STEP = 8;
+  const totalLen = FOLLOW_GAP * (permList.length + 2);
+  const steps = Math.ceil(totalLen / STEP) + 2;
+  // Vector pointing "behind" a player who is facing each direction (0=down, 1=up, 2=left, 3=right).
+  const behindVec = { 0: [0, -1], 1: [0, 1], 2: [1, 0], 3: [-1, 0] };
 
+  // Prefer directly behind the player; fall back to whichever side has the most open floor (small rooms).
+  let best = null;
+  for (const d of [p.dir, 3, 2, 1, 0]) {
+    const [vx, vy] = behindVec[d];
+    let clear = 0;
+    for (let i = 1; i <= steps; i++) {
+      const tx = Math.floor((p.x + vx * STEP * i) / TILE_SIZE);
+      const ty = Math.floor((p.y + vy * STEP * i) / TILE_SIZE);
+      if (!isTileWalkable(tx, ty)) break;
+      clear = i;
+    }
+    if (!best || clear > best.clear) best = { vx, vy, clear };
+    if (clear >= steps) break;
+  }
+
+  state.trail = [];
+  for (let i = 0; i <= steps; i++) {
+    const k = Math.min(i, best.clear);
+    state.trail.push({ x: p.x + best.vx * STEP * k, y: p.y + best.vy * STEP * k, dir: p.dir });
+  }
+
+  const mallowSpot = getTrailPoint(FOLLOW_GAP);
+  if (mallowSpot) {
+    state.mallow.x = mallowSpot.x;
+    state.mallow.y = mallowSpot.y;
+    state.mallow.dir = p.dir;
+    state.mallow.animFrame = 0;
+  }
+
+  permList.forEach((mon, idx) => {
+    const spot = getTrailPoint(FOLLOW_GAP * (idx + 2));
     followerPositions[mon.uid] = {
-      x: baseX + ox,
-      y: baseY + oy,
-      dir,
+      x: spot.x,
+      y: spot.y,
+      dir: p.dir,
       animFrame: 0
     };
   });
@@ -4328,29 +4408,14 @@ function updatePermanentFollowers(dt) {
   if (!permList.length) return;
 
   permList.forEach((mon, idx) => {
-    if (!followerPositions[mon.uid]) {
-      resetFollowerPositions(state.player.x, state.player.y, state.player.dir);
-    }
-    const pos = followerPositions[mon.uid];
-    const desiredDist = 148 + idx * 68;
+    // Follower idx sits (idx + 2) gaps behind Ping: one gap behind Mallow for the first, then one more each.
+    const targetCrumb = getTrailPoint(FOLLOW_GAP * (idx + 2));
+    if (!targetCrumb) return;
 
-    let distAccum = 0;
-    let targetCrumb = state.trail[state.trail.length - 1] || {
-      x: state.mallow.x,
-      y: state.mallow.y,
-      dir: state.mallow.dir
-    };
-
-    for (let i = 1; i < state.trail.length; i++) {
-      const seg = Math.hypot(
-        state.trail[i].x - state.trail[i - 1].x,
-        state.trail[i].y - state.trail[i - 1].y
-      );
-      distAccum += seg;
-      if (distAccum >= desiredDist) {
-        targetCrumb = state.trail[i];
-        break;
-      }
+    let pos = followerPositions[mon.uid];
+    if (!pos) {
+      // New follower (e.g. just sealed): appear in its slot instead of re-forming the whole line.
+      pos = followerPositions[mon.uid] = { x: targetCrumb.x, y: targetCrumb.y, dir: targetCrumb.dir, animFrame: 0 };
     }
 
     pos.x += (targetCrumb.x - pos.x) * Math.min(1, dt * 12);
@@ -5028,14 +5093,12 @@ function openWaystoneModal() {
 function travelToTown(townId) {
   const t = TOWNS_DATA.find(item => item.id === townId);
   if (!t) return;
+  // Fast travel is an overworld move: step out of any interior first.
+  if (activeInteriorId) exitInteriorToOverworld();
   state.player.x = t.spawnX * TILE_SIZE + TILE_SIZE / 2;
   state.player.y = t.spawnY * TILE_SIZE + TILE_SIZE / 2;
-  state.mallow.x = (t.spawnX - 1) * TILE_SIZE + TILE_SIZE / 2;
-  state.mallow.y = t.spawnY * TILE_SIZE + TILE_SIZE / 2;
-  state.trail = [];
-  if (typeof resetFollowerPositions === "function") {
-    resetFollowerPositions(state.player.x, state.player.y, state.player.dir);
-  }
+  lastTileKey = `${t.spawnX},${t.spawnY}`;
+  resetFollowerPositions();
   state.visitedTowns[t.id] = true;
   updateHudParty();
   closeMainModal();
@@ -6228,9 +6291,12 @@ function battleEnemyTurn() {
     const nextAlive = state.party.findIndex(m => m.hp > 0);
     if (nextAlive === -1) {
       state.party.forEach(m => { if (m.isLead) m.hp = 1; });
+      // If the wipe happened indoors, restore the overworld map before teleporting to Havenbrook.
+      if (activeInteriorId) exitInteriorToOverworld();
       state.player.x = 12 * TILE_SIZE + TILE_SIZE / 2;
       state.player.y = 7 * TILE_SIZE + TILE_SIZE / 2;
-      state.trail = [];
+      lastTileKey = "12,7";
+      resetFollowerPositions();
       updateHudParty();
       showToast("Ping and Mallow retreated safely to Havenbrook Town!");
       endBattle();
@@ -6882,8 +6948,13 @@ function saveGameLocal() {
   try {
     const saveObj = {
       gold: state.gold,
+      stepCounter: state.stepCounter,
+      lureSteps: state.lureSteps,
+      wardSteps: state.wardSteps,
+      activeBuff: state.activeBuff,
+      bossRespawns: state.bossRespawns,
       battleLeadUid: state.battleLeadUid,
-      player: state.player,
+      player: getSavablePlayerPosition(),
       mallow: state.mallow,
       party: state.party,
       spiritJars: normalizeSpiritJars(state.spiritJars),
@@ -6907,6 +6978,11 @@ function loadGameLocal() {
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (typeof saved.gold === "number") state.gold = saved.gold;
+    if (typeof saved.stepCounter === "number") state.stepCounter = saved.stepCounter;
+    if (typeof saved.lureSteps === "number") state.lureSteps = saved.lureSteps;
+    if (typeof saved.wardSteps === "number") state.wardSteps = saved.wardSteps;
+    if ("activeBuff" in saved) state.activeBuff = saved.activeBuff || null;
+    if (saved.bossRespawns && typeof saved.bossRespawns === "object") state.bossRespawns = saved.bossRespawns;
     if (saved.player) Object.assign(state.player, saved.player);
     if (saved.mallow) Object.assign(state.mallow, saved.mallow);
     if (Array.isArray(saved.party) && saved.party.length >= 2) state.party = saved.party;
