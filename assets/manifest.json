@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "exportedAt": "2026-12-20T21:05:06.546Z",
+  "exportedAt": "2026-12-20T23:54:35.425Z",
   "chromaKeyStripped": true,
   "tileSize": 256,
   "sheets": {
@@ -1342,213 +1342,241 @@
       "w": 128,
       "h": 128
     },
-    "bones": {
+    "hexlords_soul_tether": {
       "atlas": "items",
       "x": 896,
       "y": 512,
       "w": 128,
       "h": 128
     },
-    "monster_pelt": {
+    "mycelium_communion": {
       "atlas": "items",
       "x": 0,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "tidebreaker_aegis": {
+      "atlas": "items",
+      "x": 128,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "heartstone_temper": {
+      "atlas": "items",
+      "x": 256,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "bones": {
+      "atlas": "items",
+      "x": 384,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "monster_pelt": {
+      "atlas": "items",
+      "x": 512,
       "y": 640,
       "w": 128,
       "h": 128
     },
     "cinder_ash": {
       "atlas": "items",
-      "x": 128,
+      "x": 640,
       "y": 640,
       "w": 128,
       "h": 128
     },
     "ectoplasm": {
       "atlas": "items",
-      "x": 256,
+      "x": 768,
       "y": 640,
       "w": 128,
       "h": 128
     },
     "ooze_core": {
       "atlas": "items",
-      "x": 384,
+      "x": 896,
       "y": 640,
       "w": 128,
       "h": 128
     },
     "venom_gland": {
       "atlas": "items",
-      "x": 512,
-      "y": 640,
+      "x": 0,
+      "y": 768,
       "w": 128,
       "h": 128
     },
     "shadow_fang": {
       "atlas": "items",
-      "x": 640,
-      "y": 640,
+      "x": 128,
+      "y": 768,
       "w": 128,
       "h": 128
     },
     "horn_fragment": {
       "atlas": "items",
-      "x": 768,
-      "y": 640,
+      "x": 256,
+      "y": 768,
       "w": 128,
       "h": 128
     },
     "marrow_resin": {
       "atlas": "items",
-      "x": 896,
-      "y": 640,
+      "x": 384,
+      "y": 768,
       "w": 128,
       "h": 128
     },
     "runic_shard": {
       "atlas": "items",
-      "x": 0,
+      "x": 512,
       "y": 768,
       "w": 128,
       "h": 128
     },
     "glowcap_spores": {
       "atlas": "items",
-      "x": 128,
+      "x": 640,
       "y": 768,
       "w": 128,
       "h": 128
     },
     "wraith_shroud": {
       "atlas": "items",
-      "x": 256,
+      "x": 768,
       "y": 768,
       "w": 128,
       "h": 128
     },
     "wisp_essence": {
       "atlas": "items",
-      "x": 384,
+      "x": 896,
       "y": 768,
       "w": 128,
       "h": 128
     },
     "prism_gel": {
       "atlas": "items",
-      "x": 512,
-      "y": 768,
+      "x": 0,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "viper_scale": {
       "atlas": "items",
-      "x": 640,
-      "y": 768,
+      "x": 128,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "dread_claw": {
       "atlas": "items",
-      "x": 768,
-      "y": 768,
+      "x": 256,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "emberheart_coal": {
       "atlas": "items",
-      "x": 896,
-      "y": 768,
+      "x": 384,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "abyssal_pearl": {
       "atlas": "items",
-      "x": 0,
+      "x": 512,
       "y": 896,
       "w": 128,
       "h": 128
     },
     "alpha_mane_clasp": {
       "atlas": "items",
-      "x": 128,
+      "x": 640,
       "y": 896,
       "w": 128,
       "h": 128
     },
     "wardens_bell_clapper": {
       "atlas": "items",
-      "x": 256,
+      "x": 768,
       "y": 896,
       "w": 128,
       "h": 128
     },
     "grave_iron_spur": {
       "atlas": "items",
-      "x": 384,
+      "x": 896,
       "y": 896,
       "w": 128,
       "h": 128
     },
     "bogheart_moss": {
       "atlas": "items",
-      "x": 512,
-      "y": 896,
-      "w": 128,
-      "h": 128
-    },
-    "ember_glass_shard": {
-      "atlas": "items",
-      "x": 640,
-      "y": 896,
-      "w": 128,
-      "h": 128
-    },
-    "sunken_conch": {
-      "atlas": "items",
-      "x": 768,
-      "y": 896,
-      "w": 128,
-      "h": 128
-    },
-    "venom_crystal_fang": {
-      "atlas": "items",
-      "x": 896,
-      "y": 896,
-      "w": 128,
-      "h": 128
-    },
-    "spore_crown_mycelium": {
-      "atlas": "items",
       "x": 0,
       "y": 1024,
       "w": 128,
       "h": 128
     },
-    "leviathan_scale_plate": {
+    "ember_glass_shard": {
       "atlas": "items",
       "x": 128,
       "y": 1024,
       "w": 128,
       "h": 128
     },
-    "hexlords_soul_gem": {
+    "sunken_conch": {
       "atlas": "items",
       "x": 256,
       "y": 1024,
       "w": 128,
       "h": 128
     },
-    "sovereigns_reliquary_core": {
+    "venom_crystal_fang": {
       "atlas": "items",
       "x": 384,
       "y": 1024,
       "w": 128,
       "h": 128
     },
-    "caldera_heartstone": {
+    "spore_crown_mycelium": {
       "atlas": "items",
       "x": 512,
       "y": 1024,
+      "w": 128,
+      "h": 128
+    },
+    "leviathan_scale_plate": {
+      "atlas": "items",
+      "x": 640,
+      "y": 1024,
+      "w": 128,
+      "h": 128
+    },
+    "hexlords_soul_gem": {
+      "atlas": "items",
+      "x": 768,
+      "y": 1024,
+      "w": 128,
+      "h": 128
+    },
+    "sovereigns_reliquary_core": {
+      "atlas": "items",
+      "x": 896,
+      "y": 1024,
+      "w": 128,
+      "h": 128
+    },
+    "caldera_heartstone": {
+      "atlas": "items",
+      "x": 0,
+      "y": 1152,
       "w": 128,
       "h": 128
     }
