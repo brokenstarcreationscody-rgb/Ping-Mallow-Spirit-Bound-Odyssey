@@ -954,6 +954,7 @@ const QUESTS_DATA = [
     giverId: "guildmaster",
     turnInId: "guildmaster",
     unlocksStarterPool: true,
+    unlocksQuestId: "q_line_1_warden_marks",
     desc: "Seal a bound monster into your Spirit Jar from your Backpack, then sell the sealed Spirit Jar to the Guildmaster.",
     type: "sell_spirit_jar",
     required: 1,
@@ -1055,8 +1056,283 @@ const QUESTS_DATA = [
       "Maren: \"Duskhollow owes you two. Take this—and keep an eye on the crypt if its essence ever stirs again.\""
     ],
     rewards: { gold: 220, xp: 240, itemId: "sovereign_elixir", itemQty: 1 }
+  },
+  // ==========================================================================
+  // WARD-LINE STORY CHAIN (Havenbrook) — from the book, chapters 21-25
+  // ==========================================================================
+  {
+    id: "q_line_1_warden_marks",
+    title: "The Warden's Mark",
+    town: "Havenbrook",
+    giverId: "guildmaster",
+    turnInId: "guildmaster",
+    unlocksQuestId: "q_line_2_dead_lamps",
+    desc: "Show the closed-eye Reliquary Charm and your humming Spirit Jar to Barnaby, Bramble, and Tusker, then report back to the Guildmaster.",
+    type: "talk_set",
+    targetIds: ["barnaby", "bramble", "tusker"],
+    required: 3,
+    storyBeat: "The closed eye on Ping's charm and Mallow's jar is the same mark. Somebody in Havenbrook knows what it means.",
+    offerDialogue: "Guildmaster: “You've earned standing, so I'll earn your trust. That closed eye on your charm and on the wax of Mallow's jar is the same mark. Show both to Barnaby, Bramble, and Tusker—they have the oldest hands in the Reach—then come back.”",
+    activeDialogue: "Guildmaster: “Barnaby, Bramble, Tusker. Ask each about the closed eye. Then return, and I'll unroll the map.”",
+    turnInDialogue: [
+      "Guildmaster: “That closed eye is a Reliquary Warden's rest-mark. The Wardens built a Line of ward-lamps from the northern coast down to a crypt beneath Duskhollow, every lamp lit from a single ember.”",
+      "Ping: “Sixteen posts on a cliff. My father walked them every dusk. I thought he was just a lamplighter.”",
+      "Guildmaster: “A keeper. The Line is going dark from the far end—the coast first, then the ridge road, now the causeway. And Maren at Duskhollow hasn't written in six weeks.”",
+      "Mallow: “The jar keeps singing toward the south. Toward the end of that Line.”",
+      "Guildmaster: “Then we keep the Line lit from this end. Start with the causeway. Cutter has the details.”"
+    ],
+    rewards: { gold: 120, xp: 140, itemId: "consecrated_salt", itemQty: 2 }
+  },
+  {
+    id: "q_line_2_dead_lamps",
+    title: "Light the Causeway",
+    town: "Havenbrook",
+    giverId: "cutter",
+    turnInId: "cutter",
+    unlocksQuestId: "q_line_3_violet_night",
+    desc: "Nine of the nineteen causeway lamps are dark. Cull 8 monsters along the old road so Cutter's crew can relight the posts, then report to Cutter.",
+    type: "defeat_filtered",
+    required: 8,
+    storyBeat: "Every dead lamp on the old causeway draws something worse out of the marsh. Clear the dark stretch.",
+    offerDialogue: "Cutter: “The Guildmaster told me about the Line. Nine of the nineteen causeway lamps are dark, and every dead post draws trouble out of the marsh. Cull eight along the old road and I'll have the posts trimmed behind you.”",
+    activeDialogue: "Cutter: “Eight along the causeway. Keep the lamp low and your arcs clean.”",
+    turnInDialogue: [
+      "Ping: “Eight down. And I relit three posts on the way—Stubborn, Wobble, and a really rude one.”",
+      "Cutter: “Thirteen posts burning. First time since spring.”",
+      "Mallow: “Some of the lights out there weren't amber, Cutter. Violet. Flat and wet, and they were following the dead lamps in.”",
+      "Cutter: “Prism warned us about that. Don't swing at the violet. Be ready if it comes closer.”"
+    ],
+    rewards: { gold: 140, xp: 170, itemId: "ember_flare_bomb", itemQty: 2 }
+  },
+  {
+    id: "q_line_3_violet_night",
+    title: "Violet Over the Causeway",
+    town: "Havenbrook",
+    giverId: "cutter",
+    turnInId: "cutter",
+    unlocksQuestId: "q_line_4_south_end",
+    desc: "Counterfeit violet lights are drifting up the dark stretch of the causeway. Banish 4 spirits riding them (Wrapkin, Reapling, Wailshade, Gazermaw, Sporelich, Netherwraith, or Whisper Wisp), then report to Cutter.",
+    type: "defeat_filtered",
+    targetMonsters: ["Wrapkin", "Reapling", "Wailshade", "Gazermaw", "Sporelich", "Netherwraith", "Whisper Wisp"],
+    required: 4,
+    storyBeat: "The violet lights aren't ward-fire. They're feeding on the dead lamps and walking spirits toward Havenbrook's gate.",
+    offerDialogue: "Cutter: “The violet lights are creeping up the causeway at night. Four spirits at least are riding them. Banish them before they reach the gate—and keep that lamp of yours lit.”",
+    activeDialogue: "Cutter: “Spirits only—the ones riding the violet. Don't waste your flare on anything else.”",
+    turnInDialogue: [
+      "Ping: “It wasn't oil, Cutter. The ember in my father's lamp lit every dead post it touched, one after another.”",
+      "Cutter: “Nineteen posts burning, and half the town watched it from the wall. Nobody cheered. Nobody had to.”",
+      "Mallow: “The jar went quiet the moment the last lamp caught. It's still singing—south.”",
+      "Cutter: “Then the Guildmaster will want you for the rest. Go on, and take the ruler. Twelve paces between posts.”"
+    ],
+    rewards: { gold: 180, xp: 220, itemId: "soul_ember_draft", itemQty: 1 }
+  },
+  {
+    id: "q_line_4_south_end",
+    title: "Word for the South End",
+    town: "Havenbrook",
+    giverId: "guildmaster",
+    turnInId: "maren",
+    desc: "Carry the Guildmaster's sealed letter to Maren, keeper at the south end of the Ward-Line in Duskhollow.",
+    type: "visit_town",
+    targetTown: "Duskhollow",
+    required: 1,
+    storyBeat: "The Line begins at Ping's cliff and ends in a crypt under Duskhollow. Someone has to reach the south end.",
+    offerDialogue: "Guildmaster: “Keepers wanted, all roads. Carry this letter to Maren in Duskhollow, at the south end of the Line. If the crypt still holds an ember, she'll know. Barnaby has already sent word ahead.”",
+    activeDialogue: "Guildmaster: “Duskhollow, along the edge of the Blightfen. Maren keeps the gate. Give her the letter in my hand.”",
+    turnInDialogue: [
+      "Maren: “A letter from the Guildmaster—the first word from outside in six weeks. The Line is burning again from the north, you say?”",
+      "Ping: “All the way down the causeway. Then it kept going in the dark.”",
+      "Maren: “Then the crypt is the last dark end. Be careful what you wake down there. Folks keep vanishing near the fenced graveyard.”"
+    ],
+    rewards: { gold: 160, xp: 160, itemId: "consecrated_salt", itemQty: 3 }
+  },
+
+  // ==========================================================================
+  // STARTER-TOWN FOLLOW-UPS (from each town's existing quest-hint dialogue)
+  // ==========================================================================
+  {
+    id: "q_briar_spore_broth",
+    title: "Spore Broth",
+    town: "Briarwood Hollow",
+    giverId: "fern",
+    turnInId: "fern",
+    prereq: "q_starter_briarwood",
+    desc: "Gather 2 Ooze Cores from marshland creatures for Fern's spore broth, then bring them to Fern.",
+    type: "deliver_drops",
+    deliver: { ooze_core: 2 },
+    required: 2,
+    storyBeat: "Fern's glowing-cap brews need a clean Ooze Core to bind the spores.",
+    offerDialogue: "Fern: “Could you gather 2 Ooze Cores from the marshland creatures for my spore broth? The caps glow brightest when the stock is fresh.”",
+    activeDialogue: "Fern: “Two Ooze Cores, please—fresh and clear, not clouded. The marsh creatures near Briarwood carry them.”",
+    turnInDialogue: [
+      "Fern: “Clear green and warm to the touch. These will do beautifully.”",
+      "Mallow: “Is that what you use to keep the spores from souring?”",
+      "Fern: “The core holds a little of the creature's calm. Try a sip when you're run ragged.”"
+    ],
+    rewards: { gold: 110, xp: 110, itemId: "ironbark_elixir", itemQty: 1 }
+  },
+  {
+    id: "q_briar_eye_seal",
+    title: "What the Eye Means",
+    town: "Briarwood Hollow",
+    giverId: "osric",
+    turnInId: "osric",
+    prereq: "q_line_1_warden_marks",
+    desc: "Bring Osric 2 Ectoplasm and 2 Bones so he can read the warden's seal on your jar and charm.",
+    type: "deliver_drops",
+    deliver: { ectoplasm: 2, bones: 2 },
+    required: 4,
+    storyBeat: "Osric is the last relic-crafter who still works in the old Warden style.",
+    offerDialogue: "Osric: “A closed eye—a warden at rest. I know that hand. Bring me 2 Ectoplasm and 2 Bones and I'll show you how the old seal reads its prisoner.”",
+    activeDialogue: "Osric: “2 Ectoplasm, 2 Bones. The seal only answers to fresh materials.”",
+    turnInDialogue: [
+      "Osric: “See how the wax remembers? A warden's seal answers to the Line's ember. While the Line burns, the seal holds.”",
+      "Mallow: “And if the Line goes dark?”",
+      "Osric: “Then every sealed thing wakes at once—including whatever hums in your jar. Keep the Line lit, and bring me sovereign cores when you find them.”"
+    ],
+    rewards: { gold: 130, xp: 150, itemId: "reliquary_charm", itemQty: 1 }
+  },
+  {
+    id: "q_sun_docks_siege",
+    title: "Docks Under Siege",
+    town: "Suncrest Shore",
+    giverId: "marina",
+    turnInId: "marina",
+    prereq: "q_starter_suncrest",
+    desc: "Clear out 3 coastal monsters menacing the Suncrest docks, then report to Marina.",
+    type: "defeat_filtered",
+    areaTown: "Suncrest Shore",
+    required: 3,
+    storyBeat: "Crates have been going missing from the piers, and the ward-lamps on the boardwalk keep guttering.",
+    offerDialogue: "Marina: “If you're exploring Suncrest Shore, clear out 3 coastal monsters menacing our docks. The harbor lamps have been guttering, and the shore creatures grow bolder every night.”",
+    activeDialogue: "Marina: “Three coastal monsters, out along the shoreline and boardwalk.”",
+    turnInDialogue: [
+      "Marina: “The piers are quiet for the first time in weeks. You two are worth a hot supper.”",
+      "Ping: “Are the harbor lamps guttering because of the tide?”",
+      "Marina: “The lamps burn lower every night. A sailor told me the coast lights are failing all the way up north. Odd, isn't it?”"
+    ],
+    rewards: { gold: 120, xp: 130, itemId: "hunters_stew", itemQty: 2 }
+  },
+  {
+    id: "q_dusk_banish_spirits",
+    title: "Banish the Spirits",
+    town: "Duskhollow",
+    giverId: "vesper",
+    turnInId: "vesper",
+    prereq: "q_starter_duskhollow",
+    desc: "Banish 3 high-tier spirits (Reapling, Wailshade, Gazermaw, Sporelich, Netherwraith, or Whisper Wisp) in the Blightfen country around Duskhollow, then report to Vesper.",
+    type: "defeat_filtered",
+    areaTown: "Duskhollow",
+    targetMonsters: ["Reapling", "Wailshade", "Gazermaw", "Sporelich", "Netherwraith", "Whisper Wisp"],
+    required: 3,
+    storyBeat: "Duskhollow's wards are holding, but the spirits drifting in from the Blightfen are getting stronger every week.",
+    offerDialogue: "Vesper: “Barnaby sent word you might come. Help banish 3 high-tier spirits in Blightfen! The lamps along the Line have been guttering for weeks, and the spirits know it.”",
+    activeDialogue: "Vesper: “Three high-tier spirits in the Blightfen. Salt keeps them off a doorway, but not a whole road.”",
+    turnInDialogue: [
+      "Vesper: “The braziers burn steady again. That's more than the Wardens' own lamps have managed this season.”",
+      "Mallow: “The jar sings louder here, Vesper. Does the crypt have something to do with it?”",
+      "Vesper: “Speak with Maren at the graveyard gate. She is the keeper of the south end of the Line.”"
+    ],
+    rewards: { gold: 165, xp: 170, itemId: "cleansing_holy_water", itemQty: 2 }
+  },
+  {
+    id: "q_ash_crag_trials",
+    title: "Crag Trials",
+    town: "Ashspire Crag",
+    giverId: "cinder",
+    turnInId: "cinder",
+    prereq: "q_starter_ashspire",
+    desc: "Defeat crag monsters and bring Cinder 3 Cinder Ash to prove your mettle.",
+    type: "deliver_drops",
+    deliver: { cinder_ash: 3 },
+    required: 3,
+    storyBeat: "Cinder only forges for hunters who can bring back the ash themselves.",
+    offerDialogue: "Cinder: “Defeat crag monsters and bring me 3 Cinder Ash to prove your mettle! My forge only tempers steel for hunters who've survived the ridge.”",
+    activeDialogue: "Cinder: “3 Cinder Ash. Cinderwisps and Emberhounds carry it. Don't come back empty-pawed.”",
+    turnInDialogue: [
+      "Cinder: “Fresh ash, still warm. You two earned your whetstones.”",
+      "Ping: “Is your uncle the one who runs the caravan on the ridge road? Wire bandoliers, terrible jokes?”",
+      "Cinder: “Everyone in my family has a caravan. Sorry about him.”"
+    ],
+    rewards: { gold: 175, xp: 165, itemId: "blade_oil_whetstone", itemQty: 2 }
   }
 ];
+
+// ============================================================================
+// STORY ENGINE (generic quest hooks + story-aware NPC lines)
+// ============================================================================
+const STORY_LINES = [
+  // --- The Warden's Mark (q_line_1) payoff lines ---
+  { npc: "barnaby", when: { done: "q_guild_3_sell_jar" }, line: "A sealed jar and a clean seal. Slow, and steady. Keep that closed-eye charm close, and don't show it to every counter in town." },
+  { npc: "barnaby", when: { active: "q_line_1_warden_marks" }, line: "Closed eye. That is Warden work, old and not meant for the street. The seal on Mallow's jar is my master's formula—ectoplasm-wax, slate-key, bone-anchor. Whoever sealed it did not want it opened by accident." },
+  { npc: "barnaby", when: { done: "q_line_1_warden_marks" }, line: "The Line is going dark from the far end. Salt keeps a spirit off a doorway, not a whole road. Go carefully, and slowly." },
+  { npc: "barnaby", when: { done: "q_line_3_violet_night" }, line: "The causeway lamps woke like a struck match, they say. My cousins are already carrying the news along the ridge road." },
+  { npc: "bramble", when: { active: "q_line_1_warden_marks" }, line: "Marsh stitching on that satchel, and a Warden's hum in that jar. My coal-pan bench is yours any time—the resin has seen worse." },
+  { npc: "bramble", when: { done: "q_line_3_violet_night" }, line: "The causeway is lit? I slept through all of it. Tusker says I always do." },
+  { npc: "tusker", when: { active: "q_line_1_warden_marks" }, line: "Reed-country hum, and a Warden's mark. My ledger holds the names of families who came through the stilts, child. None match yours yet. I will write the moment one does." },
+  { npc: "tusker", when: { done: "q_line_3_violet_night" }, line: "Half my cots slept better last night than they have in months. Whatever you lit, it is working." },
+  { npc: "puddles", when: { done: "q_guild_3_sell_jar" }, line: "Sealed jars! Collectors faint at the glow. Bring me Bones, Ectoplasm, and Ooze Cores for more—I'll pay top coin!" },
+  { npc: "prism", when: { done: "q_line_2_dead_lamps" }, line: "If you ever see a violet that doesn't shimmer—flat, wet, sour—leave it. That's not hue. That's the Blightfen. Bind the shimmer. Flee the flat." },
+  { npc: "guildmaster", when: { done: "q_line_1_warden_marks" }, line: "The Line begins on the northern coast and ends in the crypt beneath Duskhollow. Light the lamps from this end, and send me word of any keeper you find." },
+  { npc: "guildmaster", when: { done: "q_line_3_violet_night" }, line: "Nineteen posts burning. Keepers wanted—all roads. Bring word." },
+  { npc: "cutter", when: { done: "q_line_3_violet_night" }, line: "Every post along the old road is twelve paces from the next. If you find a dark one, you'll know how far you've got to the next. If there is a next." },
+  { npc: "osric", when: { done: "q_line_1_warden_marks" }, line: "A closed eye on a Warden's seal means the work is done and the prisoner is at rest. That is all the old craftsmen ever promised." },
+  { npc: "fern", when: { done: "q_line_1_warden_marks" }, line: "Glowing caps grow brightest near old Warden stones. The roots remember the Line, even if the rest of us don't." },
+  { npc: "marina", when: { done: "q_line_3_violet_night" }, line: "Word came down the coast road: the Havenbrook causeway is burning again. The harbor lamps burned a little steadier last night." },
+  { npc: "vesper", when: { done: "q_line_3_violet_night" }, line: "A ridge-road caravan says the Havenbrook causeway lit itself. Barnaby's cousin has been telling the story at every inn between here and the coast." },
+  { npc: "maren", when: { done: "q_line_3_violet_night" }, line: "The causeway lamps woke by themselves, they say. A keeper's ember. Then you'll understand why I'm uneasy about what lies under the fence." },
+  { npc: "cinder", when: { done: "q_line_3_violet_night" }, line: "Heard the Reach's old lamp-line is burning in Havenbrook. Interesting. My forges have been burning lower all season." }
+];
+function storyCondMet(w) {
+  if (!w) return true;
+  const st = (id) => state.quests[id]?.status;
+  if (w.done && st(w.done) !== "completed") return false;
+  if (w.active && !["active", "ready"].includes(st(w.active))) return false;
+  return true;
+}
+function getStoryLine(npc) {
+  if (!npc) return null;
+  ensureQuestStateShape();
+  const lines = STORY_LINES.filter((s) => s.npc === npc.id && storyCondMet(s.when));
+  return lines.length ? lines[lines.length - 1].line : null;
+}
+// Counts a defeated monster toward every active "defeat_filtered" quest it matches.
+function advanceFilteredQuests(foe) {
+  if (!foe) return;
+  ensureQuestStateShape();
+  const tx = Math.floor(state.player.x / TILE_SIZE);
+  const ty = Math.floor(state.player.y / TILE_SIZE);
+  const town = typeof getTownAt === "function" ? getTownAt(tx, ty) : null;
+  QUESTS_DATA.forEach((def) => {
+    if (def.type !== "defeat_filtered") return;
+    const entry = state.quests[def.id];
+    if (!entry || entry.status !== "active") return;
+    if (Array.isArray(def.targetMonsters) && def.targetMonsters.length && !def.targetMonsters.includes(foe.name)) return;
+    if (def.areaTown && (!town || town.name !== def.areaTown)) return;
+    advanceQuestProgress(def.id, 1);
+  });
+  syncDeliverQuests();
+  updateQuestTrackerHud();
+}
+// "deliver_drops" quests are ready whenever the player is carrying the required drops.
+function syncDeliverQuests() {
+  if (typeof state === "undefined" || !state.quests) return;
+  state.drops = state.drops || {};
+  QUESTS_DATA.forEach((def) => {
+    if (def.type !== "deliver_drops" || !def.deliver) return;
+    const entry = state.quests[def.id];
+    if (!entry || entry.status === "completed") return;
+    const needs = Object.entries(def.deliver);
+    const req = needs.reduce((s, [, n]) => s + n, 0);
+    const have = needs.reduce((s, [id, n]) => s + Math.min(Number(state.drops[id]) || 0, n), 0);
+    entry.progress = Math.min(req, have);
+    if (have >= req) {
+      if (entry.status === "active") setQuestReadyIfComplete(def.id);
+    } else if (entry.status === "ready") {
+      entry.status = "active";
+    }
+  });
+}
 
 function ensureQuestStateShape() {
   if (!state.quests || typeof state.quests !== "object" || Array.isArray(state.quests)) {
@@ -1218,13 +1494,12 @@ function handleCutterQuestDialogue(npc) {
   if (!npc) return null;
   ensureQuestStateShape();
 
-  const tut1 = state.quests["q_tut_1_intros"];
-  if (tut1 && tut1.status === "active") {
-    const def1 = getQuestDef("q_tut_1_intros");
-    if (Array.isArray(def1?.targetIds) && def1.targetIds.includes(npc.id)) {
-      advanceQuestProgress("q_tut_1_intros", 1, { npcId: npc.id });
+  QUESTS_DATA.forEach((defT) => {
+    if (defT.type !== "talk_set" || !Array.isArray(defT.targetIds)) return;
+    if (state.quests[defT.id]?.status === "active" && defT.targetIds.includes(npc.id)) {
+      advanceQuestProgress(defT.id, 1, { npcId: npc.id });
     }
-  }
+  });
 
   if (npc.id === "cutter") {
     // First conversation with Cutter kicks off the tutorial chain.
@@ -1263,6 +1538,17 @@ function completeAndTurnInQuest(questId) {
   const def = getQuestDef(questId);
   const entry = getPlayerQuest(questId);
   if (!def || !entry || entry.status !== "ready") return false;
+  if (def.type === "deliver_drops" && def.deliver) {
+    state.drops = state.drops || {};
+    const enough = Object.entries(def.deliver).every(([id, n]) => (Number(state.drops[id]) || 0) >= n);
+    if (!enough) {
+      showToast("You are missing some of the required drops.");
+      syncDeliverQuests();
+      updateQuestTrackerHud();
+      return false;
+    }
+    Object.entries(def.deliver).forEach(([id, n]) => { state.drops[id] = (Number(state.drops[id]) || 0) - n; });
+  }
 
   entry.status = "completed";
   entry.progress = Number(def.required) || 1;
@@ -3818,6 +4104,7 @@ function updateQuestTrackerHud() {
   const box = document.getElementById("quest-tracker-hud");
   if (!box) return;
   ensureQuestStateShape();
+  if (typeof syncDeliverQuests === "function") syncDeliverQuests();
 
   const activeList = QUESTS_DATA.filter((q) => {
     const st = state.quests[q.id];
@@ -5179,6 +5466,7 @@ function openNpcInteraction(npcId) {
   if (!npc) return;
 
   ensureQuestStateShape();
+  syncDeliverQuests();
   if (typeof ensureBossRespawnShape === "function") {
     ensureBossRespawnShape();
   }
@@ -5229,7 +5517,7 @@ function openNpcInteraction(npcId) {
   const questDialogueLine = handleCutterQuestDialogue(npc);
   const spokenLine = triggeredFirstSighting
     ? "You spot the Reliquary Sovereign stalking among piles of bone in the crypt. Head back to Maren in Duskhollow to report what you found."
-    : (questDialogueLine || npc.dialogue?.[0] || npc.greeting);
+    : (questDialogueLine || (availQuest && availQuest.offerDialogue) || getStoryLine(npc) || npc.dialogue?.[0] || npc.greeting);
 
   let contentHtml = `
     <div style="display:flex; gap:14px; align-items:center; background:var(--ink-2); padding:12px; border-radius:3px; margin-bottom:12px; border:1px solid var(--line);">
@@ -6546,6 +6834,7 @@ function handleBattleVictory() {
   if (typeof advanceQuestProgress === "function") {
     advanceQuestProgress("q_tut_2_cull_5", 1);
   }
+  if (typeof advanceFilteredQuests === "function") advanceFilteredQuests(foe);
 
   updateHudParty();
   logEvent(`Defeated ${foe.name}! Earned ${goldEarned}G${lootText}.`, "#68d391");
