@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "exportedAt": "2026-12-20T06:56:33.516Z",
+  "exportedAt": "2026-12-20T20:41:32.103Z",
   "chromaKeyStripped": true,
   "tileSize": 256,
   "sheets": {
@@ -107,6 +107,10 @@
       "file": "assets/sprites/characters/npc_slot_37.png",
       "isWalkSheet": true
     },
+    "tidebreaker_kracken": {
+      "file": "assets/sprites/characters/tidebreaker_kracken.png",
+      "isWalkSheet": true
+    },
     "vesper": {
       "file": "assets/sprites/characters/vesper.png",
       "isWalkSheet": true
@@ -123,6 +127,10 @@
       "file": "assets/sprites/characters/reliquary_sovereign.png",
       "isWalkSheet": true
     },
+    "vespers_hexlord": {
+      "file": "assets/sprites/characters/vespers_hexlord.png",
+      "isWalkSheet": true
+    },
     "cinder": {
       "file": "assets/sprites/characters/cinder.png",
       "isWalkSheet": true
@@ -137,6 +145,10 @@
     },
     "npc_slot_39": {
       "file": "assets/sprites/characters/npc_slot_39.png",
+      "isWalkSheet": true
+    },
+    "caldera_ironclad": {
+      "file": "assets/sprites/characters/caldera_ironclad.png",
       "isWalkSheet": true
     },
     "frost_warden": {
@@ -237,6 +249,202 @@
     },
     "malakor": {
       "file": "assets/sprites/characters/malakor.png",
+      "isWalkSheet": true
+    },
+    "amb_pim": {
+      "file": "assets/sprites/characters/amb_pim.png",
+      "isWalkSheet": true
+    },
+    "amb_hobb": {
+      "file": "assets/sprites/characters/amb_hobb.png",
+      "isWalkSheet": true
+    },
+    "amb_tansy": {
+      "file": "assets/sprites/characters/amb_tansy.png",
+      "isWalkSheet": true
+    },
+    "amb_gus": {
+      "file": "assets/sprites/characters/amb_gus.png",
+      "isWalkSheet": true
+    },
+    "amb_maude": {
+      "file": "assets/sprites/characters/amb_maude.png",
+      "isWalkSheet": true
+    },
+    "amb_moth": {
+      "file": "assets/sprites/characters/amb_moth.png",
+      "isWalkSheet": true
+    },
+    "amb_alder": {
+      "file": "assets/sprites/characters/amb_alder.png",
+      "isWalkSheet": true
+    },
+    "amb_bracken": {
+      "file": "assets/sprites/characters/amb_bracken.png",
+      "isWalkSheet": true
+    },
+    "amb_sorrel": {
+      "file": "assets/sprites/characters/amb_sorrel.png",
+      "isWalkSheet": true
+    },
+    "amb_marlin": {
+      "file": "assets/sprites/characters/amb_marlin.png",
+      "isWalkSheet": true
+    },
+    "amb_skiff": {
+      "file": "assets/sprites/characters/amb_skiff.png",
+      "isWalkSheet": true
+    },
+    "amb_brine": {
+      "file": "assets/sprites/characters/amb_brine.png",
+      "isWalkSheet": true
+    },
+    "amb_gull": {
+      "file": "assets/sprites/characters/amb_gull.png",
+      "isWalkSheet": true
+    },
+    "amb_hollis": {
+      "file": "assets/sprites/characters/amb_hollis.png",
+      "isWalkSheet": true
+    },
+    "amb_nell": {
+      "file": "assets/sprites/characters/amb_nell.png",
+      "isWalkSheet": true
+    },
+    "amb_cobb": {
+      "file": "assets/sprites/characters/amb_cobb.png",
+      "isWalkSheet": true
+    },
+    "amb_dirge": {
+      "file": "assets/sprites/characters/amb_dirge.png",
+      "isWalkSheet": true
+    },
+    "amb_slate": {
+      "file": "assets/sprites/characters/amb_slate.png",
+      "isWalkSheet": true
+    },
+    "amb_pumice": {
+      "file": "assets/sprites/characters/amb_pumice.png",
+      "isWalkSheet": true
+    },
+    "amb_rusk": {
+      "file": "assets/sprites/characters/amb_rusk.png",
+      "isWalkSheet": true
+    },
+    "amb_ember": {
+      "file": "assets/sprites/characters/amb_ember.png",
+      "isWalkSheet": true
+    },
+    "amb_flurry": {
+      "file": "assets/sprites/characters/amb_flurry.png",
+      "isWalkSheet": true
+    },
+    "amb_larch": {
+      "file": "assets/sprites/characters/amb_larch.png",
+      "isWalkSheet": true
+    },
+    "amb_rime": {
+      "file": "assets/sprites/characters/amb_rime.png",
+      "isWalkSheet": true
+    },
+    "amb_birch": {
+      "file": "assets/sprites/characters/amb_birch.png",
+      "isWalkSheet": true
+    },
+    "amb_ox": {
+      "file": "assets/sprites/characters/amb_ox.png",
+      "isWalkSheet": true
+    },
+    "amb_dally": {
+      "file": "assets/sprites/characters/amb_dally.png",
+      "isWalkSheet": true
+    },
+    "amb_quill": {
+      "file": "assets/sprites/characters/amb_quill.png",
+      "isWalkSheet": true
+    },
+    "amb_haggle": {
+      "file": "assets/sprites/characters/amb_haggle.png",
+      "isWalkSheet": true
+    },
+    "amb_newt": {
+      "file": "assets/sprites/characters/amb_newt.png",
+      "isWalkSheet": true
+    },
+    "amb_pond": {
+      "file": "assets/sprites/characters/amb_pond.png",
+      "isWalkSheet": true
+    },
+    "amb_bittern": {
+      "file": "assets/sprites/characters/amb_bittern.png",
+      "isWalkSheet": true
+    },
+    "amb_willow": {
+      "file": "assets/sprites/characters/amb_willow.png",
+      "isWalkSheet": true
+    },
+    "amb_lumen": {
+      "file": "assets/sprites/characters/amb_lumen.png",
+      "isWalkSheet": true
+    },
+    "amb_zephyr": {
+      "file": "assets/sprites/characters/amb_zephyr.png",
+      "isWalkSheet": true
+    },
+    "amb_clementine": {
+      "file": "assets/sprites/characters/amb_clementine.png",
+      "isWalkSheet": true
+    },
+    "amb_basil": {
+      "file": "assets/sprites/characters/amb_basil.png",
+      "isWalkSheet": true
+    },
+    "amb_brand": {
+      "file": "assets/sprites/characters/amb_brand.png",
+      "isWalkSheet": true
+    },
+    "amb_slag": {
+      "file": "assets/sprites/characters/amb_slag.png",
+      "isWalkSheet": true
+    },
+    "amb_kindle": {
+      "file": "assets/sprites/characters/amb_kindle.png",
+      "isWalkSheet": true
+    },
+    "amb_tinder": {
+      "file": "assets/sprites/characters/amb_tinder.png",
+      "isWalkSheet": true
+    },
+    "villager_child": {
+      "file": "assets/sprites/characters/villager_child.png",
+      "isWalkSheet": true
+    },
+    "villager_elder": {
+      "file": "assets/sprites/characters/villager_elder.png",
+      "isWalkSheet": true
+    },
+    "villager_worker": {
+      "file": "assets/sprites/characters/villager_worker.png",
+      "isWalkSheet": true
+    },
+    "villager_merchant": {
+      "file": "assets/sprites/characters/villager_merchant.png",
+      "isWalkSheet": true
+    },
+    "villager_guard": {
+      "file": "assets/sprites/characters/villager_guard.png",
+      "isWalkSheet": true
+    },
+    "villager_traveler": {
+      "file": "assets/sprites/characters/villager_traveler.png",
+      "isWalkSheet": true
+    },
+    "villager_scholar": {
+      "file": "assets/sprites/characters/villager_scholar.png",
+      "isWalkSheet": true
+    },
+    "villager_adult": {
+      "file": "assets/sprites/characters/villager_adult.png",
       "isWalkSheet": true
     },
     "mon_01_walk": {
