@@ -4695,6 +4695,7 @@ function getMonsterKind(m) {
 function monsterSellMult(m) { return MONSTER_SELL_MULT[getMonsterKind(m)] || 1; }
 // Original Guild payout curve, scaled so a level 10 monster sells for about one Snare Trap (126G).
 const SELL_SCALE = 1.55;
+const XP_MINI_MULT = 2, XP_BOSS_MULT = 3; // XP from mini-bosses / bosses vs a normal monster of the same level
 function getNormalAppraisal(m) {
   const rare = m.isRareHue || (m.hue || 0) !== 0;
   return (25 + (m.level || 1) * 6 + (rare ? 55 : 0)) * SELL_SCALE;
@@ -7889,6 +7890,25 @@ function movePlayer(vx, vy, dt) {
 
 
 
+// Everyone who walks in the overworld line, in order. Slot 0 is the one the player steers.
+function getWalkLine() {
+  const members = state.party.filter(m => m.isLead || (m.isPermanent && !m.isLead));
+  const alive = members.filter(m => m.hp > 0);
+  const down = members.filter(m => m.hp <= 0);
+  const marked = alive.find(m => m.uid === state.battleLeadUid);
+  const rest = alive.filter(m => m !== marked);
+  return [...(marked ? [marked] : []), ...rest, ...down];
+}
+
+// Where a slot of the walking line stands: slot 0 is the player's own position, slot 1 trails it,
+// and further slots are the permanent followers' trail positions.
+function getWalkSlotPos(slot) {
+  if (slot === 0) return state.player;
+  if (slot === 1) return state.mallow;
+  const perm = getPermanentFollowers()[slot - 2];
+  return perm ? followerPositions[perm.uid] : null;
+}
+
 function getPermanentFollowers() {
   return state.party.filter(m => !m.isLead && m.isPermanent);
 }
@@ -8320,42 +8340,32 @@ function renderOverworld() {
     });
   });
 
-  drawables.push({
-    y: state.mallow.y,
-    fn: () => drawCharacterSprite("mallow", state.mallow.x, state.mallow.y, state.mallow.dir, state.mallow.animFrame, state.offsets.mallow, "Mallow")
-  });
-
-  drawables.push({
-    y: state.player.y,
-    fn: () => drawCharacterSprite("ping", state.player.x, state.player.y, state.player.dir, state.player.animFrame, state.offsets.ping, "Ping")
-  });
-
-  if (typeof getPermanentFollowers === "function") {
-    getPermanentFollowers().forEach(mon => {
-      const pos = followerPositions[mon.uid];
-      if (!pos) return;
-      const spriteKey = typeof getFollowerSpriteKey === "function"
-        ? (getFollowerSpriteKey(mon) || mon.id)
-        : mon.id;
-      const hueDeg = typeof getFollowerHueShift === "function"
-        ? getFollowerHueShift(mon)
-        : (mon.hue ?? mon.hueShift ?? mon.hueDeg ?? 0);
-      drawables.push({
-        y: pos.y,
-        fn: () => drawCharacterSprite(
-          spriteKey,
-          pos.x,
-          pos.y,
-          pos.dir,
-          pos.animFrame,
-          0,
-          mon.name,
-          "",
-          hueDeg
-        )
-      });
+  // The walking line follows the party order: whoever is marked 1st (and still standing) leads,
+  // then the other living members, then anyone who has fainted. The positions (slots) stay the
+  // same; only which character is drawn in each slot changes.
+  getWalkLine().forEach((member, slot) => {
+    const pos = getWalkSlotPos(slot);
+    if (!pos) return;
+    const fainted = member.hp <= 0;
+    let spriteKey, nameTag, offset = 0, hueDeg = 0;
+    if (member.uid === "lead_ping" || (member.isLead && member.id === "ping")) {
+      spriteKey = "ping"; nameTag = "Ping"; offset = state.offsets.ping;
+    } else if (member.uid === "lead_mallow" || (member.isLead && member.id === "mallow")) {
+      spriteKey = "mallow"; nameTag = "Mallow"; offset = state.offsets.mallow;
+    } else {
+      spriteKey = typeof getFollowerSpriteKey === "function" ? (getFollowerSpriteKey(member) || member.id) : member.id;
+      nameTag = member.name;
+      hueDeg = typeof getFollowerHueShift === "function" ? getFollowerHueShift(member) : (member.hue ?? 0);
+    }
+    drawables.push({
+      y: pos.y,
+      fn: () => {
+        if (fainted) { ctx.save(); ctx.globalAlpha = 0.55; }
+        drawCharacterSprite(spriteKey, pos.x, pos.y, pos.dir, pos.animFrame, offset, nameTag, "", hueDeg);
+        if (fainted) ctx.restore();
+      }
     });
-  }
+  });
 
   drawables.sort((a, b) => a.y - b.y).forEach(d => d.fn());
 
@@ -11189,13 +11199,18 @@ function handleBattleVictory() {
   if (lootList.length) appendBattleLog(`Loot: ${lootList.map(l => `${l.qty > 1 ? l.qty + "x " : ""}${l.name}${l.isRareRoll ? " ★ (rare drop!)" : ""}`).join(", ")}`, "#f6e05e");
 
   // Share XP among every conscious party member who participated in the battle
-  const baseXp = foe.kind === "boss" ? 95 : foe.kind === "miniboss" ? 65 : 42;
+  // XP scales with the foe's level (a Lv.5 monster is worth ~42, same as before), then with how
+  // far above or below the ally it is, so low-level monsters stop being worth the same as tough ones.
+  const xpKindMult = foe.kind === "boss" ? XP_BOSS_MULT : foe.kind === "miniboss" ? XP_MINI_MULT : 1;
+  const baseXp = Math.round((12 + 6 * (foe.level || 1)) * xpKindMult);
   const totalXp = baseXp + (foe.bonusXp || 0);
   const eligible = state.party.filter(m => battle.participants?.has(m.uid) && m.hp > 0);
   const recipients = eligible.length > 0 ? eligible : [state.party[battle.activeIdx]].filter(Boolean);
-  const xpEach = Math.max(8, Math.round(totalXp / recipients.length));
+  const xpShare = totalXp / recipients.length;
 
   recipients.forEach(ally => {
+    const gapFactor = Math.max(0.35, Math.min(1.5, 1 + 0.08 * ((foe.level || 1) - (ally.level || 1))));
+    const xpEach = Math.max(5, Math.round(xpShare * gapFactor));
     ally.xp = (Number(ally.xp) || 0) + xpEach;
     appendBattleLog(`${ally.name} gained +${xpEach} XP!`, "#4fd1c5");
     while (ally.xp >= ally.level * 45) {
