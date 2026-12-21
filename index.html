@@ -205,6 +205,8 @@ button,.menu-item,.tab-btn{touch-action:manipulation}
  background:radial-gradient(circle at 50% 30%,#4a5a92,#18203a 75%);border:2px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.6)}
 #joystick::before,#joystick::after{content:"";position:absolute;left:50%;top:50%;background:rgba(236,208,138,.25)}
 #joystick::before{width:2px;height:70%;margin:-35% 0 0 -1px}#joystick::after{height:2px;width:70%;margin:-1px 0 0 -35%}
+body.touch-ui .hud-card,body.touch-ui .overlay{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.touch-ui .overlay{background:rgba(8,11,22,.9)}
 body.touch-ui #joystick{display:block}
 body.touch-ui #touch-controls,body.touch-ui #interact-prompt{display:none!important}
 body.touch-ui .interact-btn{width:78px;height:78px;padding:0;border-radius:50%;justify-content:center;font-size:15px;border:3px solid var(--gold);box-shadow:0 0 0 3px rgba(13,18,32,.6),0 4px 12px rgba(0,0,0,.55)}
@@ -7451,8 +7453,13 @@ function rotatePainterTile() {
   if (lbl) lbl.textContent = `Rot: ${painterRot * 90}°`;
 }
 
+// Phones render at a lower pixel density and frame rate to stay cool and smooth (raise these to trade speed for sharpness).
+const IS_TOUCH_DEVICE = !!(window.matchMedia && (matchMedia("(pointer:coarse)").matches || matchMedia("(hover:none)").matches));
+const MAX_RENDER_DPR = IS_TOUCH_DEVICE ? 1.5 : 2;
+const MIN_FRAME_MS = IS_TOUCH_DEVICE ? 28 : 0;
+function getRenderDpr() { return Math.min(window.devicePixelRatio || 1, MAX_RENDER_DPR); }
 function resizeCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = getRenderDpr();
   canvas.width = Math.floor(window.innerWidth * dpr);
   canvas.height = Math.floor(window.innerHeight * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -8282,7 +8289,7 @@ function paintTerrainRegion(cctx, c0, r0, cols, rows, tpx) {
 }
 function drawTerrainCached(zoom, startCol, endCol, startRow, endRow, camX, camY, maxCols, maxRows) {
   if (endCol < startCol || endRow < startRow) return true;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = getRenderDpr();
   const tpx = Math.max(2, Math.round(TILE_SIZE * zoom * dpr));
   const tc = terrainCache;
   const covers = tc.canvas && tc.tpx === tpx && tc.interior === activeInteriorId &&
@@ -8330,7 +8337,7 @@ function renderOverworld() {
 
   // Snap zoom so a tile is a whole number of device pixels (keeps the cached terrain pixel-exact).
   const zoomRaw = Number(document.getElementById("zoom-slider")?.value ?? 0.62);
-  const dprNow = Math.min(window.devicePixelRatio || 1, 2);
+  const dprNow = getRenderDpr();
   const zoom = Math.max(2, Math.round(TILE_SIZE * zoomRaw * dprNow)) / (TILE_SIZE * dprNow);
   ctx.save();
   ctx.imageSmoothingEnabled = true;
@@ -8468,11 +8475,16 @@ function renderOverworld() {
   ctx.restore();
 }
 
+let overlayWasOpen = false;
 function gameLoop(now) {
+  if (MIN_FRAME_MS && now - lastFrameTime < MIN_FRAME_MS) { requestAnimationFrame(gameLoop); return; }
   const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
   lastFrameTime = now;
   updateOverworld(dt);
-  renderOverworld();
+  // While a menu or battle covers the world, don't keep repainting it behind the overlay.
+  const overlayOpen = isAnyOverlayOpen();
+  if (!overlayOpen || !overlayWasOpen) renderOverworld();
+  overlayWasOpen = overlayOpen;
   requestAnimationFrame(gameLoop);
 }
 
