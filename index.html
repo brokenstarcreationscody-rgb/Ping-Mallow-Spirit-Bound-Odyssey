@@ -1246,7 +1246,7 @@ const QUESTS_DATA = [
   {
     id: "q_hav_fizz_field_test", title: "Field-Testing the Coil Trap", town: "Havenbrook",
     giverId: "fizz", turnInId: "fizz", prereq: "q_tut_3_bind_3",
-    desc: "Bind 2 small wild monsters (Peltpup, Fanglet, Wrapkin, or Shardgob) so Fizz can see how his new coil holds up.",
+    desc: "Bind and hand over 2 small wild monsters (Peltpup, Fanglet, Wrapkin, or Shardgob) so Fizz can see how his new coil holds up.",
     type: "bind_filtered", targetMonsters: ["Peltpup", "Fanglet", "Wrapkin", "Shardgob"], required: 2,
     storyBeat: "Fizz has a new coil design and wants proof that it works on a real, wriggling monster.",
     offerDialogue: "Fizz: “Mallow's coil trap is the best snare I've ever seen, and I stole the idea outright. I've built three more. Bind two small fry and tell me how they hold, no gentle handling.”",
@@ -1458,7 +1458,7 @@ const QUESTS_DATA = [
   {
     id: "q_dusk_hollis_hound", title: "A Hound for the Night Watch", town: "Duskhollow",
     giverId: "amb_hollis", turnInId: "amb_hollis", prereq: "q_dusk_hollis_lights",
-    desc: "Bind 1 Dread Hound, Peltpup, or Emberhound to keep Hollis company on the wall.",
+    desc: "Bind and hand over 1 Dread Hound, Peltpup, or Emberhound to keep Hollis company on the wall.",
     type: "bind_filtered", targetMonsters: ["Dread Hound", "Peltpup", "Emberhound"], required: 1,
     storyBeat: "Hollis has never asked for help in his life. He is asking now, quietly.",
     offerDialogue: "Hollis: “I walk the wall alone, and the wall's long. A hound would warn me when a light came near. Bind one, any hound that'll take to a watchman's whistle, and I'll teach it to bark at violet.”",
@@ -1645,7 +1645,7 @@ const QUESTS_DATA = [
   {
     id: "q_briar_fern_living_spore", title: "A Living Spore", town: "Briarwood Hollow",
     giverId: "fern", turnInId: "fern", prereq: "q_briar_spore_broth",
-    desc: "Bind 1 Oozeling, Mawgrub, or Bilecrawler so Fern can watch how it feeds on spores.",
+    desc: "Bind and hand over 1 Oozeling, Mawgrub, or Bilecrawler so Fern can watch how it feeds on spores.",
     type: "bind_filtered", targetMonsters: ["Oozeling", "Mawgrub", "Bilecrawler"], required: 1,
     storyBeat: "Fern wants to understand why the glowing caps are turning wrong, and for that she needs a living specimen.",
     offerDialogue: "Fern: “The caps have been glowing wrong. Greener, then violet. I need a living specimen to watch how it feeds, not a dead one. Bind an Oozeling, Mawgrub, or Bilecrawler. A gentle bind, please.”",
@@ -1768,7 +1768,7 @@ const QUESTS_DATA = [
   {
     id: "q_sun_skiff_bet", title: "Skiff's Breath-Hold Bet", town: "Suncrest Shore",
     giverId: "amb_skiff", turnInId: "amb_skiff", prereq: "q_starter_suncrest",
-    desc: "Bind 1 Squidling or Tidecrawler near Suncrest so Skiff can win a bet with Gull.",
+    desc: "Bind and hand over 1 Squidling or Tidecrawler near Suncrest so Skiff can win a bet with Gull.",
     type: "bind_filtered", areaTown: "Suncrest Shore", targetMonsters: ["Squidling", "Tidecrawler"], required: 1,
     storyBeat: "Skiff swears he can hold his breath for a whole minute. He's bet a patch-kit on it.",
     offerDialogue: "Skiff: “I can hold my breath for a whole minute! Almost. Gull says she'll bet me a patch-kit I can't. If I have a Squidling to race, I'll win. Can you bind me one?”",
@@ -2198,7 +2198,7 @@ const QUESTS_DATA = [
   {
     id: "q_mire_heron_snares", title: "Reed Snares", town: "Mirefen Hollow",
     giverId: "npc_slot_42", turnInId: "npc_slot_42",
-    desc: "Bind 1 Mire Lurker, Boghorn, or Venomspitter in the Mirefen marsh to test Heron's reed snares.",
+    desc: "Bind and hand over 1 Mire Lurker, Boghorn, or Venomspitter in the Mirefen marsh to test Heron's reed snares.",
     type: "bind_filtered", areaTown: "Mirefen Hollow", targetMonsters: ["Mire Lurker", "Boghorn", "Venomspitter"], required: 1,
     storyBeat: "Heron weaves snares from marsh-reed: light, quiet, and they hold. He wants proof on a live marsh creature.",
     offerDialogue: "Heron: “Marsh-reed snares are light, quiet, and they hold, and nobody believes me. Bind a Lurker, a Boghorn, or a Venomspitter with one of these in the marsh itself. The reeds only work wet.”",
@@ -2258,7 +2258,7 @@ const QUESTS_DATA = [
   {
     id: "q_mire_pond_frog", title: "The Frog Again", town: "Mirefen Hollow",
     giverId: "amb_pond", turnInId: "amb_pond",
-    desc: "Bind 1 Mire Lurker, Oozeling, or Boghorn as a swamp-friend for Pond.",
+    desc: "Bind and hand over 1 Mire Lurker, Oozeling, or Boghorn as a swamp-friend for Pond.",
     type: "bind_filtered", targetMonsters: ["Mire Lurker", "Oozeling", "Boghorn"], required: 1,
     storyBeat: "Pond caught a frog and it escaped. She caught it again. She'd like a bigger friend to keep it company.",
     offerDialogue: "Pond: “I caught a frog! It escaped. I caught it again! It escaped again. I think it needs a big friend to guard it. Can you bind a big one? Any of the grumpy ones from the bog?”",
@@ -2505,7 +2505,7 @@ const QUESTS_DATA = [
   {
     id: "q_sun2_brindle_rig", title: "A Ranger's Rig", town: "Sunspire Terrace",
     giverId: "npc_slot_32", turnInId: "npc_slot_32",
-    desc: "Bind 2 hounds or drakes (Dread Hound, Peltpup, Emberhound, or Thornback Drake) so Brindle can test a ranger's rig.",
+    desc: "Bind and hand over 2 hounds or drakes (Dread Hound, Peltpup, Emberhound, or Thornback Drake) so Brindle can test a ranger's rig.",
     type: "bind_filtered", targetMonsters: ["Dread Hound", "Peltpup", "Emberhound", "Thornback Drake"], required: 2,
     storyBeat: "Watchtown rangers buy their traps here, and Brindle has built a new rig that nobody has dared test.",
     offerDialogue: "Brindle: “Watchtown rangers buy their traps here. I've built a new rig, and I'd like two live specimens, hounds or drakes, to see if it holds under a real scramble. You'll want a steady hand.”",
@@ -3537,6 +3537,13 @@ function advanceBindQuests(foe) {
     if (def.areaTown && (!town || town.name !== def.areaTown)) return;
     if (def.rareHueOnly && !foe.isRareHue) return;
     advanceQuestProgress(def.id, 1);
+    // remember which party member was bound for this quest, so only those are handed over
+    const newest = state.party[state.party.length - 1];
+    const live = state.quests[def.id];
+    if (live && newest && !newest.isLead) {
+      live.uids = Array.isArray(live.uids) ? live.uids : [];
+      live.uids.push(newest.uid);
+    }
   });
   updateQuestTrackerHud();
 }
@@ -3604,7 +3611,8 @@ function ensureQuestStateShape() {
     state.quests[questId] = {
       status,
       progress: status === "completed" ? req : prog,
-      talkedIds: talked
+      talkedIds: talked,
+      ...(Array.isArray(raw.uids) ? { uids: raw.uids.filter((u) => typeof u === "string") } : {})
     };
   }
 }
@@ -3763,6 +3771,9 @@ function handleCutterQuestDialogue(npc) {
   return null;
 }
 
+function turnInNpcName(def) {
+  try { const n = NPCS_DATA.find((x) => x.id === def.turnInId); return n ? n.name : ""; } catch (e) { return ""; }
+}
 function completeAndTurnInQuest(questId) {
   const def = getQuestDef(questId);
   const entry = getPlayerQuest(questId);
@@ -3780,6 +3791,32 @@ function completeAndTurnInQuest(questId) {
       const pool = nd.kind === "drop" ? state.drops : state.inventory;
       pool[nd.id] = (Number(pool[nd.id]) || 0) - nd.n;
     });
+  }
+  // "bring me X" bind quests: the monsters are handed over to the quest giver
+  let handedOver = [];
+  if (def.type === "bind_filtered") {
+    const want = Math.max(1, Number(def.required) || 1);
+    const matches = state.party
+      .filter((m) => !m.isLead && !m.isPermanent &&
+        (!Array.isArray(state.quests[def.id] && state.quests[def.id].uids) || state.quests[def.id].uids.includes(m.uid)) &&
+        (!Array.isArray(def.targetMonsters) || !def.targetMonsters.length || def.targetMonsters.includes(m.name)) &&
+        (!def.rareHueOnly || (m.hue || 0) !== 0))
+      // keep the current battle lead and stronger allies when there is a choice
+      .sort((x, y) => ((x.uid === state.battleLeadUid) - (y.uid === state.battleLeadUid)) || (x.level - y.level));
+    if (matches.length < want) {
+      entry.status = "active";
+      entry.progress = Math.min(want - 1, matches.length);
+      const who = (turnInNpcName(def) || "They");
+      showToast(`${who} wants ${want} bound monster${want > 1 ? "s" : ""} from your party (${matches.length} matching).`);
+      logEvent(`${who} wants ${want} of: ${(def.targetMonsters || []).join(", ")}. You only have ${matches.length} in your party.`, "#f6ad55");
+      updateQuestTrackerHud();
+      return false;
+    }
+    handedOver = matches.slice(0, want);
+    const gone = new Set(handedOver.map((m) => m.uid));
+    state.party = state.party.filter((m) => !gone.has(m.uid));
+    if (gone.has(state.battleLeadUid)) state.battleLeadUid = (state.party.find((m) => m.isLead) || {}).uid || null;
+    logEvent(`You handed over ${handedOver.map((m) => m.name).join(", ")} to ${turnInNpcName(def) || "the quest giver"}.`, "#90cdf4");
   }
   if (def.type === "earn_marks" && getWardenMarkCount() < (Number(def.needMarks) || 1)) {
     showToast("You haven't earned enough Warden's Marks yet.");
@@ -4643,12 +4680,32 @@ function getBindingSealTrackerText() {
   return `Seals: ${seals} | Core: ${core}/1, Charm: ${charm}/1, Jar: ${jar}/1 (Forge at Osric, Astrid, or Malakor)`;
 }
 
+// ---- ECONOMY KNOBS (tune these) -------------------------------------------
+const SHOP_PRICE_MULT = 3;                 // every shop item costs this many times its listed price
+const MONSTER_SELL_MULT = { wild: 1, miniboss: 5, boss: 10 }; // Guild pays this many times a normal monster
+function shopPrice(item) { return Math.max(1, Math.round((Number(item.price) || 0) * SHOP_PRICE_MULT)); }
+function getMonsterKind(m) {
+  if (!m) return "wild";
+  if (m.kind === "boss" || m.kind === "miniboss") return m.kind;
+  const id = String(m.id || m.monsterId || "");
+  if (id.startsWith("mini_")) return "miniboss";
+  if (id.startsWith("boss_")) return "boss";
+  return "wild";
+}
+function monsterSellMult(m) { return MONSTER_SELL_MULT[getMonsterKind(m)] || 1; }
+// Original Guild payout curve, scaled so a level 10 monster sells for about one Snare Trap (126G).
+const SELL_SCALE = 1.55;
+function getNormalAppraisal(m) {
+  const rare = m.isRareHue || (m.hue || 0) !== 0;
+  return (25 + (m.level || 1) * 6 + (rare ? 55 : 0)) * SELL_SCALE;
+}
+function getGuildAppraisal(m) {
+  return Math.round(getNormalAppraisal(m) * monsterSellMult(m));
+}
 function getSpiritJarSellValue(monster) {
-  const base = 30;
-  const levelBonus = (monster.level || 1) * 12;
-  const rareBonus = monster.isRareHue ? 50 : 0;
-  const kindBonus = monster.kind === "boss" ? 150 : monster.kind === "miniboss" ? 80 : 0;
-  return base + levelBonus + rareBonus + kindBonus;
+  const rare = monster.isRareHue || (monster.hue || 0) !== 0;
+  const normal = (30 + (monster.level || 1) * 12 + (rare ? 50 : 0)) * SELL_SCALE;
+  return Math.round(normal * monsterSellMult(monster));
 }
 
 function sealMonsterInSpiritJar(partyIndex) {
@@ -6892,7 +6949,7 @@ function generateCollectorRequests() {
     const m = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
     const wantsRareHue = i === 0;
     const tier = getMonsterTier(m);
-    const baseReward = (tier === "high" ? 165 : 75) + (wantsRareHue ? 110 : 0);
+    const baseReward = Math.round(((tier === "high" ? 165 : 75) + (wantsRareHue ? 110 : 0)) * SELL_SCALE * monsterSellMult(m));
     reqs.push({
       id: `req_${Date.now()}_${i}`,
       monsterId: m.id,
@@ -8999,11 +9056,11 @@ function openNpcInteraction(npcId) {
             <img src="${icon}" alt="${item.name}" />
             <div>
               <div style="font-weight:700; font-size:14px;">${item.name}</div>
-              <div style="font-size:12px; color:var(--accent-gold);">${item.price} Gold &bull; Owned: ${owned}</div>
+              <div style="font-size:12px; color:var(--accent-gold);">${shopPrice(item)} Gold &bull; Owned: ${owned}</div>
             </div>
           </div>
           <div style="font-size:12px; color:var(--text-muted);">${item.desc}</div>
-          <button class="primary" onclick="buyShopItem('${item.id}', '${npc.id}')">Buy (${item.price}G)</button>
+          <button class="primary" onclick="buyShopItem('${item.id}', '${npc.id}')">Buy (${shopPrice(item)}G)</button>
         </div>
       `;
     });
@@ -9167,11 +9224,12 @@ function renderRelicCrafterSection(npc) {
 function buyShopItem(itemId, npcId) {
   const item = ITEMS_DATA.find(i => i.id === itemId);
   if (!item || item.craftOnly) return;
-  if (state.gold < item.price) {
+  const cost = shopPrice(item);
+  if (state.gold < cost) {
     showToast("Not enough Gold!");
     return;
   }
-  state.gold -= item.price;
+  state.gold -= cost;
   state.inventory[item.id] = (state.inventory[item.id] || 0) + 1;
   updateHudParty();
   showToast(`Purchased ${item.name}!`);
@@ -9619,7 +9677,7 @@ function openCollectorGuildModal() {
   if (boundMonsters.length > 0) {
     html += `<h3 style="font-size:14px; margin:8px 0;">General Guild Appraisals (Sell Any Bound Monster)</h3><div class="grid-cards">`;
     boundMonsters.forEach(m => {
-      const val = 25 + m.level * 6 + (m.hue ? 55 : 0);
+      const val = getGuildAppraisal(m);
       const icon = getHueShiftedDataUrl(m.id, m.hue || 0);
       html += `
         <div class="item-card">
@@ -10857,6 +10915,8 @@ function battleThrowSnare(alreadyConsumed = false, itemCapBonus = 0, itemName = 
       id: foe.id,
       name: foe.name,
       isLead: false,
+      kind: foe.kind || "wild",
+      isRareHue: !!foe.isRareHue,
       level: foe.level,
       xp: 0,
       hp: foe.finale ? Math.ceil(foe.maxHp * 0.5) : Math.max(1, foe.hp),
