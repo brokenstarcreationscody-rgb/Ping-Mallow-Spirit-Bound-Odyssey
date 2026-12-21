@@ -1982,6 +1982,16 @@ function canFightBoss(bossKey) {
   return huntState === "active" || huntState === "ready" || huntState === "completed";
 }
 
+// The Soul Tether may bind a Quest Boss only after the player has beaten it for its quest
+// (hunt quest "ready" = killed it once, "completed" = handed in) and it has respawned.
+function hasClearedBossQuest(foe) {
+  const enc = getBossEncounterForFoe(foe);
+  if (!enc) return true;
+  ensureQuestStateShape();
+  const st = state.quests[enc.huntQuestId]?.status;
+  return st === "ready" || st === "completed";
+}
+
 function triggerBossBattle(bossKey) {
   const enc = getBossEncounter(bossKey);
   if (!enc) return false;
@@ -2183,6 +2193,48 @@ const ITEMS_DATA = [
     desc: "Craftable relic. Permanently binds a caught monster to your party so it cannot be lost on KO.",
     effect: { type: "perm_bind" },
     color: "#f6e05e"
+  },
+  // ---- Quest Boss relics: forged by Relic Crafters from a boss signature drop ----
+  {
+    id: "hexlords_soul_tether",
+    name: "Hexlord's Soul Tether",
+    category: "hunting",
+    price: 420,
+    craftOnly: true,
+    craftRecipe: { master_snare_rig: 1, spirit_jar: 1 },
+    desc: "A tether spun from the Hexlord's Soul-Gem. Binds ANY wild monster or Mini Boss with a 100% catch chance, and works on a Quest Boss once you have beaten it for its quest and it has respawned. Use it in battle.",
+    effect: { type: "capture", guaranteed: true, capBonus: 1 },
+    color: "#b794f4"
+  },
+  {
+    id: "mycelium_communion",
+    name: "Mycelium Communion",
+    category: "hunting",
+    price: 380,
+    craftOnly: true,
+    desc: "The Spore-Crown absorbs one of your bound monsters for good. Ping and Mallow split the total XP it takes to reach that monster's level (a Lv.10 monster = the XP from Lv.1 to Lv.10).",
+    effect: { type: "xp_convert" },
+    color: "#9f7aea"
+  },
+  {
+    id: "tidebreaker_aegis",
+    name: "Tidebreaker Aegis",
+    category: "hunting",
+    price: 300,
+    craftOnly: true,
+    desc: "A scale of the Leviathan, worn as armor. Permanently gives Ping or Mallow +1 Defense and +5 max HP. Use from the Backpack. No cap.",
+    effect: { type: "perm_stat", stats: { def: 1, maxHp: 5 } },
+    color: "#4fd1c5"
+  },
+  {
+    id: "heartstone_temper",
+    name: "Heartstone Temper",
+    category: "hunting",
+    price: 300,
+    craftOnly: true,
+    desc: "Caldera heat folded into the blade. Permanently gives Ping or Mallow +1 Attack and +5 max HP. Use from the Backpack. No cap.",
+    effect: { type: "perm_stat", stats: { atk: 1, maxHp: 5 } },
+    color: "#f56565"
   }
 ];
 
@@ -2225,11 +2277,11 @@ const DROPS_DATA = [
   { id: "venom_crystal_fang", name: "Venom-Crystal Fang", tier: "mini", family: "venom", sellPrice: 120, source: "mini_07", color: "#38b2ac", desc: "Calcified toxin crystal harvested from venomous alphas." },
 
   // ---- Quest Boss signature drops (5) – one per Quest Boss ----
-  { id: "spore_crown_mycelium", name: "Spore-Crown Mycelium", tier: "boss", family: "spore", sellPrice: 240, source: "boss_01", color: "#9f7aea", desc: "Bioluminescent cap cluster pulsing with ancient growth." },
-  { id: "leviathan_scale_plate", name: "Leviathan Scale-Plate", tier: "boss", family: "sea", sellPrice: 280, source: "boss_02", color: "#4fd1c5", desc: "Iridescent armor-grade shell plate from a sea boss." },
-  { id: "hexlords_soul_gem", name: "Hexlord's Soul-Gem", tier: "boss", family: "spectral", sellPrice: 320, source: "boss_03", color: "#b794f4", desc: "Dark glass holding swirling violet mist." },
+  { id: "spore_crown_mycelium", name: "Spore-Crown Mycelium", tier: "boss", family: "spore", sellPrice: 240, source: "boss_01", color: "#9f7aea", desc: "Bioluminescent cap cluster pulsing with ancient growth. A Relic Crafter can forge it into a Mycelium Communion." },
+  { id: "leviathan_scale_plate", name: "Leviathan Scale-Plate", tier: "boss", family: "sea", sellPrice: 280, source: "boss_02", color: "#4fd1c5", desc: "Iridescent armor-grade shell plate from a sea boss. A Relic Crafter can forge it into a Tidebreaker Aegis." },
+  { id: "hexlords_soul_gem", name: "Hexlord's Soul-Gem", tier: "boss", family: "spectral", sellPrice: 320, source: "boss_03", color: "#b794f4", desc: "Dark glass holding swirling violet mist. A Relic Crafter can forge it into a Hexlord's Soul Tether." },
   { id: "sovereigns_reliquary_core", name: "Sovereign's Reliquary Core", tier: "boss", family: "relic", sellPrice: 360, source: "boss_04", color: "#f6e05e", desc: "Ornate tarnished metal housing a steady ember. Needed to forge a Binding Seal." },
-  { id: "caldera_heartstone", name: "Caldera Heartstone", tier: "boss", family: "ember", sellPrice: 400, source: "boss_05", color: "#f56565", desc: "Scorched ore radiating steady heat." }
+  { id: "caldera_heartstone", name: "Caldera Heartstone", tier: "boss", family: "ember", sellPrice: 400, source: "boss_05", color: "#f56565", desc: "Scorched ore radiating steady heat. A Relic Crafter can forge it into a Heartstone Temper." }
 ];
 
 // ---- helpers used by loot, tags and UI ----
@@ -2273,6 +2325,42 @@ const RELIC_CRAFT_CATALOG = [
     outputItemId: "reliquary_binding_seal",
     outputQty: 1,
     desc: "Permanently binds a caught monster to your party so it cannot be lost on KO."
+  },
+  {
+    id: "hexlords_soul_tether",
+    name: "Hexlord's Soul Tether",
+    drops: { hexlords_soul_gem: 1 },
+    items: { master_snare_rig: 1, spirit_jar: 1 },
+    outputItemId: "hexlords_soul_tether",
+    outputQty: 1,
+    desc: "A guaranteed bind on any wild monster or Mini Boss, and on Quest Bosses you have already beaten."
+  },
+  {
+    id: "mycelium_communion",
+    name: "Mycelium Communion",
+    drops: { spore_crown_mycelium: 1 },
+    items: { moonleaf_brew: 1, hunters_stew: 1 },
+    outputItemId: "mycelium_communion",
+    outputQty: 1,
+    desc: "Consume a bound monster; its level in XP is split between Ping and Mallow."
+  },
+  {
+    id: "tidebreaker_aegis",
+    name: "Tidebreaker Aegis",
+    drops: { leviathan_scale_plate: 1 },
+    items: { ironbark_elixir: 2 },
+    outputItemId: "tidebreaker_aegis",
+    outputQty: 1,
+    desc: "Permanently gives Ping or Mallow +1 Defense and +5 max HP."
+  },
+  {
+    id: "heartstone_temper",
+    name: "Heartstone Temper",
+    drops: { caldera_heartstone: 1 },
+    items: { blade_oil_whetstone: 2 },
+    outputItemId: "heartstone_temper",
+    outputQty: 1,
+    desc: "Permanently gives Ping or Mallow +1 Attack and +5 max HP."
   }
 ];
 
@@ -2364,7 +2452,11 @@ function craftRelic(recipeId = "reliquary_binding_seal", qty = 1) {
     showToast(`Crafted ${crafted}x ${recipe.name}!`);
     if (typeof updateHudParty === "function") updateHudParty();
   } else {
-    showToast("Need 1 Sovereign's Reliquary Core, 1 Reliquary Charm, and 1 Spirit Jar.");
+    const need = [
+      ...Object.entries(recipe.drops || {}).map(([id, n]) => `${n} ${DROPS_DATA.find((d) => d.id === id)?.name || id}`),
+      ...Object.entries(recipe.items || {}).map(([id, n]) => `${n} ${ITEMS_DATA.find((it) => it.id === id)?.name || id}`)
+    ];
+    showToast(`Need ${need.join(", ")}.`);
   }
   return crafted;
 }
@@ -2393,6 +2485,23 @@ function craftBindingSealFromNpc(npc, qty = 1) {
       `${npcObj.name}: "The core, charm, and jar lock together. Your bound companion won't fade on a KO."`,
       "#f6e05e"
     );
+  }
+  return crafted;
+}
+
+function craftRelicFromNpc(npc, recipeId) {
+  const npcObj = typeof npc === "string"
+    ? NPCS_DATA.find((n) => n.id === npc)
+    : npc;
+  if (!isBossCrafterNpc(npcObj)) {
+    showToast("Only a Relic Crafter can forge boss relics.");
+    return 0;
+  }
+  const recipe = getRelicRecipe(recipeId);
+  if (!recipe) return 0;
+  const crafted = craftRelic(recipeId, 1);
+  if (crafted > 0) {
+    logEvent(`${npcObj.name} forges a ${recipe.name} from the boss drop.`, "#f6e05e");
   }
   return crafted;
 }
@@ -6730,39 +6839,38 @@ function openNpcInteraction(npcId) {
 }
 
 function renderRelicCrafterSection(npc) {
-  const recipe = typeof getRelicRecipe === "function"
-    ? getRelicRecipe("reliquary_binding_seal")
-    : null;
-  const canCraft = typeof canCraftRelic === "function"
-    ? canCraftRelic("reliquary_binding_seal")
-    : false;
-  const sealOwned = Number(state.inventory?.reliquary_binding_seal) || 0;
   const safeNpcId = encodeURIComponent(npc.id);
-
-  const dropRows = Object.entries(recipe?.drops || {}).map(([id, need]) => {
-    const owned = Number(state.drops?.[id]) || 0;
-    const label = DROPS_DATA.find((d) => d.id === id)?.name || id;
-    return `<li>${label}: ${owned} / ${need}</li>`;
+  const sections = RELIC_CRAFT_CATALOG.map((recipe) => {
+    const canCraft = canCraftRelic(recipe.id);
+    const owned = Number(state.inventory?.[recipe.outputItemId]) || 0;
+    const dropRows = Object.entries(recipe.drops || {}).map(([id, need]) => {
+      const have = Number(state.drops?.[id]) || 0;
+      const label = DROPS_DATA.find((d) => d.id === id)?.name || id;
+      return `<li style="color:${have >= need ? "var(--accent)" : "var(--text-muted)"};">${label}: ${have} / ${need}</li>`;
+    });
+    const itemRows = Object.entries(recipe.items || {}).map(([id, need]) => {
+      const have = Number(state.inventory?.[id]) || 0;
+      const label = ITEMS_DATA.find((it) => it.id === id)?.name || id;
+      return `<li style="color:${have >= need ? "var(--accent)" : "var(--text-muted)"};">${label}: ${have} / ${need}</li>`;
+    });
+    const forgeCall = recipe.id === "reliquary_binding_seal"
+      ? `craftBindingSealFromNpc(decodeURIComponent('${safeNpcId}'), 1)`
+      : `craftRelicFromNpc(decodeURIComponent('${safeNpcId}'), '${recipe.id}')`;
+    return `
+      <div style="border:1px solid var(--line); border-radius:3px; padding:10px; margin-bottom:10px; background:var(--ink-2);">
+        <div style="font-weight:700; color:var(--accent-gold);">${recipe.name} <span style="font-weight:400; color:var(--text-muted);">(owned: ${owned})</span></div>
+        <div style="font-size:12px; color:var(--text-muted); margin:3px 0;">${recipe.desc}</div>
+        <ul style="margin:4px 0 8px 18px; font-size:12.5px;">${[...dropRows, ...itemRows].join("")}</ul>
+        <button type="button" ${canCraft ? "" : "disabled"}
+          onclick="${forgeCall}; openNpcInteraction(decodeURIComponent('${safeNpcId}'));">
+          Forge ${recipe.name}
+        </button>
+      </div>`;
   });
-
-  const itemRows = Object.entries(recipe?.items || {}).map(([id, need]) => {
-    const owned = Number(state.inventory?.[id]) || 0;
-    const label = ITEMS_DATA.find((it) => it.id === id)?.name || id;
-    return `<li>${label}: ${owned} / ${need}</li>`;
-  });
-
   return `
     <div class="npc-relic-crafter">
       <h4>Relic Crafting</h4>
-      <p>Owned Binding Seals: <strong>${sealOwned}</strong></p>
-      <ul>${[...dropRows, ...itemRows].join("")}</ul>
-      <button
-        type="button"
-        ${canCraft ? "" : "disabled"}
-        onclick="craftBindingSealFromNpc(decodeURIComponent('${safeNpcId}'), 1); openNpcInteraction(decodeURIComponent('${safeNpcId}'));"
-      >
-        Forge Binding Seal
-      </button>
+      ${sections.join("")}
     </div>
   `;
 }
@@ -7172,6 +7280,22 @@ function useBackpackItem(itemId, inBattle) {
     return;
   }
 
+  // Boss relics: permanent boosts and Communion are field-only; the Soul Tether is battle-only.
+  if (fx.type === "perm_stat") {
+    if (inBattle) { showToast(`${item.name} can't be used in battle.`); return; }
+    openLeadChoiceModal(itemId);
+    return;
+  }
+  if (fx.type === "xp_convert") {
+    if (inBattle) { showToast(`${item.name} can't be used in battle.`); return; }
+    openCommunionModal();
+    return;
+  }
+  if (fx.guaranteed && !inBattle) {
+    showToast(`${item.name} is used in battle, on the monster you want to bind.`);
+    return;
+  }
+
   if (!inBattle) {
     if (applyFieldItem(item)) {
       state.inventory[itemId]--;
@@ -7183,6 +7307,169 @@ function useBackpackItem(itemId, inBattle) {
 
   closeMainModal();
   executeBattleItem(item);
+}
+
+// ---------------------------------------------------------------------------
+// BOSS RELICS: permanent stat boosts (Tidebreaker Aegis / Heartstone Temper)
+// and Mycelium Communion (turn a bound monster into XP for Ping and Mallow)
+// ---------------------------------------------------------------------------
+const STAT_LABELS = { atk: "Attack", def: "Defense", spd: "Speed", maxHp: "max HP" };
+
+function describeStatBoost(stats) {
+  return Object.entries(stats || {}).map(([k, v]) => `+${v} ${STAT_LABELS[k] || k}`).join(" and ");
+}
+
+function applyLeadBoost(itemId, uid) {
+  const item = ITEMS_DATA.find((i) => i.id === itemId);
+  const member = state.party.find((m) => m.uid === uid);
+  if (!item || item.effect?.type !== "perm_stat" || !member || !member.isLead) return false;
+  if ((Number(state.inventory[itemId]) || 0) <= 0) return false;
+
+  state.inventory[itemId] -= 1;
+  for (const [stat, amount] of Object.entries(item.effect.stats || {})) {
+    member[stat] = (Number(member[stat]) || 0) + amount;
+    if (stat === "maxHp") member.hp = Math.min(member.maxHp, (Number(member.hp) || 0) + amount);
+  }
+  logEvent(`${member.name} gains ${describeStatBoost(item.effect.stats)} from the ${item.name}!`, "#f6e05e");
+  showToast(`${member.name}: ${describeStatBoost(item.effect.stats)} (permanent)`);
+  updateHudParty();
+  return true;
+}
+
+function openLeadChoiceModal(itemId) {
+  const item = ITEMS_DATA.find((i) => i.id === itemId);
+  if (!item) return;
+  const owned = Number(state.inventory[itemId]) || 0;
+  document.getElementById("main-modal-title").textContent = `${item.name}: who gets it?`;
+  let html = `<p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">${item.desc}<br>You have <strong>${owned}</strong>. Each use is permanent.</p><div class="grid-cards">`;
+  state.party.filter((m) => m.isLead).forEach((m) => {
+    html += `
+      <div class="item-card">
+        <div class="item-card-top">
+          <img src="${getSingleSpriteDataUrl(m.id, m.hue || 0)}" alt="${m.name}" />
+          <div>
+            <div style="font-weight:700;">${m.name} <span class="badge">Lead</span></div>
+            <div style="font-size:12px; color:var(--text-muted);">Lv.${m.level} &bull; HP ${m.hp}/${m.maxHp}</div>
+            <div style="font-size:11.5px; color:var(--accent);">ATK ${m.atk} | DEF ${m.def} | SPD ${m.spd}</div>
+          </div>
+        </div>
+        <button class="primary" ${owned <= 0 ? "disabled" : ""}
+          onclick="applyLeadBoost('${item.id}', '${m.uid}'); ${owned - 1 > 0 ? `openLeadChoiceModal('${item.id}')` : "openBackpackModal(false)"};">
+          Give ${describeStatBoost(item.effect.stats)} to ${m.name}
+        </button>
+      </div>`;
+  });
+  html += `</div><div style="margin-top:12px;"><button onclick="openBackpackModal(false)">Back to Backpack</button></div>`;
+  document.getElementById("main-modal-body").innerHTML = html;
+  document.getElementById("main-modal").classList.add("active");
+}
+
+// Total XP it takes to climb from Lv.1 to Lv.N on the game's curve (each level costs level x 45).
+function xpToReachLevel(level) {
+  const L = Math.max(1, Math.floor(Number(level) || 1));
+  return 45 * L * (L - 1) / 2;
+}
+
+function getCommunionSplit(member) {
+  const total = xpToReachLevel(member?.level);
+  const leads = state.party.filter((m) => m.isLead);
+  const count = Math.max(1, leads.length);
+  const each = Math.floor(total / count);
+  // any odd XP goes to the first lead so nothing is lost
+  return { total, leads, shares: leads.map((_, i) => (i === 0 ? total - each * (count - 1) : each)) };
+}
+
+function grantXpToMember(member, amount) {
+  let levelsGained = 0;
+  member.xp = (Number(member.xp) || 0) + amount;
+  while (member.xp >= member.level * 45) {
+    member.xp -= member.level * 45;
+    member.level += 1;
+    member.maxHp += 6;
+    member.hp = member.maxHp;
+    member.atk += 2;
+    member.def += 2;
+    member.spd += 1;
+    levelsGained++;
+  }
+  return levelsGained;
+}
+
+function applyCommunion(uid) {
+  if ((Number(state.inventory.mycelium_communion) || 0) <= 0) return false;
+  const idx = state.party.findIndex((m) => m.uid === uid);
+  const target = state.party[idx];
+  if (!target || target.isLead) return false;
+  const { total, leads, shares } = getCommunionSplit(target);
+  if (total <= 0 || leads.length === 0) {
+    showToast(`${target.name} is too low level to give any XP.`);
+    return false;
+  }
+
+  state.inventory.mycelium_communion -= 1;
+  state.party.splice(idx, 1);
+  if (!state.party.some((m) => m.uid === state.battleLeadUid)) {
+    state.battleLeadUid = state.party[0]?.uid || null;
+  }
+
+  const summary = leads.map((lead, i) => {
+    const lv = grantXpToMember(lead, shares[i]);
+    return `${lead.name} +${shares[i]} XP${lv ? ` (+${lv} level${lv > 1 ? "s" : ""}, now Lv.${lead.level})` : ""}`;
+  });
+  logEvent(`The Spore-Crown absorbs ${target.name} (Lv.${target.level}): ${summary.join("; ")}.`, "#9f7aea");
+  showToast(`${target.name} consumed: ${summary.join(", ")}`);
+  updateHudParty();
+  return true;
+}
+
+function openCommunionModal(confirmUid = null) {
+  const owned = Number(state.inventory.mycelium_communion) || 0;
+  document.getElementById("main-modal-title").textContent = "Mycelium Communion";
+  const bound = state.party.filter((m) => !m.isLead);
+  let html = `<p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">Pick a bound monster for the Spore-Crown to absorb. It is gone for good. Ping and Mallow split the XP it takes to reach that monster's level. You have <strong>${owned}</strong>.</p>`;
+
+  if (confirmUid) {
+    const t = state.party.find((m) => m.uid === confirmUid);
+    if (t) {
+      const { total, leads, shares } = getCommunionSplit(t);
+      html += `
+        <div class="item-card" style="border-color:var(--accent-gold);">
+          <div style="font-weight:700; margin-bottom:4px;">Consume ${t.name} (Lv.${t.level})${t.isPermanent ? " &mdash; <span style='color:#fc8181;'>Sealed monster</span>" : ""}?</div>
+          <div style="font-size:12.5px;">${total} XP in total: ${leads.map((l, i) => `${l.name} ${shares[i]}`).join(" &bull; ")}</div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button class="danger" onclick="applyCommunion('${t.uid}'); openCommunionModal();">Consume ${t.name}</button>
+            <button onclick="openCommunionModal()">Cancel</button>
+          </div>
+        </div>`;
+      document.getElementById("main-modal-body").innerHTML = html;
+      document.getElementById("main-modal").classList.add("active");
+      return;
+    }
+  }
+
+  if (!bound.length) {
+    html += `<p style="color:var(--text-muted); font-size:13px;">You have no bound monsters to consume.</p>`;
+  } else {
+    html += `<div class="grid-cards">`;
+    bound.forEach((m) => {
+      const { total } = getCommunionSplit(m);
+      html += `
+        <div class="item-card">
+          <div class="item-card-top">
+            <img src="${getSingleSpriteDataUrl(m.id, m.hue || 0)}" alt="${m.name}" />
+            <div>
+              <div style="font-weight:700;">${m.name} ${m.isPermanent ? `<span class="badge" style="background:#d69e2e; color:#111;">Sealed</span>` : ""}</div>
+              <div style="font-size:12px; color:var(--text-muted);">Lv.${m.level} &bull; worth ${total} XP</div>
+            </div>
+          </div>
+          <button class="primary" ${owned <= 0 || total <= 0 ? "disabled" : ""} onclick="openCommunionModal('${m.uid}')">Consume for ${total} XP</button>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `<div style="margin-top:12px;"><button onclick="openBackpackModal(false)">Back to Backpack</button></div>`;
+  document.getElementById("main-modal-body").innerHTML = html;
+  document.getElementById("main-modal").classList.add("active");
 }
 
 function setBattleLead(uid) {
@@ -7244,6 +7531,8 @@ function openPartyModal() {
             >
               ${m.isPermanent ? "Sealed" : `Bind Seal (${sealCount})`}
             </button>
+            ${(Number(state.inventory?.mycelium_communion) || 0) > 0
+              ? `<button onclick="openCommunionModal('${m.uid}')">Commune</button>` : ""}
             <button class="danger" onclick="releaseBoundMonster(${idx})">Release</button>
           ` : ""}
         </div>
@@ -7518,15 +7807,24 @@ function renderBattleUI() {
     (ally.isLead ? "Safe on KO" : "Permadeath if 0 HP") + (allyStatus.length ? ` · ${allyStatus.join(" · ")}` : "");
 
   const traps = state.inventory.snare_trap || 0;
+  const tethers = state.inventory.hexlords_soul_tether || 0;
   const btns = document.getElementById("battle-buttons");
   btns.innerHTML = `
     <button class="primary" onclick="battlePlayerAttack(false)">Attack</button>
     <button class="primary" onclick="battlePlayerAttack(true)">${ally.skillName || "Spirit Strike"}</button>
     <button class="gold" ${traps <= 0 ? "disabled" : ""} onclick="battleThrowSnare()">Snare Trap (${traps})</button>
+    ${tethers > 0 ? `<button class="gold" onclick="battleUseTether()">Soul Tether (${tethers})</button>` : ""}
     <button onclick="openBackpackModal(true)">Backpack</button>
     <button onclick="openBattleSwitchMenu()">Switch Ally</button>
     <button onclick="battleFlee()">Flee</button>
   `;
+}
+
+function battleUseTether() {
+  if (!battle) return;
+  const item = ITEMS_DATA.find((i) => i.id === "hexlords_soul_tether");
+  if (!item || (state.inventory[item.id] || 0) <= 0) return;
+  executeBattleItem(item);
 }
 
 function battlePlayerAttack(useSkill) {
@@ -7676,10 +7974,15 @@ function executeBattleItem(item) {
     renderBattleUI();
     return;
   }
+  if (fx.guaranteed && !hasClearedBossQuest(foe)) {
+    appendBattleLog(`The ${item.name} can't hold ${foe.name} yet. Beat it for its quest first; once it respawns, the tether will hold.`, "#fc8181");
+    renderBattleUI();
+    return;
+  }
   state.inventory[item.id]--;
 
   if (fx.type === "capture") {
-    battleThrowSnare(true, fx.capBonus || 0, item.name);
+    battleThrowSnare(true, fx.capBonus || 0, item.name, Boolean(fx.guaranteed));
     return;
   }
 
@@ -7767,7 +8070,7 @@ function executeBattleItem(item) {
   setTimeout(battleEnemyTurn, 380);
 }
 
-function battleThrowSnare(alreadyConsumed = false, itemCapBonus = 0, itemName = "Snare Trap") {
+function battleThrowSnare(alreadyConsumed = false, itemCapBonus = 0, itemName = "Snare Trap", guaranteed = false) {
   if (!battle) return;
   const boundCount = state.party.filter(m => !m.isLead).length;
   if (boundCount >= 3) {
@@ -7784,11 +8087,15 @@ function battleThrowSnare(alreadyConsumed = false, itemCapBonus = 0, itemName = 
   const hpRatio = foe.hp / foe.maxHp;
   const stunBonus = foe.stunnedTurns > 0 ? 0.25 : 0;
   const buffBonus = state.activeBuff?.capBonus || 0;
-  const chance = Math.min(0.95, 0.28 + (1 - hpRatio) * 0.58 + stunBonus + buffBonus + itemCapBonus);
+  const chance = guaranteed ? 1 : Math.min(0.95, 0.28 + (1 - hpRatio) * 0.58 + stunBonus + buffBonus + itemCapBonus);
 
-  appendBattleLog(`Threw a ${itemName} at ${foe.name}... (${Math.round(chance * 100)}% bind rate)`, "#f6ad55");
+  if (guaranteed) {
+    appendBattleLog(`The ${itemName} coils around ${foe.name} and cannot slip free! (100% bind rate)`, "#b794f4");
+  } else {
+    appendBattleLog(`Threw a ${itemName} at ${foe.name}... (${Math.round(chance * 100)}% bind rate)`, "#f6ad55");
+  }
 
-  if (Math.random() <= chance) {
+  if (guaranteed || Math.random() <= chance) {
     const newBound = {
       uid: `bound_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       id: foe.id,
