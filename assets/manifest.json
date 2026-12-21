@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "exportedAt": "2026-12-20T23:54:35.425Z",
+  "exportedAt": "2026-12-21T07:44:54.573Z",
   "chromaKeyStripped": true,
   "tileSize": 256,
   "sheets": {
@@ -150,6 +150,26 @@
     },
     "caldera_ironclad": {
       "file": "assets/sprites/characters/caldera_ironclad.png",
+      "isWalkSheet": true
+    },
+    "rimewake_wraith": {
+      "file": "assets/sprites/characters/rimewake_wraith.png",
+      "isWalkSheet": true
+    },
+    "mirefen_broodmother": {
+      "file": "assets/sprites/characters/mirefen_broodmother.png",
+      "isWalkSheet": true
+    },
+    "gravebound_warlord": {
+      "file": "assets/sprites/characters/gravebound_warlord.png",
+      "isWalkSheet": true
+    },
+    "vesper_gate": {
+      "file": "assets/sprites/characters/vesper_gate.png",
+      "isWalkSheet": true
+    },
+    "hollow_warden": {
+      "file": "assets/sprites/characters/hollow_warden.png",
       "isWalkSheet": true
     },
     "frost_warden": {
@@ -656,6 +676,18 @@
       "file": "assets/sprites/monsters/boss_05_walk.png",
       "isWalkSheet": true
     },
+    "boss_06_walk": {
+      "file": "assets/sprites/monsters/boss_06_walk.png",
+      "isWalkSheet": true
+    },
+    "boss_07_walk": {
+      "file": "assets/sprites/monsters/boss_07_walk.png",
+      "isWalkSheet": true
+    },
+    "boss_08_walk": {
+      "file": "assets/sprites/monsters/boss_08_walk.png",
+      "isWalkSheet": true
+    },
     "mon_01": {
       "atlas": "monsters",
       "x": 0,
@@ -1020,52 +1052,94 @@
       "w": 256,
       "h": 256
     },
-    "gorgonette": {
+    "boss_06": {
       "atlas": "monsters",
       "x": 1024,
       "y": 1536,
       "w": 256,
       "h": 256
     },
-    "capkin": {
+    "boss_07": {
       "atlas": "monsters",
       "x": 1280,
       "y": 1536,
       "w": 256,
       "h": 256
     },
-    "gourdwood": {
+    "boss_08": {
       "atlas": "monsters",
       "x": 1536,
       "y": 1536,
       "w": 256,
       "h": 256
     },
-    "pip_eye": {
+    "hollow_warden_battle": {
       "atlas": "monsters",
       "x": 1792,
       "y": 1536,
       "w": 256,
       "h": 256
     },
-    "gloopkin": {
+    "ping_battle": {
       "atlas": "monsters",
       "x": 0,
       "y": 1792,
       "w": 256,
       "h": 256
     },
-    "wispmaw": {
+    "mallow_battle": {
       "atlas": "monsters",
       "x": 256,
       "y": 1792,
       "w": 256,
       "h": 256
     },
-    "flitwing": {
+    "gorgonette": {
       "atlas": "monsters",
       "x": 512,
       "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "capkin": {
+      "atlas": "monsters",
+      "x": 768,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "gourdwood": {
+      "atlas": "monsters",
+      "x": 1024,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "pip_eye": {
+      "atlas": "monsters",
+      "x": 1280,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "gloopkin": {
+      "atlas": "monsters",
+      "x": 1536,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "wispmaw": {
+      "atlas": "monsters",
+      "x": 1792,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "flitwing": {
+      "atlas": "monsters",
+      "x": 0,
+      "y": 2048,
       "w": 256,
       "h": 256
     },
@@ -1342,241 +1416,353 @@
       "w": 128,
       "h": 128
     },
-    "hexlords_soul_tether": {
+    "rimewake_second_light": {
       "atlas": "items",
       "x": 896,
       "y": 512,
       "w": 128,
       "h": 128
     },
-    "mycelium_communion": {
+    "broodmother_hatchery": {
       "atlas": "items",
       "x": 0,
       "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "warlords_mandate": {
+      "atlas": "items",
+      "x": 128,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "packleader_mane_charm": {
+      "atlas": "items",
+      "x": 256,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "wardens_toll_bell": {
+      "atlas": "items",
+      "x": 384,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "graveiron_caltrops": {
+      "atlas": "items",
+      "x": 512,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "emberglass_grenade": {
+      "atlas": "items",
+      "x": 640,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "crystalfang_venom": {
+      "atlas": "items",
+      "x": 768,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "dreadclaw_edge_oil": {
+      "atlas": "items",
+      "x": 896,
+      "y": 640,
+      "w": 128,
+      "h": 128
+    },
+    "bogheart_poultice": {
+      "atlas": "items",
+      "x": 0,
+      "y": 768,
+      "w": 128,
+      "h": 128
+    },
+    "tideconch_tonic": {
+      "atlas": "items",
+      "x": 128,
+      "y": 768,
+      "w": 128,
+      "h": 128
+    },
+    "marrow_bone_stew": {
+      "atlas": "items",
+      "x": 256,
+      "y": 768,
+      "w": 128,
+      "h": 128
+    },
+    "moonlit_mushroom_pot": {
+      "atlas": "items",
+      "x": 384,
+      "y": 768,
+      "w": 128,
+      "h": 128
+    },
+    "hexlords_soul_tether": {
+      "atlas": "items",
+      "x": 512,
+      "y": 768,
+      "w": 128,
+      "h": 128
+    },
+    "mycelium_communion": {
+      "atlas": "items",
+      "x": 640,
+      "y": 768,
       "w": 128,
       "h": 128
     },
     "tidebreaker_aegis": {
       "atlas": "items",
-      "x": 128,
-      "y": 640,
+      "x": 768,
+      "y": 768,
       "w": 128,
       "h": 128
     },
     "heartstone_temper": {
       "atlas": "items",
-      "x": 256,
-      "y": 640,
+      "x": 896,
+      "y": 768,
       "w": 128,
       "h": 128
     },
     "bones": {
       "atlas": "items",
-      "x": 384,
-      "y": 640,
+      "x": 0,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "monster_pelt": {
       "atlas": "items",
-      "x": 512,
-      "y": 640,
+      "x": 128,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "cinder_ash": {
       "atlas": "items",
-      "x": 640,
-      "y": 640,
+      "x": 256,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "ectoplasm": {
       "atlas": "items",
-      "x": 768,
-      "y": 640,
+      "x": 384,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "ooze_core": {
       "atlas": "items",
-      "x": 896,
-      "y": 640,
+      "x": 512,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "venom_gland": {
       "atlas": "items",
-      "x": 0,
-      "y": 768,
+      "x": 640,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "shadow_fang": {
       "atlas": "items",
-      "x": 128,
-      "y": 768,
+      "x": 768,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "horn_fragment": {
       "atlas": "items",
-      "x": 256,
-      "y": 768,
+      "x": 896,
+      "y": 896,
       "w": 128,
       "h": 128
     },
     "marrow_resin": {
       "atlas": "items",
-      "x": 384,
-      "y": 768,
+      "x": 0,
+      "y": 1024,
       "w": 128,
       "h": 128
     },
     "runic_shard": {
       "atlas": "items",
-      "x": 512,
-      "y": 768,
+      "x": 128,
+      "y": 1024,
       "w": 128,
       "h": 128
     },
     "glowcap_spores": {
       "atlas": "items",
-      "x": 640,
-      "y": 768,
+      "x": 256,
+      "y": 1024,
       "w": 128,
       "h": 128
     },
     "wraith_shroud": {
       "atlas": "items",
-      "x": 768,
-      "y": 768,
+      "x": 384,
+      "y": 1024,
       "w": 128,
       "h": 128
     },
     "wisp_essence": {
       "atlas": "items",
-      "x": 896,
-      "y": 768,
+      "x": 512,
+      "y": 1024,
       "w": 128,
       "h": 128
     },
     "prism_gel": {
       "atlas": "items",
-      "x": 0,
-      "y": 896,
+      "x": 640,
+      "y": 1024,
       "w": 128,
       "h": 128
     },
     "viper_scale": {
       "atlas": "items",
-      "x": 128,
-      "y": 896,
+      "x": 768,
+      "y": 1024,
       "w": 128,
       "h": 128
     },
     "dread_claw": {
       "atlas": "items",
-      "x": 256,
-      "y": 896,
+      "x": 896,
+      "y": 1024,
       "w": 128,
       "h": 128
     },
     "emberheart_coal": {
       "atlas": "items",
-      "x": 384,
-      "y": 896,
+      "x": 0,
+      "y": 1152,
       "w": 128,
       "h": 128
     },
     "abyssal_pearl": {
       "atlas": "items",
-      "x": 512,
-      "y": 896,
+      "x": 128,
+      "y": 1152,
       "w": 128,
       "h": 128
     },
     "alpha_mane_clasp": {
       "atlas": "items",
-      "x": 640,
-      "y": 896,
+      "x": 256,
+      "y": 1152,
       "w": 128,
       "h": 128
     },
     "wardens_bell_clapper": {
       "atlas": "items",
-      "x": 768,
-      "y": 896,
+      "x": 384,
+      "y": 1152,
       "w": 128,
       "h": 128
     },
     "grave_iron_spur": {
       "atlas": "items",
-      "x": 896,
-      "y": 896,
+      "x": 512,
+      "y": 1152,
       "w": 128,
       "h": 128
     },
     "bogheart_moss": {
       "atlas": "items",
-      "x": 0,
-      "y": 1024,
+      "x": 640,
+      "y": 1152,
       "w": 128,
       "h": 128
     },
     "ember_glass_shard": {
       "atlas": "items",
-      "x": 128,
-      "y": 1024,
+      "x": 768,
+      "y": 1152,
       "w": 128,
       "h": 128
     },
     "sunken_conch": {
       "atlas": "items",
-      "x": 256,
-      "y": 1024,
+      "x": 896,
+      "y": 1152,
       "w": 128,
       "h": 128
     },
     "venom_crystal_fang": {
       "atlas": "items",
-      "x": 384,
-      "y": 1024,
+      "x": 0,
+      "y": 1280,
       "w": 128,
       "h": 128
     },
     "spore_crown_mycelium": {
       "atlas": "items",
-      "x": 512,
-      "y": 1024,
+      "x": 128,
+      "y": 1280,
       "w": 128,
       "h": 128
     },
     "leviathan_scale_plate": {
       "atlas": "items",
-      "x": 640,
-      "y": 1024,
+      "x": 256,
+      "y": 1280,
       "w": 128,
       "h": 128
     },
     "hexlords_soul_gem": {
       "atlas": "items",
-      "x": 768,
-      "y": 1024,
+      "x": 384,
+      "y": 1280,
       "w": 128,
       "h": 128
     },
     "sovereigns_reliquary_core": {
       "atlas": "items",
-      "x": 896,
-      "y": 1024,
+      "x": 512,
+      "y": 1280,
       "w": 128,
       "h": 128
     },
     "caldera_heartstone": {
       "atlas": "items",
+      "x": 640,
+      "y": 1280,
+      "w": 128,
+      "h": 128
+    },
+    "rimewake_hoarheart": {
+      "atlas": "items",
+      "x": 768,
+      "y": 1280,
+      "w": 128,
+      "h": 128
+    },
+    "broodmother_brood_heart": {
+      "atlas": "items",
+      "x": 896,
+      "y": 1280,
+      "w": 128,
+      "h": 128
+    },
+    "gravebound_war_crown": {
+      "atlas": "items",
       "x": 0,
-      "y": 1152,
+      "y": 1408,
       "w": 128,
       "h": 128
     }
