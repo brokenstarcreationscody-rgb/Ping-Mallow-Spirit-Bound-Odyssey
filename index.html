@@ -12628,7 +12628,7 @@ async function startGame() {
   }
   function trimEsc(root) { root.querySelectorAll("button").forEach(function (x) { if (/\(Esc\)/.test(x.textContent)) x.textContent = x.textContent.replace(/\s*\(Esc\)/, ""); }); }
   ["main-modal", "studio-modal"].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(function () { trimEsc(el); }).observe(el, { childList: true, subtree: true }); });
-  var zs = document.getElementById("zoom-slider"); if (zs) zs.value = "0.5";
+  var zs = document.getElementById("zoom-slider"); if (zs) zs.value = "0.79";
   setTimeout(placeHome, 100);
 })();
 </script>
