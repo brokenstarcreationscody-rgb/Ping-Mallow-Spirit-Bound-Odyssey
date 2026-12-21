@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "exportedAt": "2026-12-21T07:44:54.573Z",
+  "exportedAt": "2026-12-21T08:07:06.540Z",
   "chromaKeyStripped": true,
   "tileSize": 256,
   "sheets": {
@@ -686,6 +686,10 @@
     },
     "boss_08_walk": {
       "file": "assets/sprites/monsters/boss_08_walk.png",
+      "isWalkSheet": true
+    },
+    "hollow_warden_battle_walk": {
+      "file": "assets/sprites/monsters/hollow_warden_battle_walk.png",
       "isWalkSheet": true
     },
     "mon_01": {
