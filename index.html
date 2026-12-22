@@ -7467,7 +7467,8 @@ const PERF_PRESETS = IS_TOUCH_DEVICE ? [
   { n: "No terrain cache", cache: false, dpr: 2, fps: 60 },
 ];
 let perfIdx = 0, perfMeter = false;
-try { perfIdx = Math.min(PERF_PRESETS.length - 1, Math.max(0, Number(localStorage.getItem("PM_perf")) || 0)); perfMeter = localStorage.getItem("PM_meter") === "1"; } catch (e) {}
+const PERF_DEBUG = /[?&]perf\b/.test(location.search); // add ?perf to the address to get the tuning menu back
+try { if (PERF_DEBUG) { perfIdx = Math.min(PERF_PRESETS.length - 1, Math.max(0, Number(localStorage.getItem("PM_perf")) || 0)); perfMeter = localStorage.getItem("PM_meter") === "1"; } } catch (e) {}
 let perfCache = PERF_PRESETS[perfIdx].cache, perfDpr = PERF_PRESETS[perfIdx].dpr, MIN_FRAME_MS = PERF_PRESETS[perfIdx].fps >= 60 ? 0 : 28;
 function getRenderDpr() { return Math.min(window.devicePixelRatio || 1, perfDpr); }
 function resizeCanvas() {
@@ -12693,7 +12694,7 @@ async function startGame() {
     menu.insertBefore(b, menu.querySelector(".menu-sep"));
   }
   // Performance menu entries (cycle presets, show FPS meter)
-  (function () {
+  if (PERF_DEBUG) (function () {
     var menu = document.getElementById("game-menu"), sep = menu.querySelector(".menu-sep");
     var pb = document.createElement("button"); pb.className = "menu-item";
     function label() { pb.textContent = "Performance: " + PERF_PRESETS[perfIdx].n; }
