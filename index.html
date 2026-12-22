@@ -8266,12 +8266,9 @@ function terrainRegionHash(c0, r0, cols, rows) {
   }
   return h;
 }
-function paintTerrainRegion(cctx, c0, r0, cols, rows, tpx) {
-  cctx.imageSmoothingEnabled = true;
-  cctx.imageSmoothingQuality = "high";
-  const draw = (tCanvas, c, r, rot) => {
+function paintTerrainCell(cctx, c, r, x, y, tpx) {
+  const put = (tCanvas, rot) => {
     if (!tCanvas) return;
-    const x = (c - c0) * tpx, y = (r - r0) * tpx;
     if (!rot) { cctx.drawImage(tCanvas, x, y, tpx, tpx); return; }
     cctx.save();
     cctx.translate(x + tpx / 2, y + tpx / 2);
@@ -8279,50 +8276,72 @@ function paintTerrainRegion(cctx, c0, r0, cols, rows, tpx) {
     cctx.drawImage(tCanvas, -tpx / 2, -tpx / 2, tpx, tpx);
     cctx.restore();
   };
-  for (let r = r0; r < r0 + rows; r++) for (let c = c0; c < c0 + cols; c++) {
-    draw(tileCanvases256[BASE_MAP[r][c]] || tileCanvases256[0], c, r, BASE_ROT_MAP[r][c]);
-  }
-  for (let r = r0; r < r0 + rows; r++) for (let c = c0; c < c0 + cols; c++) {
-    const o = OVERLAY_MAP[r][c];
-    if (o >= 0 && tileCanvases256[o]) draw(tileCanvases256[o], c, r, OVERLAY_ROT_MAP[r][c]);
-  }
+  put(tileCanvases256[BASE_MAP[r][c]] || tileCanvases256[0], BASE_ROT_MAP[r][c]);
+  const o = OVERLAY_MAP[r][c];
+  if (o >= 0 && tileCanvases256[o]) put(tileCanvases256[o], OVERLAY_ROT_MAP[r][c]);
+}
+const TERRAIN_MARGIN = 2;
+// The cache is a ring buffer: world tile (c, r) lives at slot (c mod cols, r mod rows). Walking one tile
+// repaints just one new column or row; nothing is copied. The view is blitted from up to 4 pieces.
+function terrainSlot(n, size) { return ((n % size) + size) % size; }
+function paintTerrainSlotCell(tc, cctx, c, r) {
+  const x = terrainSlot(c, tc.cols) * tc.tpx, y = terrainSlot(r, tc.rows) * tc.tpx;
+  cctx.clearRect(x, y, tc.tpx, tc.tpx);
+  paintTerrainCell(cctx, c, r, x, y, tc.tpx);
 }
 function drawTerrainCached(zoom, startCol, endCol, startRow, endRow, camX, camY, maxCols, maxRows) {
   if (endCol < startCol || endRow < startRow) return true;
   const dpr = getRenderDpr();
   const tpx = Math.max(2, Math.round(TILE_SIZE * zoom * dpr));
   const tc = terrainCache;
-  const covers = tc.canvas && tc.tpx === tpx && tc.interior === activeInteriorId &&
-    startCol >= tc.c0 && endCol < tc.c0 + tc.cols && startRow >= tc.r0 && endRow < tc.r0 + tc.rows;
-  let ok = covers && terrainRegionHash(tc.c0, tc.r0, tc.cols, tc.rows) === tc.hash;
-  if (!ok) {
-    let built = false;
-    for (const M of [5, 3, 2, 1]) {
-      const c0 = Math.max(0, startCol - M), r0 = Math.max(0, startRow - M);
-      const c1 = Math.min(maxCols - 1, endCol + M), r1 = Math.min(maxRows - 1, endRow + M);
-      const cols = c1 - c0 + 1, rows = r1 - r0 + 1;
-      if (cols * rows * tpx * tpx > 9e6 || cols * tpx > 8192 || rows * tpx > 8192) continue;
-      if (!tc.canvas) tc.canvas = document.createElement("canvas");
-      if (tc.canvas.width !== cols * tpx || tc.canvas.height !== rows * tpx) {
-        tc.canvas.width = cols * tpx; tc.canvas.height = rows * tpx;
-      } else {
-        tc.canvas.getContext("2d").clearRect(0, 0, tc.canvas.width, tc.canvas.height);
-      }
-      paintTerrainRegion(tc.canvas.getContext("2d"), c0, r0, cols, rows, tpx);
-      tc.c0 = c0; tc.r0 = r0; tc.cols = cols; tc.rows = rows; tc.tpx = tpx;
-      tc.interior = activeInteriorId; tc.hash = terrainRegionHash(c0, r0, cols, rows);
-      built = true; break;
-    }
-    if (!built) { tc.canvas = null; return false; }
+  // Fixed window size (independent of sub-tile camera position) so sliding never needs a rebuild.
+  const tileCss = TILE_SIZE * zoom;
+  const viewCols = Math.ceil(canvas.width / dpr / tileCss) + 3, viewRows = Math.ceil(canvas.height / dpr / tileCss) + 3;
+  let M = 0, cols = 0, rows = 0;
+  for (const tryM of [TERRAIN_MARGIN, 3, 2, 1]) {
+    const cc = Math.min(maxCols, viewCols + 2 * tryM), rr = Math.min(maxRows, viewRows + 2 * tryM);
+    if (cc * rr * tpx * tpx <= 9e6 && cc * tpx <= 8192 && rr * tpx <= 8192) { M = tryM; cols = cc; rows = rr; break; }
   }
-  const k = (TILE_SIZE * zoom * dpr) / tc.tpx;
+  if (!M) { tc.canvas = null; return false; }
+  const wantC0 = Math.max(0, Math.min(maxCols - cols, startCol - M));
+  const wantR0 = Math.max(0, Math.min(maxRows - rows, startRow - M));
+  const same = !!tc.canvas && tc.tpx === tpx && tc.interior === activeInteriorId && tc.cols === cols && tc.rows === rows;
+  let ok = same && terrainRegionHash(tc.c0, tc.r0, tc.cols, tc.rows) === tc.hash &&
+    Math.abs(wantC0 - tc.c0) < cols && Math.abs(wantR0 - tc.r0) < rows;
+  if (ok) {
+    if (wantC0 !== tc.c0 || wantR0 !== tc.r0) {
+      const cctx = tc.canvas.getContext("2d");
+      cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "medium";
+      while (tc.c0 < wantC0) { const c = tc.c0 + cols; for (let r = tc.r0; r < tc.r0 + rows; r++) paintTerrainSlotCell(tc, cctx, c, r); tc.c0++; }
+      while (tc.c0 > wantC0) { const c = tc.c0 - 1; for (let r = tc.r0; r < tc.r0 + rows; r++) paintTerrainSlotCell(tc, cctx, c, r); tc.c0--; }
+      while (tc.r0 < wantR0) { const r = tc.r0 + rows; for (let c = tc.c0; c < tc.c0 + cols; c++) paintTerrainSlotCell(tc, cctx, c, r); tc.r0++; }
+      while (tc.r0 > wantR0) { const r = tc.r0 - 1; for (let c = tc.c0; c < tc.c0 + cols; c++) paintTerrainSlotCell(tc, cctx, c, r); tc.r0--; }
+      tc.hash = terrainRegionHash(tc.c0, tc.r0, tc.cols, tc.rows);
+    }
+  } else {
+    if (!tc.canvas) tc.canvas = document.createElement("canvas");
+    if (tc.canvas.width !== cols * tpx || tc.canvas.height !== rows * tpx) { tc.canvas.width = cols * tpx; tc.canvas.height = rows * tpx; }
+    const cctx = tc.canvas.getContext("2d");
+    cctx.clearRect(0, 0, tc.canvas.width, tc.canvas.height);
+    cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "medium";
+    tc.c0 = wantC0; tc.r0 = wantR0; tc.cols = cols; tc.rows = rows; tc.tpx = tpx; tc.interior = activeInteriorId;
+    for (let r = tc.r0; r < tc.r0 + rows; r++) for (let c = tc.c0; c < tc.c0 + cols; c++) paintTerrainSlotCell(tc, cctx, c, r);
+    tc.hash = terrainRegionHash(tc.c0, tc.r0, tc.cols, tc.rows);
+  }
+  // Blit the ring buffer to the screen at 1:1 (tile size is a whole number of device pixels).
+  const dxBase = Math.round(camX * dpr), dyBase = Math.round(camY * dpr);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.imageSmoothingEnabled = Math.abs(k - 1) > 0.002;
-  ctx.drawImage(tc.canvas,
-    Math.round((camX + tc.c0 * TILE_SIZE * zoom) * dpr),
-    Math.round((camY + tc.r0 * TILE_SIZE * zoom) * dpr),
-    Math.round(tc.canvas.width * k), Math.round(tc.canvas.height * k));
+  ctx.imageSmoothingEnabled = false;
+  const sc0 = terrainSlot(tc.c0, tc.cols), sr0 = terrainSlot(tc.r0, tc.rows);
+  const colSegs = [[sc0, Math.min(tc.cols, tc.cols - sc0), 0]];
+  if (sc0 > 0) colSegs.push([0, sc0, tc.cols - sc0]);
+  const rowSegs = [[sr0, Math.min(tc.rows, tc.rows - sr0), 0]];
+  if (sr0 > 0) rowSegs.push([0, sr0, tc.rows - sr0]);
+  for (const [rs, rn, ro] of rowSegs) for (const [cs, cn, co] of colSegs) {
+    ctx.drawImage(tc.canvas, cs * tpx, rs * tpx, cn * tpx, rn * tpx,
+      dxBase + (tc.c0 + co) * tpx, dyBase + (tc.r0 + ro) * tpx, cn * tpx, rn * tpx);
+  }
   ctx.restore();
   return true;
 }
