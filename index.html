@@ -7476,7 +7476,7 @@ function resizeCanvas() {
   canvas.height = Math.floor(window.innerHeight * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingQuality = "low";
 }
 
 window.addEventListener("resize", resizeCanvas);
@@ -8181,7 +8181,7 @@ function drawCharacterSprite(spriteId, worldX, worldY, dir, frame, baselineOffse
 
   ctx.save();
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingQuality = "low";
   const srcCanvas = deg ? getHueCanvas(spriteId, deg, entry) : entry.canvas;
 
   const targetH = 114;
@@ -8372,7 +8372,7 @@ function renderOverworld() {
   const zoom = Math.max(2, Math.round(TILE_SIZE * zoomRaw * dprNow)) / (TILE_SIZE * dprNow);
   ctx.save();
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingQuality = "low";
 
   const camX = vw / 2 - state.player.x * zoom;
   const camY = vh / 2 - state.player.y * zoom;
