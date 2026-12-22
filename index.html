@@ -303,11 +303,6 @@ body.touch-ui #zone-label{font-size:13.5px}
     <div class="menu-sep"></div>
     <label class="menu-zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/></svg>Zoom<input type="range" id="zoom-slider" min="0.40" max="1.05" step="0.03" value="0.62" /></label>
     <button class="menu-item" onclick="menuAction(saveGameLocal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Save game</button>
-    <button class="menu-item" onclick="menuAction(exportPlayerSaveJSON)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>Export save</button>
-    <button class="menu-item" onclick="menuAction(triggerPlayerSaveLoad)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 14v5h14v-5"/></svg>Import save</button>
-    <button class="menu-item" onclick="menuAction(copyPlayerSaveText)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>Copy save text</button>
-    <button class="menu-item" onclick="menuAction(function(){openSaveTextBox('')})"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="12" height="15" rx="2"/><path d="M9 3h6v4H9zM9 12h6M9 16h6"/></svg>Paste save text</button>
-    <input type="file" id="player-save-input" accept=".json,application/json" style="display:none;" />
     <div id="menu-workshop">
       <div class="menu-sep"></div>
       <button class="menu-item" id="painter-hud-btn" onclick="menuAction(toggleMapPainter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c2.5 0 4-1.2 4-3.2 0-1.2-.8-2-2-2s-2.5 1-2.5 2.6c0 1 .2 1.8.5 2.6z"/><path d="M8.5 15.5L19 5a1.8 1.8 0 0 1 2.5 2.5L11 18"/></svg>Map Painter<kbd>G</kbd></button>
@@ -7057,76 +7052,6 @@ function buildPlayerSaveData() {
   };
 }
 
-function exportPlayerSaveJSON() {
-  const payload = buildPlayerSaveData();
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const stamp = new Date().toISOString().slice(0, 10);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `ping-mallow-player-${stamp}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("Player save exported (.json)");
-  logEvent("Exported player progress to .json file.", "#68d391");
-}
-
-function openSaveTextBox(prefill) {
-  let box = document.getElementById("save-text-box");
-  if (box) box.remove();
-  box = document.createElement("div");
-  box.id = "save-text-box";
-  box.style.cssText = "position:fixed;inset:0;z-index:2147482000;background:rgba(5,8,18,.88);display:flex;align-items:center;justify-content:center;padding:12px;font-family:Georgia,serif";
-  box.innerHTML = '<div style="width:min(560px,96vw);background:#141a2e;border:2px solid #d6b25e;border-radius:12px;padding:14px;color:#f6e7b4"><div style="font-size:16px;margin-bottom:8px">' + (prefill ? "Your save text — copy all of it" : "Paste your save text here") + '</div><textarea id="save-text-area" style="width:100%;height:34vh;box-sizing:border-box;background:#0b1026;color:#fff;border:1px solid #556;border-radius:8px;font-size:12px;padding:8px"></textarea><div style="display:flex;gap:10px;margin-top:10px;justify-content:flex-end"><button id="save-text-close" style="padding:10px 16px;border-radius:8px;border:1px solid #889;background:#222a44;color:#fff;font-size:15px">Close</button>' + (prefill ? "" : '<button id="save-text-load" style="padding:10px 16px;border-radius:8px;border:0;background:#d6b25e;color:#1a1a1a;font-size:15px;font-weight:bold">Load save</button>') + '</div></div>';
-  document.body.appendChild(box);
-  const ta = document.getElementById("save-text-area");
-  if (prefill) { ta.value = prefill; ta.readOnly = true; setTimeout(function () { ta.focus(); ta.select(); }, 50); }
-  document.getElementById("save-text-close").onclick = function () { box.remove(); };
-  const ld = document.getElementById("save-text-load");
-  if (ld) ld.onclick = function () {
-    try {
-      applyPlayerSaveData(JSON.parse(ta.value.trim()));
-      box.remove();
-      showToast("Player save loaded!");
-      logEvent("Loaded player save from pasted text.", "#63b3ed");
-    } catch (err) {
-      showToast("That text isn't a valid save");
-    }
-  };
-}
-
-function copyPlayerSaveText() {
-  const txt = JSON.stringify(buildPlayerSaveData());
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function () { showToast("Save text copied. Paste it into a note to keep it."); }).catch(function () { openSaveTextBox(txt); });
-  } else { openSaveTextBox(txt); }
-}
-
-function triggerPlayerSaveLoad() {
-  const input = document.getElementById("player-save-input");
-  if (!input) return;
-  input.value = "";
-  input.click();
-}
-
-async function handlePlayerSaveFileChange(e) {
-  const file = e.target?.files?.[0];
-  if (!file) return;
-  try {
-    const text = await file.text();
-    const parsed = JSON.parse(text);
-    applyPlayerSaveData(parsed);
-    showToast("Player save loaded!");
-    logEvent(`Loaded player save: ${file.name}`, "#63b3ed");
-  } catch (err) {
-    console.error("Player save load failed:", err);
-    showToast("Could not load save file");
-    logEvent(`Save load error: ${err.message}`, "#fc8181");
-  } finally {
-    e.target.value = "";
-  }
-}
-
 function applyPlayerSaveData(raw) {
   if (!raw || typeof raw !== "object") {
     throw new Error("Invalid JSON save structure.");
@@ -8922,7 +8847,7 @@ function openWaystoneModal() {
   document.getElementById("main-modal-title").textContent = "10 Connected Towns — Waystone & Regional Atlas";
   let html = `
     <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
-      All 10 towns are linked by overland roads and bridges. You can walk between them freely or fast-travel to any discovered town hub.
+      All 10 towns are linked by overland roads and bridges. You can walk between them freely or fast-travel to any town you have already discovered.
     </p>
     <div class="grid-cards">
   `;
@@ -8938,9 +8863,9 @@ function openWaystoneModal() {
           </div>
           <div style="font-size:12px; color:var(--accent-gold); margin-top:2px;">${t.subtitle} &bull; (${t.spawnX}, ${t.spawnY})</div>
           <p style="font-size:12px; color:var(--text-muted); margin:6px 0;">${t.desc}</p>
-          <div style="font-size:11.5px; color:var(--parchment);"><b>Residents:</b> ${townNpcs}</div>
+          ${visited ? `<div style="font-size:11.5px; color:var(--parchment);"><b>Residents:</b> ${townNpcs}</div>` : ""}
         </div>
-        <button class="primary" onclick="travelToTown('${t.id}')">Travel to ${t.name}</button>
+        ${visited ? `<button class="primary" onclick="travelToTown('${t.id}')">Travel to ${t.name}</button>` : `<button disabled style="opacity:.55;cursor:not-allowed">Not discovered yet</button>`}
       </div>
     `;
   });
@@ -8952,6 +8877,7 @@ function openWaystoneModal() {
 function travelToTown(townId) {
   const t = TOWNS_DATA.find(item => item.id === townId);
   if (!t) return;
+  if (!state.visitedTowns[t.id]) { showToast("You haven't discovered that town yet."); return; }
   // Fast travel is an overworld move: step out of any interior first.
   if (activeInteriorId) exitInteriorToOverworld();
   state.player.x = t.spawnX * TILE_SIZE + TILE_SIZE / 2;
@@ -10605,7 +10531,9 @@ function buildScaledEncounter(template, level, kind = "wild") {
 
   // Mini bosses hit ~20% harder than a normal monster and bosses ~50% harder. Their base stats
   // below are in normal-monster range, so the rest of their challenge comes from their level offset.
-  const kindMult = kind === "boss" ? 1.5 : kind === "miniboss" ? 1.2 : 1.0;
+  const kindMult = kind === "boss" ? 1.7 : kind === "miniboss" ? 1.35 : 1.0;
+  // Extra health on top of that so flat-damage items can't delete them in two uses.
+  const hpMult = template === FINAL_BOSS_TEMPLATE ? 2.0 : kind === "boss" ? 3.5 : kind === "miniboss" ? 2.2 : 1.0;
   const scale = (1 + (level - 1) * 0.12 + (isRareHue ? 0.15 : 0)) * kindMult;
 
   return {
@@ -10623,8 +10551,8 @@ function buildScaledEncounter(template, level, kind = "wild") {
     level,
     hue,
     isRareHue,
-    hp: Math.round(template.hp * scale),
-    maxHp: Math.round(template.hp * scale),
+    hp: Math.round(template.hp * scale * hpMult),
+    maxHp: Math.round(template.hp * scale * hpMult),
     atk: Math.round(template.atk * scale),
     def: Math.round(template.def * scale),
     spd: Math.round(template.spd * scale),
@@ -12602,11 +12530,6 @@ async function startGame() {
     await loadPackedAssetsFromManifest("assets/manifest.json");
   } catch (err) {
     // No external manifest present; fall back to baked / IndexedDB / procedural assets
-  }
-
-  const saveInput = document.getElementById("player-save-input");
-  if (saveInput) {
-    saveInput.addEventListener("change", handlePlayerSaveFileChange);
   }
 
   const devMapInput = document.getElementById("dev-map-save-input");
