@@ -8323,7 +8323,7 @@ function drawTerrainCached(zoom, startCol, endCol, startRow, endRow, camX, camY,
   if (ok) {
     if (wantC0 !== tc.c0 || wantR0 !== tc.r0) {
       const cctx = tc.canvas.getContext("2d");
-      cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "medium";
+      cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "low";
       while (tc.c0 < wantC0) { const c = tc.c0 + cols; for (let r = tc.r0; r < tc.r0 + rows; r++) paintTerrainSlotCell(tc, cctx, c, r); tc.c0++; }
       while (tc.c0 > wantC0) { const c = tc.c0 - 1; for (let r = tc.r0; r < tc.r0 + rows; r++) paintTerrainSlotCell(tc, cctx, c, r); tc.c0--; }
       while (tc.r0 < wantR0) { const r = tc.r0 + rows; for (let c = tc.c0; c < tc.c0 + cols; c++) paintTerrainSlotCell(tc, cctx, c, r); tc.r0++; }
@@ -8335,7 +8335,7 @@ function drawTerrainCached(zoom, startCol, endCol, startRow, endRow, camX, camY,
     if (tc.canvas.width !== cols * tpx || tc.canvas.height !== rows * tpx) { tc.canvas.width = cols * tpx; tc.canvas.height = rows * tpx; }
     const cctx = tc.canvas.getContext("2d");
     cctx.clearRect(0, 0, tc.canvas.width, tc.canvas.height);
-    cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "medium";
+    cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = "low";
     tc.c0 = wantC0; tc.r0 = wantR0; tc.cols = cols; tc.rows = rows; tc.tpx = tpx; tc.interior = activeInteriorId;
     for (let r = tc.r0; r < tc.r0 + rows; r++) for (let c = tc.c0; c < tc.c0 + cols; c++) paintTerrainSlotCell(tc, cctx, c, r);
     tc.hash = terrainRegionHash(tc.c0, tc.r0, tc.cols, tc.rows);
