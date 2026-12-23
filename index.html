@@ -297,6 +297,7 @@ body.touch-ui #zone-label{font-size:13.5px}
   <div id="game-menu" aria-hidden="true">
     <button class="menu-item" onclick="menuAction(openBackpackModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"/><rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 11h6M9 14.5h6"/></svg>Backpack<kbd>B</kbd></button>
     <button class="menu-item" onclick="menuAction(openQuestLogModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h9a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-1h4V6a2 2 0 0 1 2-2z"/><path d="M11 9h5M11 12.5h5"/></svg>Quests<kbd>Q</kbd></button>
+    <button class="menu-item" onclick="menuAction(openFriendBook)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Friends</button>
     <button class="menu-item" onclick="menuAction(openWardenJournal)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6 13q6 5 12 0"/></svg>Warden's Journal<kbd>J</kbd></button>
     <button class="menu-item" onclick="menuAction(openWaystoneModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Towns<kbd>T</kbd></button>
     <button class="menu-item" onclick="menuAction(openPartyModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.6-.2 4.2 1.4 4.5 4.3"/></svg>Party<kbd>P</kbd></button>
@@ -972,6 +973,7 @@ const NPCS_DATA = [
   { id: "amb_bracken", name: "Bracken", species: "Mushroom Picker", town: "Briarwood Hollow", role: "Townsfolk", title: "Townsfolk", x: 8, y: 46, color: "#a0aec0", spriteId: "villager_elder", hue: 55, ambient: true, rotateDialogue: true, dialogue: ["Red caps are for the pot, blue caps are for the dark, and white caps are for nobody.", "Mind the toadstools. Some of them bite back.", "The caps grow brightest around the old Warden stones. They always have."], greeting: "Red caps are for the pot, blue caps are for the dark, and white caps are for nobody." },
   { id: "amb_sorrel", name: "Sorrel", species: "Herb Gatherer", town: "Briarwood Hollow", role: "Townsfolk", title: "Townsfolk", x: 13, y: 39, color: "#b794f4", spriteId: "villager_scholar", hue: 140, ambient: true, rotateDialogue: true, dialogue: ["Thornton's cedar tea cures everything except stubbornness.", "Antidote Vials from Bramble are worth every coin when the marsh creatures come calling.", "Ooze Cores keep for ages. Fern pays well for fresh ones."], greeting: "Thornton's cedar tea cures everything except stubbornness." },
   { id: "amb_marlin", name: "Marlin", species: "Fisher", town: "Suncrest Shore", role: "Townsfolk", title: "Townsfolk", x: 41, y: 46, color: "#b7791f", spriteId: "villager_worker", hue: 190, ambient: true, rotateDialogue: true, dialogue: ["The tide's going out late again. The old sailors say that's a bad sign.", "I haven't seen a school of silver-fins in weeks. Something is scaring them off the pier.", "Coral buys my shells. Gulliver buys my stories."], greeting: "The tide's going out late again. The old sailors say that's a bad sign." },
+  { id: "wick_cabin", name: "Wick", species: "Peltpup", town: "Havenbrook", role: "Hearth Hound", title: "Hearth Hound", hideSpecies: true, x: 22, y: 25, interiorId: "home_cabin", interiorX: 7, interiorY: 3, color: "#8b5a2b", spriteId: "mon_07", tint: "hue-rotate(25deg) saturate(0.55) brightness(0.78)", ambient: true, rotateDialogue: true, dialogue: ["Wick thumps his tail against the floorboards and leans his whole warm weight on your shin.", "Wick flops over by the stove and presents his belly like a diplomat presenting terms.", "Wick sniffs your boots, sniffs your satchel, and approves of both. His tail does the rest.", "Wick watches the door. Every time it creaks, his ears go up. Then he sees it's you, and they go down again, happy."], greeting: "Wick thumps his tail against the floorboards and leans his whole warm weight on your shin." },
   { id: "amb_skiff", name: "Skiff", species: "Dock Kid", town: "Suncrest Shore", role: "Townsfolk", title: "Townsfolk", x: 55, y: 46, color: "#f6ad55", spriteId: "villager_child", hue: 20, ambient: true, rotateDialogue: true, dialogue: ["I can hold my breath for a whole minute! Almost.", "Marina gives free crumbs to anyone who asks nicely.", "The lamp at the end of the pier keeps going out. I think the sea is blowing on it."], greeting: "I can hold my breath for a whole minute! Almost." },
   { id: "amb_brine", name: "Brine", species: "Sailor", town: "Suncrest Shore", role: "Townsfolk", title: "Townsfolk", x: 36, y: 47, color: "#68d391", spriteId: "villager_traveler", hue: 230, ambient: true, rotateDialogue: true, dialogue: ["Fourteen ports and I've never seen the coast lights so low.", "Up north the lamps are failing too. A whole shoreline going dark.", "Sea air is good for the lungs and bad for the coin. Spend wisely."], greeting: "Fourteen ports and I've never seen the coast lights so low." },
   { id: "amb_gull", name: "Gull", species: "Net Mender", town: "Suncrest Shore", role: "Townsfolk", title: "Townsfolk", x: 60, y: 47, color: "#d69e2e", spriteId: "villager_merchant", hue: 75, ambient: true, rotateDialogue: true, dialogue: ["Pike sells nets by the yard and I sell patches by the dozen.", "These nets don't tear on their own. Something has been at them.", "If it can swim, it can be caught. If it can be caught, it can be bound."], greeting: "Pike sells nets by the yard and I sell patches by the dozen." },
@@ -4090,13 +4092,43 @@ function triggerReliquarySovereignBattle() {
 }
 
 const NICE_ENCOUNTERS_DATA = [
-  { id: "gorgonette", name: "Gorgonette", color: "#9f7aea", giftItem: "Reliquary Charm", gold: 25, buff: "Warding Aura (+20% Def)", text: "Gorgonette braids a protective charm from stone-blossoms and gifts it to you!" },
-  { id: "capkin", name: "Capkin", color: "#f56565", giftItem: "Vital Draught", gold: 15, buff: "Spore Vitality (+10% Max HP)", text: "Capkin bounces happily and shakes loose a fresh Vital Draught!" },
-  { id: "gourdwood", name: "Gourdwood", color: "#dd6b20", giftItem: "Hunter's Stew", gold: 20, buff: "Hearty Belly (+15% Atk)", text: "Gourdwood ladles out a steaming bowl of Hunter's Stew from its hollow shell." },
-  { id: "pip_eye", name: "Pip-Eye", color: "#48bb78", giftItem: "Snare Trap", gold: 18, buff: "Keen Sight (+20% Capture)", text: "Pip-Eye blinks three times and points out a pristine Snare Trap hidden in the brush." },
-  { id: "gloopkin", name: "Gloopkin", color: "#38b2ac", giftItem: "Antidote Vial", gold: 16, buff: "Gelatin Coat (Poison Resist)", text: "Gloopkin bubbles cheerfully and leaves behind a purified Antidote Vial." },
-  { id: "wispmaw", name: "Wispmaw", color: "#63b3ed", giftItem: "Soul-Ember Draft", gold: 28, buff: "Spirit Spark (+15% Skill)", text: "Wispmaw hums a gentle chime and condenses blue fire into a Soul-Ember Draft." },
-  { id: "flitwing", name: "Flitwing", color: "#f6e05e", giftItem: "Swiftwind Tonic", gold: 22, buff: "Tailwind (+20% Speed)", text: "Flitwing circles Ping and Mallow, dropping a feather-light Swiftwind Tonic!" }
+  // theme = what they hand out, pool = common gifts, rare = golden/favor gift, homes = towns they like to wander near,
+  // buffFx is applied for `fights` battles (state.activeBuff), askFor = item for their favor request.
+  { id: "gorgonette", name: "Gorgonette", color: "#9f7aea", theme: "Wards & charms", homes: ["duskhollow", "cinderfall"],
+    pool: ["consecrated_salt", "hexbreaker_powder", "sun_ash_incense", "reliquary_charm"], rare: "silver_ward_bell",
+    gold: 25, buff: "Warding Aura (+20% Def)", buffFx: { defMult: 1.2 }, fights: 5, askFor: "trail_mix",
+    askText: "I've polished stones since dawn and forgot to eat. Could you spare some Trail Mix?",
+    text: "Gorgonette braids a protective charm from stone-blossoms and offers it with both hands." },
+  { id: "capkin", name: "Capkin", color: "#f56565", theme: "Restoratives", homes: ["briarwood", "havenbrook"],
+    pool: ["bandage_kit", "vital_draught", "trollblood_tonic", "moonleaf_brew"], rare: "sovereign_elixir",
+    gold: 15, buff: "Spore Vitality (heal 10% at fight start)", buffFx: { startHealPct: 0.10 }, fights: 5, askFor: "hardtack",
+    askText: "My cap's gone soft and I'm so hungry. Do you have any Hardtack to share?",
+    text: "Capkin bounces happily and shakes a little something loose from under its cap." },
+  { id: "gourdwood", name: "Gourdwood", color: "#dd6b20", theme: "Hot meals", homes: ["havenbrook", "thornwick", "ashspire"],
+    pool: ["hardtack", "trail_mix", "boar_skewer", "spiced_cider", "frostpine_broth", "hearth_pie", "hunters_stew"], rare: "banquet_feast_crate",
+    gold: 20, buff: "Hearty Belly (+15% Atk)", buffFx: { atkMult: 1.15 }, fights: 5, askFor: "consecrated_salt",
+    askText: "My stew's missing something. A pinch of Consecrated Salt would be just right.",
+    text: "Gourdwood ladles something steaming out of its hollow shell and presses it into your paws." },
+  { id: "pip_eye", name: "Pip-Eye", color: "#48bb78", theme: "Hunting gear", homes: ["briarwood", "thornwick"],
+    pool: ["snare_trap", "scent_lure", "flash_bomb", "venom_flask", "gloom_smoke_pellet"], rare: "master_snare_rig",
+    gold: 18, buff: "Keen Sight (+20% Capture)", buffFx: { capBonus: 0.2 }, fights: 3, askFor: "bandage_kit",
+    askText: "I tangled myself in my own snare line. Have you got a Bandage Kit?",
+    text: "Pip-Eye blinks three times and points out something useful it hid in the brush for you." },
+  { id: "gloopkin", name: "Gloopkin", color: "#38b2ac", theme: "Cures & tonics", homes: ["mirefen", "briarwood"],
+    pool: ["antidote_vial", "phantom_veil_potion", "ironbark_elixir", "panacea_salve"], rare: "moonleaf_brew",
+    gold: 16, buff: "Gelatin Coat (poison can't stick)", buffFx: { poisonResist: true }, fights: 5, askFor: "snare_trap",
+    askText: "Something is chasing me through the reeds. Could I borrow a Snare Trap?",
+    text: "Gloopkin bubbles cheerfully and wobbles over with something clean and bottled." },
+  { id: "wispmaw", name: "Wispmaw", color: "#63b3ed", theme: "Spirit-fire", homes: ["frostpine", "duskhollow"],
+    pool: ["soul_ember_draft", "ember_flare_bomb", "cleansing_holy_water", "blade_oil_whetstone"], rare: "spirit_lantern_relic",
+    gold: 28, buff: "Spirit Spark (+15% skill damage)", buffFx: { skillBoost: 0.15 }, fights: 5, askFor: "hexbreaker_powder",
+    askText: "A cold thing is hanging around my flame. Hexbreaker Powder would shoo it off.",
+    text: "Wispmaw hums a gentle chime and condenses a little blue fire into something you can carry." },
+  { id: "flitwing", name: "Flitwing", color: "#f6e05e", theme: "Swift gear", homes: ["suncrest", "sunspire"],
+    pool: ["swiftwind_tonic", "silent_step_salve", "scent_lure"], rare: "apex_lure_censer",
+    gold: 22, buff: "Tailwind (+20% Speed in fights)", buffFx: { spdMult: 1.2 }, fights: 5, askFor: "antidote_vial",
+    askText: "I flew through a stinging cloud. An Antidote Vial would save my wings.",
+    text: "Flitwing circles Ping and Mallow twice, dropping something feather-light into Mallow's satchel." }
 ];
 
 // 40 Regular Random Encounter Monsters (scales leadLv -3 to leadLv +5)
@@ -6934,6 +6966,8 @@ const state = {
   },
   discoveredMonsters: {},
   visitedTowns: { havenbrook: true },
+  friendBook: {},
+  friendBookDone: false,
   quests: {},
   collectorRequests: []
 };
@@ -7742,6 +7776,7 @@ function updateNpcs(dt) {
 function updateOverworld(dt) {
   if (isAnyOverlayOpen()) return;
   updateNpcs(dt);
+  updateFriendly(dt);
 
   let dx = 0, dy = 0;
   if (keysDown["ArrowUp"] || keysDown["KeyW"]) dy -= 1;
@@ -8105,18 +8140,21 @@ function onEnterTile(tx, ty) {
 
   if (hasEncounterZone && !painterActive) {
     // Lure raises the rate, Ward cuts it (both active = they mostly cancel out)
-    const encounterRate = (state.lureSteps > 0 ? 0.21 : 0.12) * (state.wardSteps > 0 ? 0.35 : 1);
+    // (Friendly creatures no longer pop up here; they wander the map now, see updateFriendly.)
+    const encounterRate = (state.lureSteps > 0 ? 0.21 : 0.12) * (state.wardSteps > 0 ? 0.35 : 1) * 0.76;
     if (Math.random() < encounterRate) {
-      if (Math.random() < 0.24) {
-        triggerNiceEncounter();
-      } else {
-        triggerWildBattle();
-      }
+      triggerWildBattle();
     }
   }
 }
 
 // Hue-tinted copies are built once and reused (a canvas filter on every NPC every frame is slow).
+// Prefer a loaded walking sheet ("<id>_walk") over the single still image for this id.
+function pickSpriteId(id) {
+  const w = processedSprites[id + "_walk"];
+  return (w && w.canvas && w.isWalkSheet) ? id + "_walk" : id;
+}
+
 function getHueCanvas(spriteId, deg, entry) {
   const key = `canvas:${spriteId}_${deg}`;
   let c = hueCache[key];
@@ -8125,7 +8163,7 @@ function getHueCanvas(spriteId, deg, entry) {
     c.width = entry.canvas.width;
     c.height = entry.canvas.height;
     const cx = c.getContext("2d");
-    cx.filter = `hue-rotate(${deg}deg) saturate(1.22)`;
+    cx.filter = typeof deg === "string" ? deg : `hue-rotate(${deg}deg) saturate(1.22)`;
     cx.drawImage(entry.canvas, 0, 0);
     hueCache[key] = c;
   }
@@ -8136,7 +8174,7 @@ function drawCharacterSprite(spriteId, worldX, worldY, dir, frame, baselineOffse
   const entry = processedSprites[spriteId];
   if (!entry) return;
 
-  const deg = Number(hueDeg) || 0;
+  const deg = typeof hueDeg === "string" ? hueDeg : (Number(hueDeg) || 0);
 
   ctx.save();
   ctx.imageSmoothingEnabled = true;
@@ -8420,18 +8458,38 @@ function renderOverworld() {
     drawables.push({
       y: rt.py,
       fn: () => drawCharacterSprite(
-        npc.spriteId || npc.id,
+        pickSpriteId(npc.spriteId || npc.id),
         rt.px,
         rt.py,
         rt.dir,
         rt.animFrame,
         0,
-        (npc.ambient && Math.hypot(state.player.x - rt.px, state.player.y - rt.py) > TILE_SIZE * 3.2) ? "" : `${npc.name} (${npc.species})`,
+        (npc.ambient && Math.hypot(state.player.x - rt.px, state.player.y - rt.py) > TILE_SIZE * 3.2) ? "" : (npc.hideSpecies ? npc.name : `${npc.name} (${npc.species})`),
         questMark,
-        npc.hue || 0
+        npc.tint || npc.hue || 0
       )
     });
   });
+
+  if (friendly && !activeInteriorId) {
+    const f = friendly;
+    const ftx = f.px / TILE_SIZE, fty = f.py / TILE_SIZE;
+    if (ftx >= startCol - 2 && ftx <= endCol + 3 && fty >= startRow - 3 && fty <= endRow + 3) {
+      const alpha = Math.max(0, Math.min(1, f.life / FRIENDLY_FADE));
+      const near = Math.hypot(state.player.x - f.px, state.player.y - f.py) <= TILE_SIZE * 4;
+      drawables.push({
+        y: f.py,
+        fn: () => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          const sid = pickSpriteId(f.enc.id);
+          const walk = processedSprites[sid] && processedSprites[sid].isWalkSheet;
+          drawCharacterSprite(sid, f.px, f.py + (walk ? 0 : Math.sin(f.bob) * 3), f.dir, f.frame, 0, near ? (f.golden ? "Golden " : "") + f.enc.name : "", f.golden ? "\u2605\u2605" : "\u2605", 0);
+          ctx.restore();
+        }
+      });
+    }
+  }
 
   // The walking line follows the party order: whoever is marked 1st (and still standing) leads,
   // then the other living members, then anyone who has fainted. The positions (slots) stay the
@@ -8793,6 +8851,11 @@ function triggerInteraction() {
   const px = state.player.x;
   const py = state.player.y;
 
+  if (friendlyNearPlayer(TILE_SIZE * 1.9)) {
+    openFriendlyChat();
+    return;
+  }
+
   const visibleNpcs = NPCS_DATA.filter(npc => (npc.interiorId || null) === activeInteriorId && !isFinaleNpcHidden(npc));
   let nearestNpc = null;
   let nearestDist = TILE_SIZE * 1.55;
@@ -9065,25 +9128,203 @@ function openQuestLogModal() {
   document.getElementById("main-modal").classList.add("active");
 }
 
-function triggerNiceEncounter() {
-  const enc = NICE_ENCOUNTERS_DATA[Math.floor(Math.random() * NICE_ENCOUNTERS_DATA.length)];
-  const itemDef = ITEMS_DATA.find(i => i.name === enc.giftItem);
+// ---------------------------------------------------------------------------
+// WANDERING FRIENDLIES: one friendly creature at a time appears somewhere near the player on the
+// overworld. Walk up and press the interact key to talk to it and receive its gift. It fades
+// away after about two minutes if you leave it, and a new one turns up later.
+// ---------------------------------------------------------------------------
+const FRIENDLY_LIFETIME = 120;     // seconds a friendly stays before fading
+const FRIENDLY_FADE = 4;           // seconds of fade-out at the end
+let friendly = null;               // { enc, px, py, life, bob }
+let friendlyTimer = 25;            // seconds until the next one appears (first one comes quickly)
 
-  state.gold += enc.gold;
-  if (itemDef) {
-    state.inventory[itemDef.id] = (state.inventory[itemDef.id] || 0) + 1;
+function friendlyItemName(id) { const d = ITEMS_DATA.find(x => x.id === id); return d ? d.name : id; }
+
+function nearestTownIdTo(tx, ty) {
+  let best = null, bd = Infinity;
+  TOWNS_DATA.forEach(t => { const d = Math.hypot(t.spawnX - tx, t.spawnY - ty); if (d < bd) { bd = d; best = t.id; } });
+  return best;
+}
+
+function spawnFriendly() {
+  const ptx = Math.floor(state.player.x / TILE_SIZE), pty = Math.floor(state.player.y / TILE_SIZE);
+  const nearTown = nearestTownIdTo(ptx, pty);
+  // Friendlies like to wander near their home towns: they are 4x as likely to turn up there.
+  const weights = NICE_ENCOUNTERS_DATA.map(e => (e.homes || []).includes(nearTown) ? 4 : 1);
+  let roll = Math.random() * weights.reduce((a, b) => a + b, 0), pick = 0;
+  for (let k = 0; k < weights.length; k++) { roll -= weights[k]; if (roll <= 0) { pick = k; break; } }
+  const enc = NICE_ENCOUNTERS_DATA[pick];
+  for (let i = 0; i < 60; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 5 + Math.random() * 9;
+    const tx = Math.round(ptx + Math.cos(ang) * dist), ty = Math.round(pty + Math.sin(ang) * dist);
+    if (tx < 1 || ty < 1 || tx >= MAP_COLS - 1 || ty >= MAP_ROWS - 1) continue;
+    if (!isTileWalkable(tx, ty) || isDoorTile(tx, ty) || DOOR_WARPS[`${tx},${ty}`]) continue;
+    if (getTownAt(tx, ty)) continue;
+    const golden = Math.random() < 0.10;
+    const favor = (!golden && Math.random() < 0.30) ? { itemId: enc.askFor } : null;
+    friendly = { enc, golden, favor, px: tx * TILE_SIZE + TILE_SIZE / 2, py: ty * TILE_SIZE + TILE_SIZE / 2, life: FRIENDLY_LIFETIME, bob: Math.random() * 6,
+      hx: tx, hy: ty, tx, ty, moving: false, dir: 0, frame: 0, animT: 0, wait: 0.5 + Math.random() * 1.5 };
+    showToast(golden ? "Something golden is shimmering nearby…" : "Something friendly is nearby…");
+    logEvent(`${golden ? "A golden " : ""}${enc.name} is wandering close by. Find it and say hello!`, golden ? "#faf089" : "#68d391");
+    return true;
   }
-  state.activeBuff = {
-    label: enc.buff,
-    atkMult: enc.id === "gourdwood" ? 1.15 : 1,
-    defMult: enc.id === "gorgonette" ? 1.2 : 1,
-    spdMult: enc.id === "flitwing" ? 1.2 : 1,
-    capBonus: enc.id === "pip_eye" ? 0.2 : 0
-  };
+  return false;
+}
 
+// Friendlies amble around within 3 tiles of where they appeared, one tile at a time, like the town NPCs.
+function roamFriendly(f, dt) {
+  const dxp = state.player.x - f.px, dyp = state.player.y - f.py;
+  if (!f.moving && Math.hypot(dxp, dyp) <= TILE_SIZE * 1.8) {
+    // someone is saying hello: stand still and look at them
+    f.dir = Math.abs(dxp) > Math.abs(dyp) ? (dxp < 0 ? 2 : 3) : (dyp < 0 ? 1 : 0);
+    f.frame = 0;
+    return;
+  }
+  if (f.moving) {
+    const gx = f.tx * TILE_SIZE + TILE_SIZE / 2, gy = f.ty * TILE_SIZE + TILE_SIZE / 2;
+    const dx = gx - f.px, dy = gy - f.py, dist = Math.hypot(dx, dy), speed = 55;
+    if (dist <= speed * dt) {
+      f.px = gx; f.py = gy; f.moving = false; f.frame = 0;
+      f.wait = 1.2 + Math.random() * 2.8;
+    } else {
+      f.px += (dx / dist) * speed * dt;
+      f.py += (dy / dist) * speed * dt;
+      f.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
+      f.animT += dt;
+      if (f.animT >= 0.2) { f.animT = 0; f.frame = (f.frame + 1) % 4; }
+    }
+    return;
+  }
+  f.wait -= dt;
+  if (f.wait > 0) return;
+  const curX = Math.floor(f.px / TILE_SIZE), curY = Math.floor(f.py / TILE_SIZE);
+  const steps = [[0, 1], [0, -1], [-1, 0], [1, 0]].sort(() => Math.random() - 0.5);
+  for (const [sx, sy] of steps) {
+    const nx = curX + sx, ny = curY + sy;
+    if (Math.abs(nx - f.hx) > 3 || Math.abs(ny - f.hy) > 3) continue;
+    if (!isTileWalkable(nx, ny) || isDoorTile(nx, ny) || DOOR_WARPS[`${nx},${ny}`] || getTownAt(nx, ny)) continue;
+    if (Math.floor(state.player.x / TILE_SIZE) === nx && Math.floor(state.player.y / TILE_SIZE) === ny) continue;
+    f.tx = nx; f.ty = ny; f.moving = true; f.animT = 0;
+    return;
+  }
+  f.wait = 1 + Math.random() * 2;
+}
+
+function updateFriendly(dt) {
+  if (activeInteriorId) return; // timers pause indoors
+  if (friendly) {
+    friendly.life -= dt;
+    friendly.bob += dt * 3;
+    if (friendly.life <= 0) {
+      friendly = null;
+      friendlyTimer = 60 + Math.random() * 90;
+    } else {
+      roamFriendly(friendly, dt);
+    }
+  } else {
+    friendlyTimer -= dt;
+    if (friendlyTimer <= 0) {
+      if (!spawnFriendly()) friendlyTimer = 10;
+    }
+  }
+}
+
+function friendlyNearPlayer(range) {
+  if (!friendly || activeInteriorId) return false;
+  return Math.hypot(state.player.x - friendly.px, state.player.y - friendly.py) <= range;
+}
+
+function friendlyTownsKnown() {
+  return Object.keys(state.visitedTowns || {}).filter(k => state.visitedTowns[k]).length || 1;
+}
+
+function openFriendlyChat() {
+  if (!friendly) return;
+  const f = friendly, enc = f.enc;
+  const tk = friendlyTownsKnown();
+  const goldAmt = Math.round(enc.gold * (1 + (tk - 1) * 0.12) * (f.golden ? 3 : 1));
+  const fights = enc.fights * (f.golden ? 2 : 1);
+  let html = `<p style="font-size:14px; line-height:1.5; margin-top:0;">${f.golden ? "<b style='color:#faf089'>A golden one!</b> " : ""}${enc.text}</p>
+    <p style="font-size:12.5px; color:var(--text-muted);">${enc.theme} &bull; about ${goldAmt} gold &bull; ${enc.buff} for ${fights} fights${f.golden ? " &bull; a rare gift" : ""}</p>`;
+  if (f.favor) {
+    const have = (state.inventory[f.favor.itemId] || 0) > 0;
+    html += `<div style="margin:10px 0; padding:8px 10px; border:1px solid var(--accent-gold); border-radius:8px;">
+      <div style="font-size:13px; margin-bottom:6px;">${enc.askText}</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Give 1 ${friendlyItemName(f.favor.itemId)} and get a rare gift, double gold and a double-length buff.</div>
+      <button class="primary" ${have ? "" : "disabled style='opacity:.5'"} onclick="claimFriendlyGift('favor')">${have ? "Give " + friendlyItemName(f.favor.itemId) : "You don't have " + friendlyItemName(f.favor.itemId)}</button></div>`;
+  }
+  html += `<div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;"><button class="primary" onclick="claimFriendlyGift('normal')">${f.favor ? "Just say hello" : "Thank " + enc.name}</button></div>`;
+  document.getElementById("main-modal-title").textContent = (f.golden ? "Golden " : "") + enc.name;
+  document.getElementById("main-modal-body").innerHTML = html;
+  document.getElementById("main-modal").classList.add("active");
+}
+
+function claimFriendlyGift(mode) {
+  if (!friendly) { closeMainModal(); return; }
+  const f = friendly, enc = f.enc;
+  if (mode === "favor") {
+    if (!f.favor || (state.inventory[f.favor.itemId] || 0) < 1) { showToast("You don't have that item."); return; }
+    state.inventory[f.favor.itemId]--;
+    if (state.inventory[f.favor.itemId] <= 0) delete state.inventory[f.favor.itemId];
+  }
+  friendly = null;
+  friendlyTimer = 60 + Math.random() * 90;
+  closeMainModal();
+  grantFriendlyGift(enc, mode === "favor" ? "favor" : (f.golden ? "golden" : "normal"));
+}
+
+function grantFriendlyGift(enc, mode) {
+  const tk = friendlyTownsKnown();
+  const rich = mode === "golden" || mode === "favor";
+  const gold = Math.round(enc.gold * (1 + (tk - 1) * 0.12) * (mode === "golden" ? 3 : mode === "favor" ? 2 : 1));
+  const fights = enc.fights * (rich ? 2 : 1);
+  const given = [];
+  const addItem = (id, qty) => { state.inventory[id] = (state.inventory[id] || 0) + qty; given.push(`${qty > 1 ? qty + "x " : ""}${friendlyItemName(id)}`); };
+  const common = enc.pool[Math.floor(Math.random() * enc.pool.length)];
+  addItem(common, (!rich && tk >= 6) ? 2 : 1);
+  if (rich && enc.rare) addItem(enc.rare, 1);
+  state.gold += gold;
+  state.activeBuff = Object.assign({ label: `${enc.buff} (${fights})`, baseLabel: enc.buff, fightsLeft: fights, atkMult: 1, defMult: 1, spdMult: 1, capBonus: 0 }, enc.buffFx);
+  // friendship book
+  state.friendBook = state.friendBook || {};
+  const firstMeet = !state.friendBook[enc.id];
+  state.friendBook[enc.id] = (state.friendBook[enc.id] || 0) + 1;
   updateHudParty();
-  logEvent(`Nice Encounter: ${enc.name} gifted ${enc.giftItem} & ${enc.gold}G!`, "#68d391");
-  showToast(enc.text);
+  logEvent(`${enc.name} gave you ${given.join(" and ")} and ${gold}G. ${enc.buff} for ${fights} fights.`, "#68d391");
+  showToast(`${enc.name}: ${given.join(" + ")}, ${gold}G!`);
+  if (firstMeet) logEvent(`${enc.name} has been added to your Friends book.`, "#faf089");
+  if (!state.friendBookDone && NICE_ENCOUNTERS_DATA.every(e => state.friendBook[e.id])) {
+    state.friendBookDone = true;
+    state.gold += 300;
+    state.inventory.banquet_feast_crate = (state.inventory.banquet_feast_crate || 0) + 1;
+    state.inventory.master_snare_rig = (state.inventory.master_snare_rig || 0) + 1;
+    logEvent("You have befriended every wanderer! Reward: 300G, a Hunter's Feast Crate and a Master Snare Rig.", "#faf089");
+    setTimeout(() => showToast("All seven friends met! Reward: 300G + Feast Crate + Master Snare Rig"), 1800);
+  }
+}
+
+function openFriendBook() {
+  const book = state.friendBook || {};
+  const met = NICE_ENCOUNTERS_DATA.filter(e => book[e.id]).length;
+  document.getElementById("main-modal-title").textContent = `Friends of the Wild (${met}/${NICE_ENCOUNTERS_DATA.length})`;
+  let html = `<p style="font-size:13px; color:var(--text-muted); margin-top:0;">Friendly wanderers appear near you now and then. Find them, say hello, and they'll share gifts and a short buff. Meet all seven for a reward.${state.friendBookDone ? " <b style='color:#faf089'>Reward claimed.</b>" : ""}</p><div class="grid-cards">`;
+  NICE_ENCOUNTERS_DATA.forEach(e => {
+    const n = book[e.id] || 0;
+    const homes = (e.homes || []).map(id => (TOWNS_DATA.find(t => t.id === id) || {}).name || id).join(", ");
+    html += n ? `<div class="item-card"><div>
+        <div style="display:flex; justify-content:space-between;"><strong style="color:var(--accent);">${e.name}</strong><span class="badge">Met ${n}x</span></div>
+        <div style="font-size:12px; color:var(--accent-gold); margin-top:2px;">${e.theme}</div>
+        <p style="font-size:12px; color:var(--text-muted); margin:6px 0;">Gives: ${e.pool.map(friendlyItemName).join(", ")}.<br>Rare: ${friendlyItemName(e.rare)}<br>Buff: ${e.buff} (${e.fights} fights)<br>Likes: ${homes}</p></div></div>`
+      : `<div class="item-card"><div><strong style="color:var(--text-muted);">? ? ?</strong><p style="font-size:12px; color:var(--text-muted); margin:6px 0;">Not met yet. Keep an eye out while you travel.</p></div></div>`;
+  });
+  html += `</div><div style="margin-top:12px;"><button onclick="closeMainModal()">Close</button></div>`;
+  document.getElementById("main-modal-body").innerHTML = html;
+  document.getElementById("main-modal").classList.add("active");
+}
+
+function triggerNiceEncounter(encArg) {
+  grantFriendlyGift(encArg || NICE_ENCOUNTERS_DATA[Math.floor(Math.random() * NICE_ENCOUNTERS_DATA.length)], "normal");
 }
 
 // Most NPCs show their first line; NPCs flagged rotateDialogue cycle through all of theirs.
@@ -9123,7 +9364,7 @@ function openNpcInteraction(npcId) {
     }
   }
 
-  const spriteUrl = getSingleSpriteDataUrl(npc.spriteId || npc.id, npc.hue || 0);
+  const spriteUrl = getSingleSpriteDataUrl(pickSpriteId(npc.spriteId || npc.id), npc.hue || 0);
   document.getElementById("main-modal-title").textContent = `${npc.name} — ${npc.role} (${npc.town})`;
 
   let questBannerHtml = "";
@@ -9531,12 +9772,37 @@ function tickWellRested() {
   const b = state.activeBuff;
   if (!b || !(b.fightsLeft > 0)) return;
   b.fightsLeft--;
+  const name = b.baseLabel || "Well Rested";
   if (b.fightsLeft <= 0) {
     state.activeBuff = null;
-    showToast("The restful sleep wears off.");
+    showToast(b.rested ? "The restful sleep wears off." : `${name} fades.`);
   } else {
-    b.label = `Well Rested (${b.fightsLeft})`;
+    b.label = `${name} (${b.fightsLeft})`;
   }
+}
+
+// Applies the active buff to a fresh battle: speed, skill power and a start-of-fight heal.
+// (Atk / Def / capture bonuses are read directly where damage and binds are worked out.)
+function applyBuffToBattle(b, ally) {
+  const b2 = state.activeBuff;
+  if (!b2 || !b) return;
+  if (b2.spdMult > 1) {
+    const pts = Math.max(1, Math.round(((ally && ally.spd) || 12) * (b2.spdMult - 1)));
+    b.tempSpd += pts;
+    appendBattleLog(`${b2.baseLabel || "Your buff"}: +${pts} Spd this fight.`, "#4fd1c5");
+  }
+  if (b2.skillBoost) {
+    b.skillBoost += b2.skillBoost;
+    appendBattleLog(`${b2.baseLabel || "Your buff"}: skills hit ${Math.round(b2.skillBoost * 100)}% harder.`, "#63b3ed");
+  }
+  if (b2.startHealPct) {
+    let healed = 0;
+    state.party.forEach(m => {
+      if (m.hp > 0 && m.hp < m.maxHp) { const h = Math.min(m.maxHp - m.hp, Math.round(m.maxHp * b2.startHealPct)); m.hp += h; healed += h; }
+    });
+    if (healed) appendBattleLog(`${b2.baseLabel || "Your buff"}: the party recovers ${healed} HP.`, "#68d391");
+  }
+  if (b2.poisonResist) appendBattleLog(`${b2.baseLabel || "Your buff"}: poison can't stick to you.`, "#a3e635");
 }
 
 // ---------------------------------------------------------------- crafting
@@ -10648,6 +10914,7 @@ function startBattleWithEnemy(enemy) {
 
     return `A ${prefix}${enemy.name} (Lv.${enemy.level}) appeared! ${banter}`;
   })());
+  applyBuffToBattle(battle, state.party[activeIdx]);
   renderBattleUI();
   document.getElementById("battle-overlay").classList.add("active");
 }
@@ -10830,7 +11097,7 @@ function battleEnemyTurn() {
   ally.hp = Math.max(0, ally.hp - dmg);
   appendBattleLog(finaleMove ? finaleMove.log : `${foe.name} attacks ${ally.name} for ${dmg} damage!`, "#fc8181");
 
-  if (foe.tags?.includes("venomous") && ally.hp > 0 && !battle.poison[ally.uid] && Math.random() < 0.3) {
+  if (foe.tags?.includes("venomous") && ally.hp > 0 && !battle.poison[ally.uid] && !state.activeBuff?.poisonResist && Math.random() < 0.3) {
     battle.poison[ally.uid] = { dmg: 3 + Math.floor((foe.level || 1) / 4), turns: 3 };
     appendBattleLog(`${ally.name} is poisoned by ${foe.name}!`, "#a3e635");
   }
@@ -12348,6 +12615,8 @@ function saveGameLocal() {
       drops: state.drops,
       discoveredMonsters: state.discoveredMonsters,
       visitedTowns: state.visitedTowns,
+      friendBook: state.friendBook,
+      friendBookDone: state.friendBookDone,
       quests: state.quests,
       offsets: state.offsets
     };
@@ -12390,6 +12659,8 @@ function loadGameLocal() {
     if (saved.drops) state.drops = saved.drops;
     if (saved.discoveredMonsters) state.discoveredMonsters = saved.discoveredMonsters;
     if (saved.visitedTowns) state.visitedTowns = saved.visitedTowns;
+    state.friendBook = (saved.friendBook && typeof saved.friendBook === "object") ? saved.friendBook : {};
+    state.friendBookDone = Boolean(saved.friendBookDone);
     if (saved.quests) state.quests = saved.quests;
     syncWardenMarks();
     if (saved.offsets) Object.assign(state.offsets, saved.offsets);
