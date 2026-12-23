@@ -1,6 +1,6 @@
 // Ping & Mallow offline cache. Game page: network first (so updates arrive), cache as fallback.
 // Everything else (icons, manifest, Google Fonts): cache first.
-const CACHE = "ping-mallow-v3";
+const CACHE = "ping-mallow-v4";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
