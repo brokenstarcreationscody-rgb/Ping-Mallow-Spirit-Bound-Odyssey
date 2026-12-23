@@ -317,7 +317,7 @@ body.touch-ui #zone-label{font-size:13.5px}
   <!-- Floating Map Painter Dock (0-499 Tiles) -->
  <div id="painter-dock">
     <div style="padding:10px 12px; background:var(--ink-2); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
-      <strong style="color:var(--accent); font-size:13.5px;">Map Painter (0–599)</strong>
+      <strong style="color:var(--accent); font-size:13.5px;">Map Painter (0–699)</strong>
       <button type="button" style="padding:4px 8px; font-size:11px;" onclick="toggleMapPainter()">Close</button>
     </div>
 
@@ -456,7 +456,7 @@ body.touch-ui #zone-label{font-size:13.5px}
         <div>
           <h2>Asset Studio &amp; 500-Tile Sheet Pipeline (256&times;256)</h2>
           <div style="font-size:12px; color:var(--text-muted);">
-            6 Tile Sheets (0–99, 100–199, 200–299, 300–399, 400–499, 500–599) &bull; Auto #FF00FF Keying + Edge Feathering &amp; Despill &bull; IndexedDB Save
+            7 Tile Sheets (0–99 … 600–699) &bull; Auto #FF00FF Keying + Edge Feathering &amp; Despill &bull; IndexedDB Save
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -4813,18 +4813,19 @@ function sellSealedSpiritJar(jarIndex) {
  * 2. 500-TILE REGISTRY (0–499 AT 256x256 PER TILE) ACROSS 5 SHEET RANGES
  * ============================================================================
  */
-const SHEET_RANGES = ["0-99", "100-199", "200-299", "300-399", "400-499", "500-599"];
+const SHEET_RANGES = ["0-99", "100-199", "200-299", "300-399", "400-499", "500-599", "600-699"];
 const SHEET_RANGE_META = {
   "0-99": { label: "Sheet 0–99: Core Terrain & Base Props", desc: "Meadow, ash & mossy grass, dirt/cobble paths, floors, water/bridges, cliffs & starter props." },
   "100-199": { label: "Sheet 100–199: Architecture & Structures", desc: "Timber/stone facades, walls, carpets, arches, cliffs & cavern thresholds." },
   "200-299": { label: "Sheet 200–299: Roofs, Awnings, Doors & Windows", desc: "#FF00FF keyed pitched/gabled roofs, market awnings, doors, archways & lit windows." },
   "300-399": { label: "Sheet 300–399: Fences, Trees, Foliage & Town Props", desc: "#FF00FF keyed wooden/iron fences, trees, mushrooms, rocks, logs, graves, wells & fountains." },
   "400-499": { label: "Sheet 400–499: Interiors, Furniture & Biomes", desc: "#FF00FF keyed tables, beds, hearths, counters, cauldrons, bookshelves, banners & specialty landmarks." },
-  "500-599": { label: "Sheet 500–599: Terrain Blends", desc: "Soft ground-to-ground fade tiles (meadow, ash, autumn, basalt). Placed automatically along biome borders so green never jumps straight to dark." }
+  "500-599": { label: "Sheet 500–599: Terrain Blends", desc: "Soft ground-to-ground fade tiles (meadow, ash, autumn, basalt). Placed automatically along biome borders so green never jumps straight to dark." },
+  "600-699": { label: "Sheet 600–699: Snow, Rivers, Swamp & Mountains", desc: "Snowy ground, paths and trees, river and marsh water with banks, swamp ground, docks, boats and rock-mountain tiles." }
 };
 
 function build500TileRegistry() {
-  const reg = new Array(600);
+  const reg = new Array(700);
 
   // Explicit named definitions matching the 5 uploaded 10x10 sprite sheets (0-499)
   const explicit = {
@@ -4945,7 +4946,7 @@ function build500TileRegistry() {
   };
 
   const BLEND_PAIR_COLORS = ["#3d5f3f", "#597a3f", "#4a6244", "#4c5d3a", "#3d4540", "#59603f"];
-  for (let i = 0; i < 600; i++) {
+  for (let i = 0; i < 700; i++) {
     const rangeIdx = Math.floor(i / 100);
     const sheetRange = SHEET_RANGES[rangeIdx];
     const localIdx = i % 100;
@@ -4955,6 +4956,11 @@ function build500TileRegistry() {
       // 500-599: generated ground-blend tiles (walkable base terrain, same encounter behaviour as the ground they blend)
       const pIdx = i < 580 ? Math.floor((i - 500) / 20) : 4 + Math.floor((i - 580) / 3);
       reg[i] = { idx: i, sheetRange, name: `Ground Blend #${i}`, category: "terrain", walkable: true, overlay: false, encounter: "mid", color: BLEND_PAIR_COLORS[Math.min(pIdx, 5)] };
+      continue;
+    }
+
+    if (rangeIdx === 6) {
+      reg[i] = { idx: i, sheetRange, name: `Spare Slot #${i}`, category: "terrain", walkable: false, overlay: false, encounter: null, color: "#445" };
       continue;
     }
 
@@ -5059,6 +5065,81 @@ function build500TileRegistry() {
 // windows are solid; rugs, cave floors, stairs and chandeliers are walkable décor.
 // ============================================================================
 const TILE_SHEET_V2 = {
+  600: ["Snow Ground", "terrain", 1, 0, "mid"],
+  601: ["Snow Drift Ground", "terrain", 1, 0, "mid"],
+  602: ["Packed Snow Path", "path", 1, 0, null],
+  603: ["Snowy Cobblestone", "path", 1, 0, null],
+  604: ["Snowy Flagstone", "floor", 1, 0, null],
+  605: ["Snowy Hex Plaza", "path", 1, 0, null],
+  606: ["Autumn-Snow Fade 1/4", "terrain", 1, 0, "mid"],
+  607: ["Autumn-Snow Fade 2/4", "terrain", 1, 0, "mid"],
+  608: ["Autumn-Snow Fade 3/4", "terrain", 1, 0, "mid"],
+  609: ["Autumn-Snow Fade 4/4", "terrain", 1, 0, "mid"],
+  610: ["Meadow-Snow Fade 1/4", "terrain", 1, 0, "mid"],
+  611: ["Meadow-Snow Fade 2/4", "terrain", 1, 0, "mid"],
+  612: ["Meadow-Snow Fade 3/4", "terrain", 1, 0, "mid"],
+  613: ["Meadow-Snow Fade 4/4", "terrain", 1, 0, "mid"],
+  614: ["Snowy Pine Tree", "prop", 0, 1, null],
+  615: ["Snowy Dark Pine", "prop", 0, 1, null],
+  616: ["Snowy Boulders", "prop", 0, 1, null],
+  617: ["Snowy Flat Rocks", "prop", 0, 1, null],
+  618: ["Frosted Bare Tree", "prop", 0, 1, null],
+  619: ["Snowy Crimson Roof - Flat", "roof", 0, 1, null],
+  620: ["River Water", "water", 0, 0, null],
+  621: ["River Bank Edge", "water", 0, 1, null],
+  622: ["River Bank Outer", "water", 0, 1, null],
+  623: ["River Bank Inner", "water", 0, 1, null],
+  624: ["Marsh Water", "water", 0, 0, null],
+  625: ["Marsh Bank Edge", "water", 0, 1, null],
+  626: ["Marsh Bank Outer", "water", 0, 1, null],
+  627: ["Marsh Bank Inner", "water", 0, 1, null],
+  628: ["Swamp Ground", "terrain", 1, 0, "high"],
+  629: ["Swamp Ground (puddles)", "terrain", 1, 0, "high"],
+  630: ["Meadow-Swamp Fade 1/3", "terrain", 1, 0, "high"],
+  631: ["Meadow-Swamp Fade 2/3", "terrain", 1, 0, "high"],
+  632: ["Meadow-Swamp Fade 3/3", "terrain", 1, 0, "high"],
+  633: ["Lily Pads", "prop", 0, 1, null],
+  634: ["Dock Pilings", "prop", 0, 1, null],
+  635: ["Rowboat", "prop", 0, 1, null],
+  636: ["Crag Rock Fill", "cliff", 0, 1, null],
+  637: ["Crag Peak", "cliff", 0, 1, null],
+  638: ["Crag Rock Edge (open N)", "cliff", 0, 1, null],
+  639: ["Crag Rock Edge (open E)", "cliff", 0, 1, null],
+  640: ["Crag Rock Edge (open S)", "cliff", 0, 1, null],
+  641: ["Crag Rock Edge (open W)", "cliff", 0, 1, null],
+  642: ["Crag Rock Corner (open NW)", "cliff", 0, 1, null],
+  643: ["Crag Rock Corner (open NE)", "cliff", 0, 1, null],
+  644: ["Crag Rock Corner (open SE)", "cliff", 0, 1, null],
+  645: ["Crag Rock Corner (open SW)", "cliff", 0, 1, null],
+  646: ["Crag Rock Notch (NW)", "cliff", 0, 1, null],
+  647: ["Crag Rock Notch (NE)", "cliff", 0, 1, null],
+  648: ["Crag Rock Notch (SE)", "cliff", 0, 1, null],
+  649: ["Crag Rock Notch (SW)", "cliff", 0, 1, null],
+  650: ["Snowcap Rock Fill", "cliff", 0, 1, null],
+  651: ["Snowcap Peak", "cliff", 0, 1, null],
+  652: ["Snowcap Rock Edge (open N)", "cliff", 0, 1, null],
+  653: ["Snowcap Rock Edge (open E)", "cliff", 0, 1, null],
+  654: ["Snowcap Rock Edge (open S)", "cliff", 0, 1, null],
+  655: ["Snowcap Rock Edge (open W)", "cliff", 0, 1, null],
+  656: ["Snowcap Rock Corner (open NW)", "cliff", 0, 1, null],
+  657: ["Snowcap Rock Corner (open NE)", "cliff", 0, 1, null],
+  658: ["Snowcap Rock Corner (open SE)", "cliff", 0, 1, null],
+  659: ["Snowcap Rock Corner (open SW)", "cliff", 0, 1, null],
+  660: ["Snowcap Rock Notch (NW)", "cliff", 0, 1, null],
+  661: ["Snowcap Rock Notch (NE)", "cliff", 0, 1, null],
+  662: ["Snowcap Rock Notch (SE)", "cliff", 0, 1, null],
+  663: ["Snowcap Rock Notch (SW)", "cliff", 0, 1, null],
+  664: ["Crag Rock Fill (alt)", "cliff", 0, 1, null],
+  665: ["Snowcap Rock Fill (alt)", "cliff", 0, 1, null],
+  666: ["Waterfall Lip", "water", 0, 0, null],
+  667: ["Waterfall Face", "water", 0, 0, null],
+  668: ["Waterfall Pool", "water", 0, 0, null],
+  669: ["Bridge Deck E-W Top", "bridge", 1, 1, null],
+  670: ["Bridge Deck E-W Bottom", "bridge", 1, 1, null],
+  671: ["Bridge Deck E-W Mid", "bridge", 1, 1, null],
+  672: ["Bridge Deck N-S Left", "bridge", 1, 1, null],
+  673: ["Bridge Deck N-S Right", "bridge", 1, 1, null],
+  674: ["Bridge Deck N-S Mid", "bridge", 1, 1, null],
   47: ["Wooden Table", "prop", 0, 1, null],
   56: ["Open Stone Archway", "arch", 1, 1, null],
   66: ["Iron Fence Corner", "fence", 0, 1, null],
@@ -5571,8 +5652,8 @@ const TILE_REGISTRY_500 = build500TileRegistry();
  * ============================================================================
  */
 const processedSprites = {}; // entityId -> { canvas, dataUrl, isWalkSheet }
-const tileCanvases256 = new Array(600).fill(null); // 256x256 Canvas per tile 0..599
-const tileThumbUrls = new Array(600).fill("");
+const tileCanvases256 = new Array(700).fill(null); // 256x256 Canvas per tile 0..599
+const tileThumbUrls = new Array(700).fill("");
 const hueCache = {};
 const loadedSheetSources = {}; // rangeKey -> rawDataUrl
 
@@ -5702,7 +5783,7 @@ function sliceAndNormalizeTileSheet(imgElement, rangeKey) {
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const tileIdx = startIdx + r * cols + c;
-      if (tileIdx >= 600) break;
+      if (tileIdx >= 700) break;
 
       const rawCell = document.createElement("canvas");
       rawCell.width = 256;
@@ -6090,7 +6171,7 @@ function initAllFallbacks() {
   });
 
   // Initialize all 500 procedural 256x256 tile fallbacks
-  for (let i = 0; i < 600; i++) {
+  for (let i = 0; i < 700; i++) {
     if (!tileCanvases256[i]) {
       const c = buildProceduralTile256(i);
       tileCanvases256[i] = c;
@@ -12151,7 +12232,7 @@ let studioTileRange = "0-99";
 let studioTileSearch = "";
 
 const STUDIO_CATEGORIES = [
-  { id: "tiles_500", label: "600-Tile Sheets (0–599)" },
+  { id: "tiles_500", label: "700-Tile Sheets (0–699)" },
   { id: "leads", label: "Leads (2)", items: LEADS_DATA },
   { id: "npcs", label: "NPCs", items: NPCS_DATA },
   { id: "villagers", label: "Villager Sprites (shared, 8)", items: AMBIENT_SPRITES },
@@ -12584,7 +12665,7 @@ function exportStandalonePlayerHTML() {
   }
 
   const bakedTilesPayload = {};
-  for (let i = 0; i < 600; i++) {
+  for (let i = 0; i < 700; i++) {
     const rng = SHEET_RANGES[Math.floor(i / 100)];
     if (loadedSheetSources[rng] && tileThumbUrls[i]) {
       bakedTilesPayload[i] = tileThumbUrls[i];
@@ -12851,7 +12932,7 @@ async function startGame() {
   buildOverworldMap();
   setLoadStage("Charting the map…", 35);
   try {
-    await loadMapFromFile("assets/map.json");
+    await loadMapFromFile("assets/map.json?v=world2");
   } catch (err) {
     // No external map.json present; keep default / baked map
   }
@@ -12861,7 +12942,7 @@ async function startGame() {
   setLoadStage("Gathering sprites and tiles…", 55);
 
   try {
-    await loadPackedAssetsFromManifest("assets/manifest.json");
+    await loadPackedAssetsFromManifest("assets/manifest.json?v=world2");
   } catch (err) {
     // No external manifest present; fall back to baked / IndexedDB / procedural assets
   }
