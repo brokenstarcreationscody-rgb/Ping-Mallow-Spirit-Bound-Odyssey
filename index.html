@@ -5924,7 +5924,7 @@ function getHueShiftedDataUrl(entityId, hueDeg = 0) {
 return url;
 }
 
-function getSingleSpriteDataUrl(entityId, hueDeg = 0) { const entry = processedSprites[entityId]; if (!entry) return ""; let src = entry.canvas; if (entry.isWalkSheet) { const fw = entry.canvas.width / 4, fh = entry.canvas.height / 3, fc = document.createElement("canvas"); fc.width = fw; fc.height = fh; fc.getContext("2d").drawImage(entry.canvas, 0, 0, fw, fh, 0, 0, fw, fh); src = fc; } if (!hueDeg) return src.toDataURL("image/png"); const hc = document.createElement("canvas"); hc.width = src.width; hc.height = src.height; const hctx = hc.getContext("2d"); hctx.filter = `hue-rotate(${hueDeg}deg) saturate(1.22)`; hctx.drawImage(src, 0, 0); return hc.toDataURL("image/png"); }
+function getSingleSpriteDataUrl(entityId, hueDeg = 0) { const entry = processedSprites[entityId]; if (!entry) return ""; let src = entry.canvas; if (entry.isWalkSheet) { const fw = entry.canvas.width / 4, fh = entry.canvas.height / 3, fc = document.createElement("canvas"); fc.width = fw; fc.height = fh; fc.getContext("2d").drawImage(entry.canvas, 0, 0, fw, fh, 0, 0, fw, fh); src = fc; } if (!hueDeg) return src.toDataURL("image/png"); const hc = document.createElement("canvas"); hc.width = src.width; hc.height = src.height; const hctx = hc.getContext("2d"); hctx.filter = typeof hueDeg === "string" ? hueDeg : `hue-rotate(${hueDeg}deg) saturate(1.22)`; hctx.drawImage(src, 0, 0); return hc.toDataURL("image/png"); }
 
 function buildProceduralFallback(id, label, colorHex, category) {
   const isWalk = (id === "ping" || id === "mallow" || category === "npc");
@@ -7926,12 +7926,62 @@ function getWalkSlotPos(slot) {
 }
 
 function getPermanentFollowers() {
-  return state.party.filter(m => !m.isLead && m.isPermanent);
+  const f = state.party.filter(m => (!m.isLead && m.isPermanent) || m.uid === WICK_UID);
+  f.sort((a, b) => (b.uid === WICK_UID ? 1 : 0) - (a.uid === WICK_UID ? 1 : 0));
+  return f;
 }
+
+// ---- Wick: a third lead who can leave the cabin with you ----
+const WICK_UID = "lead_wick";
+const WICK_TINT = "hue-rotate(25deg) saturate(0.55) brightness(0.78)";
+function wickInParty() { return state.party.some(m => m.uid === WICK_UID); }
+function buildWickMember() {
+  const leads = state.party.filter(m => m.isLead && m.uid !== WICK_UID);
+  const lvl = leads.length ? Math.max(1, Math.round(leads.reduce((a, l) => a + (l.level || 1), 0) / leads.length)) : 5;
+  const avg = (k) => leads.length ? leads.reduce((a, l) => a + (Number(l[k]) || 0), 0) / leads.length : 12;
+  const f = 0.92;
+  const maxHp = Math.max(20, Math.round(avg("maxHp") * f));
+  return {
+    uid: WICK_UID, id: "mon_07", name: "Wick", isLead: true, isCompanion: true,
+    level: lvl, xp: 0, hp: maxHp, maxHp,
+    atk: Math.max(5, Math.round(avg("atk") * f)),
+    def: Math.max(4, Math.round(avg("def") * f)),
+    spd: Math.max(5, Math.round(avg("spd") * 1.05)),
+    hue: WICK_TINT, skillName: "Loyal Pounce"
+  };
+}
+function bringWickAlong() {
+  if (wickInParty()) return;
+  let m = buildWickMember();
+  const saved = state.wickSaved;
+  if (saved && saved.level >= m.level) { m = structuredClone(saved); m.hp = m.maxHp; m.hue = WICK_TINT; }
+  state.party.push(m);
+  state.wickSaved = null;
+  state.wickMet = true;
+  resetFollowerPositions();
+  updateHudParty();
+  showToast("Wick bounds after you. He's a lead now!");
+  logEvent("Wick joined the party as a third lead.", "#f6ad55");
+  closeMainModalSafe();
+}
+function sendWickHome() {
+  if (!wickInParty()) return;
+  if (activeInteriorId !== CABIN_INTERIOR_ID) { showToast("Bring Wick back to the cabin to leave him there."); return; }
+  const idx = state.party.findIndex(m => m.uid === WICK_UID);
+  state.wickSaved = structuredClone(state.party[idx]);
+  state.party.splice(idx, 1);
+  if (state.battleLeadUid === WICK_UID) state.battleLeadUid = "lead_ping";
+  resetFollowerPositions();
+  updateHudParty();
+  showToast("Wick curls up by the stove to wait.");
+  openPartyModal();
+}
+function closeMainModalSafe() { const m = document.getElementById("main-modal"); if (m) m.classList.remove("active"); }
 
 function getFollowerHueShift(mon) {
   if (!mon) return 0;
   const raw = mon.hueShift ?? mon.hue ?? mon.variantHue ?? mon.colorHue ?? 0;
+  if (typeof raw === "string" && raw) return raw;
   if (raw) return Number(raw) || 0;
   if (mon.isRare || mon.rarity === "rare") {
     const seed = String(mon.uid || mon.speciesId || mon.id || "");
@@ -9510,6 +9560,14 @@ function openNpcInteraction(npcId) {
     `;
   }
 
+  if (npc.id === "wick_cabin") {
+    contentHtml += `
+      <div style="text-align:center; padding:14px;">
+        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;">Wick's ears go up the moment you reach for the door. He'd come as a third lead if you asked.</p>
+        <button class="gold" onclick="bringWickAlong()">Bring Wick along</button>
+      </div>`;
+  }
+
   if (npc.finaleBoss) {
     contentHtml += renderFinaleBossSection(npc);
   } else if (npc.isBossNpc) {
@@ -10673,7 +10731,7 @@ function openPartyModal() {
   let html = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div style="font-size:13.5px; font-weight:700;">
-        Active Roster: 2 Leads + ${boundCount}/3 Bound Monsters &bull;
+        Active Roster: ${state.party.filter(m => m.isLead).length} Leads + ${boundCount}/3 Bound Monsters &bull;
         <span style="color:var(--accent);">Battle Starter: ${currentLead.name}</span>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -10706,6 +10764,7 @@ function openPartyModal() {
           <button class="${isStarter ? "" : "primary"}" style="flex:1;" ${isStarter ? "disabled" : ""} onclick="setBattleLead('${m.uid}')">
             ${isStarter ? "Selected 1st Fighter" : "Fight 1st"}
           </button>
+          ${m.uid === WICK_UID ? `<button onclick="sendWickHome()">Leave at cabin</button>` : ""}
           ${!m.isLead ? `
             <button
               class="gold"
@@ -11721,7 +11780,7 @@ function isHollowGateUnlocked() {
   return state.quests.q_story_cinder_door?.status === "completed";
 }
 function isHollowInterior(id) { return HOLLOW_ROOM_IDS.includes(id); }
-function isFinaleNpcHidden(npc) { return Boolean(npc && npc.finaleBoss && ensureFinaleState().wardenDown); }
+function isFinaleNpcHidden(npc) { return Boolean(npc && ((npc.finaleBoss && ensureFinaleState().wardenDown) || (npc.id === "wick_cabin" && wickInParty()))); }
 
 function setFinaleFlag(flag) {
   const f = ensureFinaleState();
@@ -12616,6 +12675,8 @@ function saveGameLocal() {
       discoveredMonsters: state.discoveredMonsters,
       visitedTowns: state.visitedTowns,
       friendBook: state.friendBook,
+      wickSaved: state.wickSaved || null,
+      wickMet: !!state.wickMet,
       friendBookDone: state.friendBookDone,
       quests: state.quests,
       offsets: state.offsets
@@ -12660,6 +12721,8 @@ function loadGameLocal() {
     if (saved.discoveredMonsters) state.discoveredMonsters = saved.discoveredMonsters;
     if (saved.visitedTowns) state.visitedTowns = saved.visitedTowns;
     state.friendBook = (saved.friendBook && typeof saved.friendBook === "object") ? saved.friendBook : {};
+    state.wickSaved = saved.wickSaved || null;
+    state.wickMet = Boolean(saved.wickMet);
     state.friendBookDone = Boolean(saved.friendBookDone);
     if (saved.quests) state.quests = saved.quests;
     syncWardenMarks();
