@@ -143,6 +143,8 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--teal)}
 .modal-header{position:relative;padding:14px 20px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(180deg,rgba(192,153,63,.12),transparent)}
 .modal-header::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:linear-gradient(90deg,var(--brass-dim),var(--brass),var(--brass-dim))}
 .modal-header h2{margin:0;font:700 18px var(--f-display);color:var(--gold)}
+.modal-gold{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--brass-dim,#7a5f22);border-radius:999px;background:rgba(0,0,0,.28);color:#f1d48a;font-size:13px;white-space:nowrap}
+.modal-gold b{font-variant-numeric:tabular-nums}
 .modal-body{padding:16px 20px;overflow-y:auto;flex:1}
 
 /* Battle */
@@ -444,6 +446,7 @@ body.touch-ui #zone-label{font-size:13.5px}
     <div class="modal-box">
       <div class="modal-header">
         <h2 id="main-modal-title">Modal</h2>
+        <span id="modal-gold" class="modal-gold" title="Your gold"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#c0993f"/><circle cx="9" cy="9" r="5.5" fill="none" stroke="#7a5f22" stroke-width="1.4"/></svg><b id="modal-gold-num">0</b> Gold</span>
         <button onclick="closeMainModal()">Close (Esc)</button>
       </div>
       <div class="modal-body" id="main-modal-body"></div>
@@ -10121,6 +10124,7 @@ function openCabinChest() {
         <span style="white-space:nowrap;">
           <button style="padding:2px 7px; font-size:11px;" onclick="cabinChestMove('${kind}','${e.id}','${dir}',1)">${arrow} 1</button>
           <button style="padding:2px 7px; font-size:11px;" onclick="cabinChestMove('${kind}','${e.id}','${dir}','all')">${arrow} All</button>
+          ${(typeof MP !== "undefined" && MP && MP.active) ? `<button title="Give to your friend" style="padding:2px 7px; font-size:11px; border-color:#68d391;" onclick="mpGiftItem('${kind}','${e.id}','${dir === "in" ? "pack" : "chest"}',1)">🎁 1</button><button title="Give all to your friend" style="padding:2px 7px; font-size:11px; border-color:#68d391;" onclick="mpGiftItem('${kind}','${e.id}','${dir === "in" ? "pack" : "chest"}','all')">🎁 All</button>` : ""}
         </span>
       </div>`).join("");
   };
@@ -10130,6 +10134,7 @@ function openCabinChest() {
       Keep drops and supplies at home. Cabin crafting uses the chest automatically.
       <button style="margin-left:8px; padding:3px 9px; font-size:12px;" onclick="cabinStashAllDrops()">Stash all drops</button>
     </p>
+    ${(typeof MP !== "undefined" && MP && MP.active) ? `<p style="font-size:12.5px; color:#68d391; margin:0 0 8px;">🎁 Connected to your friend: use the 🎁 buttons to give them items. Gifts go straight into their pack.</p>` : ""}
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px;">
       <div>
         <strong style="color:var(--accent);">Your Pack</strong>
@@ -12972,6 +12977,17 @@ async function startGame() {
   requestAnimationFrame(gameLoop);
 }
 
+// Keep the gold chip in the modal header (shops, guild, backpack...) current while a window is open.
+setInterval(() => {
+  try {
+    const mm = document.getElementById("main-modal");
+    if (!mm || !mm.classList.contains("active")) return;
+    const el = document.getElementById("modal-gold-num");
+    const v = String(Math.floor(Number(state.gold) || 0));
+    if (el && el.textContent !== v) el.textContent = v;
+  } catch (e) {}
+}, 150);
+
 /**
  * ============================================================================
  * MULTIPLAYER: play with a friend (peer-to-peer, room code)
@@ -12980,7 +12996,7 @@ async function startGame() {
  * the other types it in. Positions are shared so you see each other walking around, and you can
  * challenge each other to a turn-based duel (duels never change saves: no HP loss, no XP).
  */
-var MP_BUILD = "mp2";
+var MP_BUILD = "mp3";
 var MP_PREFIX = "pingmallow-odyssey-";
 var MP = {
   active: false, role: null, myChar: "ping", friendChar: "mallow",
@@ -13044,7 +13060,7 @@ function mpOnOpen(conn) {
 function mpSend(o) { try { if (MP.conn) MP.conn.send(o); } catch (e) {} }
 function mpOnClose() {
   const was = MP.active;
-  MP.active = false; MP.conn = null; MP.remote.seen = false;
+  MP.active = false; MP.conn = null; MP.remote.seen = false; MP.giftPending = [];
   if (MP.duel && !MP.duel.over) mpDuelEnd("Your friend disconnected, so the duel was cancelled.");
   if (MP.trade && !MP.trade.done) { const T = MP.trade; if (T.commit && T.added) { T.msg = "Connection lost during the trade. Check your party: you may have both monsters."; T.done = true; mpRenderTrade(); } else { MP.trade = null; } }
   MP.status = was ? "Friend disconnected." : MP.status;
@@ -13054,6 +13070,7 @@ function mpOnClose() {
 function mpOnData(m) {
   if (!m || !m.t) return;
   if (/^trade/.test(m.t) && mpTradeOnMsg(m)) return;
+  if (/^gift/.test(m.t) && mpGiftOnMsg(m)) return;
   if (m.t === "hi") {                         // guest receives the host's hello
     if (m.v !== MP_BUILD) { MP.status = "Your games are different versions. Both of you need the newest game."; mpSend({ t: "bad" }); mpDisconnect(); return; }
     MP.friendChar = m.hostChar; MP.myChar = m.hostChar === "ping" ? "mallow" : "ping";
@@ -13564,6 +13581,69 @@ function mpRenderTrade() {
   h += `<p style="font-size:13px;color:#7fe0d4">${T.commit ? "Finishing the trade…" : (T.myOk ? "You confirmed. Waiting for your friend…" : T.foeOk ? "Your friend confirmed. Your turn!" : "Both of you must press Confirm.")}</p>`;
   h += '<div class="mp-row">' + (T.commit ? "" : (T.myOk ? '<button onclick="mpTradeUnconfirm()">Un-confirm</button>' : '<button onclick="mpTradeConfirm()">✔ Confirm trade</button>')) + (T.commit ? "" : '<button onclick="mpTradeCancel()">Cancel trade</button>') + '</div>';
   card.innerHTML = h;
+}
+
+
+// ---------- gifting items (from the cabin Storage Chest) ----------
+// The receiver adds first and tells the sender, and only then does the sender remove the stack
+// (worst case after a dropped connection: a duplicate, never a lost item).
+function mpGiftSource(kind, where) {
+  cabinEnsure();
+  return where === "chest" ? state.cabin.chest[kind] : state[kind === "drops" ? "drops" : "inventory"];
+}
+function mpGiftValid(kind, id) {
+  return (kind === "drops" && !!getDropDef(id)) || (kind === "items" && !!ITEMS_DATA.find(i => i.id === id));
+}
+function mpGiftReserved(kind, where, id) {
+  let r = 0; (MP.giftPending || []).forEach(g => { if (g.kind === kind && g.where === where && g.id === id) r += g.n; });
+  return r;
+}
+function mpGiftItem(kind, id, where, amount) {
+  if (!MP.active) { showToast("Connect with your friend first (menu > Play with a Friend)."); return; }
+  if (!mpGiftValid(kind, id)) return;
+  const src = mpGiftSource(kind, where);
+  const have = (Number(src[id]) || 0) - mpGiftReserved(kind, where, id);
+  const n = amount === "all" ? have : Math.min(have, Number(amount) || 0);
+  if (n <= 0) return;
+  const gid = "g" + Date.now() + Math.random().toString(36).slice(2, 5);
+  MP.giftPending = MP.giftPending || [];
+  MP.giftPending.push({ gid, kind, id, where, n });
+  mpSend({ t: "giftSend", gid, kind, id, n });
+  showToast(`Sending ${n} × ${cabinItemName(kind, id)}…`);
+  mpGiftRefresh();
+}
+function mpGiftRefresh() {
+  const mm = document.getElementById("main-modal");
+  if (mm && mm.classList.contains("active") && document.getElementById("main-modal-title").textContent === "Storage Chest") openCabinChest();
+}
+function mpGiftOnMsg(m) {
+  const who = MP.friendChar === "ping" ? "Ping" : "Mallow";
+  if (m.t === "giftSend") {
+    const n = Math.floor(Number(m.n));
+    if (!mpGiftValid(m.kind, m.id) || !(n >= 1 && n <= 9999)) return true;
+    const dest = m.kind === "drops" ? state.drops : state.inventory;
+    dest[m.id] = (Number(dest[m.id]) || 0) + n;
+    mpSend({ t: "giftGot", gid: m.gid });
+    const nm = cabinItemName(m.kind, m.id);
+    try { logEvent(`${who} sent you ${n} × ${nm}!`, "#68d391"); } catch (e) {}
+    showToast(`${who} sent you ${n} × ${nm}!`);
+    try { saveGameLocal(); } catch (e) {}
+    mpGiftRefresh();
+    return true;
+  }
+  if (m.t === "giftGot") {
+    const i = (MP.giftPending || []).findIndex(g => g.gid === m.gid);
+    if (i >= 0) {
+      const g = MP.giftPending.splice(i, 1)[0];
+      const src = mpGiftSource(g.kind, g.where);
+      src[g.id] = Math.max(0, (Number(src[g.id]) || 0) - g.n);
+      showToast(`Sent ${g.n} × ${cabinItemName(g.kind, g.id)} to ${who}.`);
+      try { saveGameLocal(); } catch (e) {}
+      mpGiftRefresh();
+    }
+    return true;
+  }
+  return false;
 }
 
 </script>
