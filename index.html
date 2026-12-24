@@ -7037,6 +7037,7 @@ const state = {
     }
   ],
   spiritJars: [],
+  monsterStable: [],
   inventory: {
     trail_mix: 3,
     vital_draught: 2,
@@ -7103,6 +7104,117 @@ function showToast(msg) {
   toastTimer = setTimeout(() => box.classList.remove("show"), 2600);
 }
 
+// ============================================================================
+// MONSTER STABLE: the Guildmaster keeps monsters for you
+// ============================================================================
+const STABLE_SLOTS = 10;
+const STABLE_FEE_PER_LEVEL = 10;                       // gold per level, same for wild, mini boss and boss (taking it back is free)
+function normalizeStable(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(m => m && typeof m === "object" && m.uid && m.id).slice(0, STABLE_SLOTS).map(m => structuredClone(m));
+}
+function stableFee(m) { return Math.max(1, Math.round((Number(m.level) || 1) * STABLE_FEE_PER_LEVEL)); }
+function stableEnsure() { if (!Array.isArray(state.monsterStable)) state.monsterStable = []; return state.monsterStable; }
+function stableDeposit(uid) {
+  const st = stableEnsure();
+  const i = state.party.findIndex(m => m.uid === uid);
+  const m = state.party[i];
+  if (!m || m.isLead) return false;
+  if (st.length >= STABLE_SLOTS) { showToast("The stable is full."); return false; }
+  const fee = stableFee(m);
+  if ((Number(state.gold) || 0) < fee) { showToast(`Not enough Gold! The fee is ${fee}G.`); return false; }
+  if (!state.party.some((x, k) => k !== i && x.hp > 0)) { showToast("Keep at least one conscious fighter in your party!"); return false; }
+  state.gold -= fee;
+  state.party.splice(i, 1);
+  if (state.battleLeadUid === m.uid) state.battleLeadUid = (state.party.find(x => x.isLead && x.hp > 0) || state.party[0]).uid;
+  st.push(structuredClone(m));
+  logEvent(`The Guildmaster is now keeping ${m.name} (Lv.${m.level}) for ${fee}G.`, "#f6ad55");
+  showToast(`${m.name} is safe in the stable (-${fee}G)`);
+  try { updateHudParty(); } catch (e) {}
+  try { saveGameLocal(); } catch (e) {}
+  return true;
+}
+function stableWithdraw(uid) {
+  const st = stableEnsure();
+  const i = st.findIndex(m => m.uid === uid);
+  if (i < 0) return false;
+  if (state.party.filter(m => !m.isLead).length >= getBoundCap()) { showToast(`Your party is full (${getBoundCap()} bound monsters). Swap one in instead.`); return false; }
+  const [m] = st.splice(i, 1);
+  state.party.push(m);
+  logEvent(`Took ${m.name} back from the stable.`, "#68d391");
+  showToast(`${m.name} rejoins your party!`);
+  try { updateHudParty(); } catch (e) {}
+  try { saveGameLocal(); } catch (e) {}
+  return true;
+}
+function stableSwap(storedUid, partyUid) {
+  const st = stableEnsure();
+  const si = st.findIndex(m => m.uid === storedUid);
+  const pi = state.party.findIndex(m => m.uid === partyUid);
+  const out = state.party[pi];
+  if (si < 0 || !out || out.isLead) return false;
+  const fee = stableFee(out);
+  if ((Number(state.gold) || 0) < fee) { showToast(`Not enough Gold! The fee is ${fee}G.`); return false; }
+  const [inc] = st.splice(si, 1);
+  state.gold -= fee;
+  state.party.splice(pi, 1);
+  st.push(structuredClone(out));
+  state.party.push(inc);
+  if (state.battleLeadUid === out.uid) state.battleLeadUid = (state.party.find(x => x.isLead && x.hp > 0) || state.party[0]).uid;
+  showToast(`Swapped ${out.name} for ${inc.name} (-${fee}G)`);
+  try { updateHudParty(); } catch (e) {}
+  try { saveGameLocal(); } catch (e) {}
+  return true;
+}
+function openMonsterStableModal(note) {
+  const st = stableEnsure();
+  document.getElementById("main-modal-title").textContent = "Guildmaster's Monster Stable";
+  const icon = (m) => { try { return getHueShiftedDataUrl(m.id, m.hue || 0) || getSingleSpriteDataUrl(m.id, m.hue || 0); } catch (e) { return ""; } };
+  const bound = state.party.filter(m => !m.isLead);
+  const full = bound.length >= getBoundCap();
+  const stat = (m) => `HP ${m.hp}/${m.maxHp} · ATK ${m.atk} · DEF ${m.def} · SPD ${m.spd}`;
+  let html = `<p style="font-size:13.5px; color:var(--text-muted); margin-top:0;">
+    The Guildmaster will keep any of your monsters safe for <b>${STABLE_FEE_PER_LEVEL}G per level</b>, the same for normal monsters, mini bosses and bosses. Taking one back is free.
+    Stored monsters keep everything: level, stats, colour and HP. They don't fight, heal or count for quests while they're in the stable.
+    <br><b>Stable: ${st.length}/${STABLE_SLOTS}</b> &bull; Party: ${bound.length}/${getBoundCap()} bound</p>`;
+  if (note) html += `<p style="color:#f6ad55;">${note}</p>`;
+  html += `<h3 style="font-size:14px; margin:8px 0;">In your party (leave one with the Guildmaster)</h3>`;
+  if (!bound.length) html += `<p style="font-size:12.5px; color:var(--text-muted);">You aren't carrying any bound monsters.</p>`;
+  else {
+    html += `<div class="grid-cards" style="margin-bottom:16px;">`;
+    bound.forEach(m => {
+      const fee = stableFee(m);
+      const dis = st.length >= STABLE_SLOTS || (Number(state.gold) || 0) < fee;
+      html += `<div class="item-card"><div class="item-card-top"><img src="${icon(m)}" alt="${m.name}" /><div>
+        <div style="font-weight:700;">${m.name} (Lv.${m.level})</div>
+        ${m.isPermanent ? `<span class="badge rare">Permanent Bond</span>` : ""}${m.isRareHue || (m.hue || 0) !== 0 ? ` <span class="badge rare">Rare Hue</span>` : ""}
+        <div style="font-size:12px; color:var(--text-muted);">${stat(m)}</div></div></div>
+        <button class="gold" ${dis ? "disabled" : ""} onclick="stableDeposit('${m.uid}'); openMonsterStableModal();">Leave in stable (${fee}G)</button></div>`;
+    });
+    html += `</div>`;
+  }
+  html += `<h3 style="font-size:14px; margin:8px 0;">In the stable (${st.length}/${STABLE_SLOTS})</h3>`;
+  if (!st.length) html += `<p style="font-size:12.5px; color:var(--text-muted);">Nothing stored yet.</p>`;
+  else {
+    html += `<div class="grid-cards">`;
+    st.forEach(m => {
+      html += `<div class="item-card"><div class="item-card-top"><img src="${icon(m)}" alt="${m.name}" /><div>
+        <div style="font-weight:700;">${m.name} (Lv.${m.level})</div>
+        ${m.isPermanent ? `<span class="badge rare">Permanent Bond</span>` : ""}${m.isRareHue || (m.hue || 0) !== 0 ? ` <span class="badge rare">Rare Hue</span>` : ""}
+        <div style="font-size:12px; color:var(--text-muted);">${stat(m)}</div></div></div>`;
+      if (!full) html += `<button onclick="stableWithdraw('${m.uid}'); openMonsterStableModal();">Take back (free)</button>`;
+      else {
+        html += `<div style="font-size:11.5px; color:var(--text-muted); margin:4px 0;">Party full. Swap with one you're carrying:</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">` + bound.map(b => `<button style="font-size:12px;" ${(Number(state.gold) || 0) < stableFee(b) ? "disabled" : ""} onclick="stableSwap('${m.uid}','${b.uid}'); openMonsterStableModal();">${b.name} Lv.${b.level} (${stableFee(b)}G)</button>`).join("") + `</div>`;
+      }
+      html += `</div>`;
+    });
+    html += `</div>`;
+  }
+  document.getElementById("main-modal-body").innerHTML = html;
+  document.getElementById("main-modal").classList.add("active");
+}
+
 function normalizeSpiritJars(rawJars) {
   if (!Array.isArray(rawJars)) return [];
   return rawJars
@@ -7162,6 +7274,7 @@ function buildPlayerSaveData() {
     trail: [],
     party: Array.isArray(state.party) ? structuredClone(state.party) : [],
     spiritJars: normalizeSpiritJars(state.spiritJars),
+    monsterStable: normalizeStable(state.monsterStable),
     inventory: state.inventory ? structuredClone(state.inventory) : {},
     drops: state.drops ? structuredClone(state.drops) : {},
     discoveredMonsters: state.discoveredMonsters ? structuredClone(state.discoveredMonsters) : {},
@@ -7241,6 +7354,9 @@ function applyPlayerSaveData(raw) {
   }
   if ("spiritJars" in raw) {
     state.spiritJars = normalizeSpiritJars(raw.spiritJars);
+  }
+  if ("monsterStable" in raw) {
+    state.monsterStable = normalizeStable(raw.monsterStable);
   }
   if (raw.inventory && typeof raw.inventory === "object") {
     state.inventory = structuredClone(raw.inventory);
@@ -9642,9 +9758,10 @@ function openNpcInteraction(npcId) {
     contentHtml += `
       <div style="text-align:center; padding:14px;">
         <p style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">
-          ${npc.name} appraises and buys your bound monsters (currently carrying <b>${boundCount}/3</b> bound monsters).
+          ${npc.name} appraises and buys your bound monsters (currently carrying <b>${boundCount}/${getBoundCap()}</b> bound monsters).
         </p>
         <button class="gold" onclick="openCollectorGuildModal()">Open Monster Collector Guild</button>
+        <button style="margin-left:8px;" onclick="openMonsterStableModal()">Monster Stable (keep monsters safe)</button>
       </div>
     `;
   }
@@ -10822,7 +10939,7 @@ function openPartyModal() {
   let html = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div style="font-size:13.5px; font-weight:700;">
-        Active Roster: ${state.party.filter(m => m.isLead).length} Leads + ${boundCount}/3 Bound Monsters &bull;
+        Active Roster: ${state.party.filter(m => m.isLead).length} Leads + ${boundCount}/${getBoundCap()} Bound Monsters &bull;
         <span style="color:var(--accent);">Battle Starter: ${currentLead.name}</span>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -12761,6 +12878,7 @@ function saveGameLocal() {
       mallow: state.mallow,
       party: state.party,
       spiritJars: normalizeSpiritJars(state.spiritJars),
+    monsterStable: normalizeStable(state.monsterStable),
       inventory: state.inventory,
       drops: state.drops,
       discoveredMonsters: state.discoveredMonsters,
@@ -12804,6 +12922,7 @@ function loadGameLocal() {
     } else if (!Array.isArray(state.spiritJars)) {
       state.spiritJars = [];
     }
+    state.monsterStable = normalizeStable(saved.monsterStable);
     if (saved.battleLeadUid && state.party.some(m => m.uid === saved.battleLeadUid)) {
       state.battleLeadUid = saved.battleLeadUid;
     }
@@ -12996,7 +13115,7 @@ setInterval(() => {
  * the other types it in. Positions are shared so you see each other walking around, and you can
  * challenge each other to a turn-based duel (duels never change saves: no HP loss, no XP).
  */
-var MP_BUILD = "mp3";
+var MP_BUILD = "mp4";
 var MP_PREFIX = "pingmallow-odyssey-";
 var MP = {
   active: false, role: null, myChar: "ping", friendChar: "mallow",
@@ -13483,7 +13602,7 @@ function mpTradeCancel(reason, silent) {
 }
 function mpTradeSetOffer(uid) {
   const T = MP.trade; if (!T || T.pending || T.done || T.commit) return;
-  const m = uid ? state.party.find(x => x.uid === uid) : null;
+  const m = uid ? (state.party.find(x => x.uid === uid) || stableEnsure().find(x => x.uid === uid)) : null;
   if (uid && !mpTradeable(m)) return;
   T.mine = uid || null; T.myVer++; T.myOk = false; T.foeOk = false;
   mpSend({ t: "tradeOffer", ver: T.myVer, mon: m ? mpMonSnap(m) : null });
@@ -13492,8 +13611,10 @@ function mpTradeSetOffer(uid) {
 function mpTradeProblem() {
   const T = MP.trade;
   if (!T.mine && !T.foe) return "Pick a monster to offer, or wait for your friend to offer one.";
-  if (T.mine && !mpTradeable(state.party.find(x => x.uid === T.mine))) return "That monster can't be traded right now.";
-  if (T.foe && !T.mine && mpBoundCount() >= getBoundCap()) return `Your party is full (${getBoundCap()} bound monsters). Offer one back or free a slot first.`;
+  const mineM = T.mine ? (state.party.find(x => x.uid === T.mine) || stableEnsure().find(x => x.uid === T.mine)) : null;
+  if (T.mine && !mpTradeable(mineM)) return "That monster can't be traded right now.";
+  const givingFromParty = !!(T.mine && state.party.some(x => x.uid === T.mine));
+  if (T.foe && !givingFromParty && mpBoundCount() >= getBoundCap()) return `Your party is full (${getBoundCap()} bound monsters). Offer one back or free a slot first.`;
   return "";
 }
 function mpTradeConfirm() {
@@ -13530,6 +13651,9 @@ function mpTradeFinalize() {
     if (i >= 0) {
       const [gone] = state.party.splice(i, 1);
       if (state.battleLeadUid === gone.uid) state.battleLeadUid = (state.party.find(m => m.isLead && m.id === MP.myChar) || state.party[0]).uid;
+    } else {
+      const si = stableEnsure().findIndex(x => x.uid === T.mine);
+      if (si >= 0) stableEnsure().splice(si, 1);
     }
     T.removed = true;
   }
@@ -13575,14 +13699,14 @@ function mpRenderTrade() {
     h += '<div class="mp-row"><button onclick="mpTradeCancel()">Done</button></div>';
     card.innerHTML = h; return;
   }
-  const mine = T.mine ? state.party.find(x => x.uid === T.mine) : null;
+  const mine = T.mine ? (state.party.find(x => x.uid === T.mine) || stableEnsure().find(x => x.uid === T.mine)) : null;
   h += '<p><b>You offer:</b></p>' + (mine ? monCard(mpMonSnap(mine)) : '<p style="color:#8e98bd">Nothing yet</p>');
   h += '<p><b>Your friend offers:</b></p>' + (T.foe ? monCard(T.foe) : '<p style="color:#8e98bd">Nothing yet</p>');
   if (!T.commit) {
-    const list = state.party.filter(mpTradeable);
+    const list = [...state.party.filter(mpTradeable), ...stableEnsure().filter(mpTradeable).map(m => ({ ...m, _stored: true }))];
     h += '<p style="margin-top:10px"><b>Pick one of yours to offer</b> (or none, to just receive):</p><div style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto">';
     if (!list.length) h += '<p style="color:#8e98bd">You have no tradable monsters.</p>';
-    list.forEach(m => { h += `<button class="${T.mine === m.uid ? "sel" : ""}" style="text-align:left;display:flex;gap:8px;align-items:center" onclick="mpTradeSetOffer('${m.uid}')"><img style="height:30px" src="${icon(m.id, m.hue)}" alt=""> ${m.name} Lv.${m.level}${m.isRareHue ? " ★" : ""}</button>`; });
+    list.forEach(m => { h += `<button class="${T.mine === m.uid ? "sel" : ""}" style="text-align:left;display:flex;gap:8px;align-items:center" onclick="mpTradeSetOffer('${m.uid}')"><img style="height:30px" src="${icon(m.id, m.hue)}" alt=""> ${m.name} Lv.${m.level}${m.isRareHue ? " ★" : ""}${m._stored ? " (in the stable)" : ""}</button>`; });
     if (T.mine) h += '<button onclick="mpTradeSetOffer(null)">Take my offer back</button>';
     h += '</div>';
   }
