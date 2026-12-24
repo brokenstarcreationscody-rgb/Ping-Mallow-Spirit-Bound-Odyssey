@@ -13058,13 +13058,23 @@ function mpOnOpen(conn) {
   if (MP.role === "host") mpSend({ t: "hi", v: MP_BUILD, hostChar: MP.myChar });
 }
 function mpSend(o) { try { if (MP.conn) MP.conn.send(o); } catch (e) {} }
+function mpResetNet(status) {
+  try { if (MP.conn) MP.conn.close(); } catch (e) {}
+  try { if (MP.peer) MP.peer.destroy(); } catch (e) {}
+  try { if (MP.testChan && MP.testChan.close) MP.testChan.close(); } catch (e) {}
+  MP.conn = null; MP.peer = null; MP.testChan = null; MP.code = ""; MP.role = null; MP.busy = false;
+  MP.active = false; MP.remote.seen = false; MP.giftPending = []; MP.incoming = null; MP.incomingTrade = false;
+  MP.status = status || "";
+  const pr = document.getElementById("mp-prompt"); if (pr) pr.style.display = "none";
+}
 function mpOnClose() {
   const was = MP.active;
-  MP.active = false; MP.conn = null; MP.remote.seen = false; MP.giftPending = [];
   if (MP.duel && !MP.duel.over) mpDuelEnd("Your friend disconnected, so the duel was cancelled.");
   if (MP.trade && !MP.trade.done) { const T = MP.trade; if (T.commit && T.added) { T.msg = "Connection lost during the trade. Check your party: you may have both monsters."; T.done = true; mpRenderTrade(); } else { MP.trade = null; } }
-  MP.status = was ? "Friend disconnected." : MP.status;
+  const keepStatus = (!was && MP.status && !/^(Connected|Joining|Waiting|Starting)/.test(MP.status)) ? MP.status : (was ? "Friend disconnected. You can make or join a new room." : "Disconnected.");
+  mpResetNet(keepStatus);
   if (was) showToast("Your friend disconnected.");
+  if (typeof updateHudParty === "function") { try { updateHudParty(); } catch (e) {} }
   mpRenderPanel();
 }
 function mpOnData(m) {
@@ -13112,12 +13122,11 @@ function mpStart() {
   mpRenderPanel();
 }
 function mpDisconnect() {
-  try { if (MP.conn) MP.conn.close(); } catch (e) {}
-  try { if (MP.peer) MP.peer.destroy(); } catch (e) {}
-  MP.conn = null; MP.peer = null; MP.active = false; MP.remote.seen = false; MP.busy = false;
+  const wasStatus = MP.status;
   if (MP.duel && !MP.duel.over) mpDuelEnd("Disconnected.");
   if (MP.trade && !MP.trade.done) MP.trade = null;
-  if (typeof updateHudParty === "function") updateHudParty();
+  mpResetNet(/different versions/.test(wasStatus || "") ? wasStatus : "");
+  if (typeof updateHudParty === "function") { try { updateHudParty(); } catch (e) {} }
   mpRenderPanel();
 }
 
@@ -13146,8 +13155,8 @@ async function mpHostRoom(char) {
       peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
       peer.on("error", (e) => {
         if (e && e.type === "unavailable-id" && attempt < 5) { try { peer.destroy(); } catch (x) {} tryOpen(attempt + 1); return; }
-        MP.status = "Couldn't make a room (" + (e && e.type ? e.type : "error") + ").";
-        MP.busy = false; mpRenderPanel();
+        const msg = "Couldn't make a room (" + (e && e.type ? e.type : "error") + "). Try again.";
+        mpResetNet(msg); mpRenderPanel();
       });
     };
     tryOpen(0);
@@ -13164,7 +13173,7 @@ async function mpJoinRoom(code) {
     await mpLoadPeerJs();
     const peer = new Peer();
     MP.peer = peer;
-    const timeout = setTimeout(() => { if (!MP.active) { MP.status = "Couldn't reach that room. Check the code and try again."; MP.busy = false; try { peer.destroy(); } catch (e) {} mpRenderPanel(); } }, 15000);
+    const timeout = setTimeout(() => { if (!MP.active) { mpResetNet("Couldn't reach that room. Check the code and try again."); mpRenderPanel(); } }, 15000);
     peer.on("open", () => {
       const c = peer.connect(MP_PREFIX + code, { reliable: true });
       c.on("open", () => { clearTimeout(timeout); MP.conn = c; MP.busy = false; MP.status = "Connected, getting ready…"; mpRenderPanel(); });
@@ -13174,8 +13183,8 @@ async function mpJoinRoom(code) {
     });
     peer.on("error", (e) => {
       clearTimeout(timeout);
-      MP.status = e && e.type === "peer-unavailable" ? "No room with that code. Check it with your friend." : "Couldn't connect (" + (e && e.type ? e.type : "error") + ").";
-      MP.busy = false; mpRenderPanel();
+      const msg = e && e.type === "peer-unavailable" ? "No room with that code. Check it with your friend." : "Couldn't connect (" + (e && e.type ? e.type : "error") + "). Try again.";
+      mpResetNet(msg); mpRenderPanel();
     });
   } catch (e) { MP.status = e.message; MP.busy = false; mpRenderPanel(); }
 }
@@ -13258,7 +13267,7 @@ function mpRenderPanel() {
     h += '<div class="mp-row"><button onclick="mpChallenge()">⚔ Challenge to a duel</button><button onclick="mpTradeStart()">🔁 Trade monsters</button><button onclick="mpDisconnect()">Disconnect</button></div>';
     h += '<p style="font-size:12px;color:#8e98bd">Duels are just for fun: nobody loses HP or XP. Quests, battles and items still run in your own save.</p>';
     h += '<div class="mp-row"><button onclick="mpHideOverlay()">Back to the game</button></div>';
-  } else if (MP.conn || MP.code) {
+  } else if (MP.busy || MP.code) {
     if (MP.role === "host") {
       h += `<p>Tell your friend this room code:</p><div class="mp-code">${MP.code || "…"}</div>`;
       h += `<p>You'll play as <b>${nm(MP.myChar)}</b>.</p>`;
