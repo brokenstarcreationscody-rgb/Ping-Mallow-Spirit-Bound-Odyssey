@@ -12980,7 +12980,7 @@ async function startGame() {
  * the other types it in. Positions are shared so you see each other walking around, and you can
  * challenge each other to a turn-based duel (duels never change saves: no HP loss, no XP).
  */
-var MP_BUILD = "mp1";
+var MP_BUILD = "mp2";
 var MP_PREFIX = "pingmallow-odyssey-";
 var MP = {
   active: false, role: null, myChar: "ping", friendChar: "mallow",
@@ -13046,12 +13046,14 @@ function mpOnClose() {
   const was = MP.active;
   MP.active = false; MP.conn = null; MP.remote.seen = false;
   if (MP.duel && !MP.duel.over) mpDuelEnd("Your friend disconnected, so the duel was cancelled.");
+  if (MP.trade && !MP.trade.done) { const T = MP.trade; if (T.commit && T.added) { T.msg = "Connection lost during the trade. Check your party: you may have both monsters."; T.done = true; mpRenderTrade(); } else { MP.trade = null; } }
   MP.status = was ? "Friend disconnected." : MP.status;
   if (was) showToast("Your friend disconnected.");
   mpRenderPanel();
 }
 function mpOnData(m) {
   if (!m || !m.t) return;
+  if (/^trade/.test(m.t) && mpTradeOnMsg(m)) return;
   if (m.t === "hi") {                         // guest receives the host's hello
     if (m.v !== MP_BUILD) { MP.status = "Your games are different versions. Both of you need the newest game."; mpSend({ t: "bad" }); mpDisconnect(); return; }
     MP.friendChar = m.hostChar; MP.myChar = m.hostChar === "ping" ? "mallow" : "ping";
@@ -13068,7 +13070,7 @@ function mpOnData(m) {
     r.tx = m.x; r.ty = m.y; r.dir = m.dir; r.frame = m.frame; r.map = m.map;
     if (!r.seen) { r.x = m.x; r.y = m.y; r.seen = true; }
   } else if (m.t === "duelReq") {
-    if (MP.duel) { mpSend({ t: "duelDec", busy: true }); return; }
+    if (MP.duel || MP.trade) { mpSend({ t: "duelDec", busy: true }); return; }
     MP.incoming = m; mpShowDuelPrompt();
   } else if (m.t === "duelAcc") {
     if (MP.duel && MP.duel.pending) mpDuelStart(m.snap);
@@ -13097,6 +13099,7 @@ function mpDisconnect() {
   try { if (MP.peer) MP.peer.destroy(); } catch (e) {}
   MP.conn = null; MP.peer = null; MP.active = false; MP.remote.seen = false; MP.busy = false;
   if (MP.duel && !MP.duel.over) mpDuelEnd("Disconnected.");
+  if (MP.trade && !MP.trade.done) MP.trade = null;
   if (typeof updateHudParty === "function") updateHudParty();
   mpRenderPanel();
 }
@@ -13229,13 +13232,13 @@ function openMultiplayerPanel() {
 }
 function mpRenderPanel() {
   if (!document.getElementById("mp-card")) return;
-  if (MP.duel && !MP.duel.pending) return;   // duel screen owns the overlay
+  if ((MP.duel && !MP.duel.pending) || (MP.trade && !MP.trade.pending)) return;   // duel/trade screens own the overlay
   const card = document.getElementById("mp-card");
   const nm = (c) => c === "ping" ? "Ping" : "Mallow";
   let h = '<h3>Play with a Friend</h3>';
   if (MP.active) {
     h += `<p>Connected! You're <b>${nm(MP.myChar)}</b> and your friend is <b>${nm(MP.friendChar)}</b>. You each walk around on your own, and you can see each other on the map.</p>`;
-    h += '<div class="mp-row"><button onclick="mpChallenge()">⚔ Challenge to a duel</button><button onclick="mpDisconnect()">Disconnect</button></div>';
+    h += '<div class="mp-row"><button onclick="mpChallenge()">⚔ Challenge to a duel</button><button onclick="mpTradeStart()">🔁 Trade monsters</button><button onclick="mpDisconnect()">Disconnect</button></div>';
     h += '<p style="font-size:12px;color:#8e98bd">Duels are just for fun: nobody loses HP or XP. Quests, battles and items still run in your own save.</p>';
     h += '<div class="mp-row"><button onclick="mpHideOverlay()">Back to the game</button></div>';
   } else if (MP.conn || MP.code) {
@@ -13261,7 +13264,7 @@ function mpRenderPanel() {
 
 // ---------- duel ----------
 function mpChallenge() {
-  if (!MP.active || MP.duel) return;
+  if (!MP.active || MP.duel || MP.trade) return;
   const seed = (Math.random() * 2 ** 31) >>> 0;
   MP.duel = { pending: true, seed, iAmA: true, mySnap: mpLeadSnapshot(MP.myChar) };
   mpSend({ t: "duelReq", seed, snap: MP.duel.mySnap });
@@ -13380,6 +13383,187 @@ function mpRenderDuel() {
   }
   card.innerHTML = h;
   const lg = document.getElementById("mp-log"); if (lg) lg.scrollTop = lg.scrollHeight;
+}
+
+
+// ---------- monster trading ----------
+// Only bindable monsters can move: the 40 wild monsters, the 7 mini bosses, the 8 quest bosses and
+// the Hollow Warden. Leads (Ping, Mallow, Wick), permanently bonded monsters and monsters a bind
+// quest is currently tracking stay put. To avoid ever LOSING a monster if the connection drops,
+// the receiver adds first and the sender removes second (worst case: a duplicate, never a loss).
+function mpTradableIds() {
+  const s = new Set(ALL_MONSTERS.map(m => m.id));
+  s.add(FINAL_BOSS_TEMPLATE.id);
+  return s;
+}
+function mpTradeLockedUids() {
+  const u = new Set();
+  Object.values(state.quests || {}).forEach(q => { if (q && Array.isArray(q.uids)) q.uids.forEach(x => u.add(x)); });
+  return u;
+}
+function mpTradeable(m) { return !!m && !m.isLead && !m.isPermanent && mpTradableIds().has(m.id) && !mpTradeLockedUids().has(m.uid); }
+function mpMonSnap(m) {
+  return { id: m.id, name: m.name, kind: m.kind || "wild", isRareHue: !!m.isRareHue, level: m.level || 1, xp: m.xp || 0, hp: m.hp, maxHp: m.maxHp, atk: m.atk, def: m.def, spd: m.spd, hue: m.hue || 0, skillName: m.skillName || "Feral Strike" };
+}
+function mpCleanMon(s) {
+  if (!s || typeof s !== "object" || !mpTradableIds().has(s.id)) return null;
+  const tpl = ALL_MONSTERS.find(x => x.id === s.id) || FINAL_BOSS_TEMPLATE;
+  const n = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  const maxHp = n(s.maxHp, 1, 99999, 30);
+  return {
+    id: s.id, name: tpl.name, kind: ["wild", "miniboss", "boss"].includes(s.kind) ? s.kind : "wild", isRareHue: !!s.isRareHue,
+    level: n(s.level, 1, 999, 1), xp: n(s.xp, 0, 9999999, 0), maxHp, hp: n(s.hp, 1, maxHp, maxHp),
+    atk: n(s.atk, 1, 9999, 10), def: n(s.def, 1, 9999, 10), spd: n(s.spd, 1, 9999, 10), hue: n(s.hue, 0, 360, 0),
+    skillName: typeof s.skillName === "string" ? s.skillName.slice(0, 40) : "Feral Strike"
+  };
+}
+function mpBoundCount() { return state.party.filter(m => !m.isLead).length; }
+
+function mpTradeStart() {
+  if (!MP.active || MP.duel || MP.trade) return;
+  mpSend({ t: "tradeReq" });
+  MP.trade = { pending: true };
+  document.getElementById("mp-card").innerHTML = '<h3>🔁 Trade monsters</h3><p>Waiting for your friend to answer…</p><div class="mp-row"><button onclick="mpTradeCancel()">Cancel</button></div>';
+}
+function mpTradeOpen() {
+  MP.trade = { pending: false, mine: null, foe: null, myVer: 0, foeVer: 0, myOk: false, foeOk: false, added: false, foeGot: false, removed: false, done: false, msg: "" };
+  mpEnsureUi(); document.getElementById("mp-overlay").classList.add("active");
+  document.getElementById("mp-prompt").style.display = "none";
+  mpRenderTrade();
+}
+function mpShowTradePrompt() {
+  mpEnsureUi();
+  const pr = document.getElementById("mp-prompt");
+  pr.innerHTML = `<div><b>${MP.friendChar === "ping" ? "Ping" : "Mallow"}</b> wants to trade monsters with you.</div><button onclick="mpTradeAccept()">Open trade</button><button onclick="mpTradeDecline()">No thanks</button>`;
+  pr.style.display = "block";
+  clearTimeout(MP.promptTimer);
+  MP.promptTimer = setTimeout(() => { if (MP.incomingTrade) mpTradeDecline(); }, 20000);
+}
+function mpTradeDecline() { document.getElementById("mp-prompt").style.display = "none"; MP.incomingTrade = false; mpSend({ t: "tradeDec" }); }
+function mpTradeAccept() {
+  document.getElementById("mp-prompt").style.display = "none";
+  if (!MP.incomingTrade || MP.duel || MP.trade) { mpSend({ t: "tradeDec", busy: true }); MP.incomingTrade = false; return; }
+  MP.incomingTrade = false;
+  mpSend({ t: "tradeAcc" });
+  mpTradeOpen();
+}
+function mpTradeCancel(reason, silent) {
+  const T = MP.trade; if (!T) return;
+  if (T.done) { MP.trade = null; MP.active ? mpRenderPanel() : mpHideOverlay(); return; }
+  if (!silent) mpSend({ t: "tradeCancel", reason: reason || "" });
+  MP.trade = null;
+  if (reason) showToast(reason);
+  MP.active ? mpRenderPanel() : mpHideOverlay();
+}
+function mpTradeSetOffer(uid) {
+  const T = MP.trade; if (!T || T.pending || T.done || T.commit) return;
+  const m = uid ? state.party.find(x => x.uid === uid) : null;
+  if (uid && !mpTradeable(m)) return;
+  T.mine = uid || null; T.myVer++; T.myOk = false; T.foeOk = false;
+  mpSend({ t: "tradeOffer", ver: T.myVer, mon: m ? mpMonSnap(m) : null });
+  mpRenderTrade();
+}
+function mpTradeProblem() {
+  const T = MP.trade;
+  if (!T.mine && !T.foe) return "Pick a monster to offer, or wait for your friend to offer one.";
+  if (T.mine && !mpTradeable(state.party.find(x => x.uid === T.mine))) return "That monster can't be traded right now.";
+  if (T.foe && !T.mine && mpBoundCount() >= getBoundCap()) return `Your party is full (${getBoundCap()} bound monsters). Offer one back or free a slot first.`;
+  return "";
+}
+function mpTradeConfirm() {
+  const T = MP.trade; if (!T || T.pending || T.done || T.commit) return;
+  const p = mpTradeProblem(); if (p) { T.msg = p; mpRenderTrade(); return; }
+  T.myOk = true; T.msg = "";
+  mpSend({ t: "tradeOk", myVer: T.myVer, foeVer: T.foeVer });
+  mpTradeMaybeCommit(); mpRenderTrade();
+}
+function mpTradeUnconfirm() { const T = MP.trade; if (!T || T.commit || T.done) return; T.myOk = false; mpSend({ t: "tradeNo" }); mpRenderTrade(); }
+function mpTradeMaybeCommit() {
+  const T = MP.trade; if (!T || T.commit || !T.myOk || !T.foeOk) return;
+  const p = mpTradeProblem();
+  if (p) { mpTradeCancel("Trade cancelled: " + p); return; }
+  T.commit = true;
+  // 1) add what I receive, 2) tell the friend, 3) remove what I gave once they confirm they have it
+  if (T.foe) {
+    const c = mpCleanMon(T.foe);
+    if (!c) { mpTradeCancel("Trade cancelled: that monster couldn't be read."); return; }
+    state.party.push({ uid: `bound_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, isLead: false, ...c });
+    state.discoveredMonsters = state.discoveredMonsters || {};
+    state.discoveredMonsters[c.id] = true;
+    T.addedName = c.name;
+  }
+  T.added = true;
+  mpSend({ t: "tradeGot" });
+  mpTradeFinalize();
+}
+function mpTradeFinalize() {
+  const T = MP.trade; if (!T || T.done || !T.added) return;
+  if (T.mine && !T.foeGot) { mpRenderTrade(); return; }       // wait until the friend has my monster
+  if (T.mine && !T.removed) {
+    const i = state.party.findIndex(x => x.uid === T.mine);
+    if (i >= 0) {
+      const [gone] = state.party.splice(i, 1);
+      if (state.battleLeadUid === gone.uid) state.battleLeadUid = (state.party.find(m => m.isLead && m.id === MP.myChar) || state.party[0]).uid;
+    }
+    T.removed = true;
+  }
+  T.done = true;
+  try { updateHudParty(); } catch (e) {}
+  try { logEvent(`Trade complete!${T.addedName ? " You received " + T.addedName + "." : ""}`, "#68d391"); } catch (e) {}
+  try { saveGameLocal(); } catch (e) {}
+  mpRenderTrade();
+}
+function mpTradeOnMsg(m) {
+  if (m.t === "tradeReq") {
+    if (MP.duel || MP.trade) { mpSend({ t: "tradeDec", busy: true }); return true; }
+    MP.incomingTrade = true; mpShowTradePrompt(); return true;
+  }
+  if (m.t === "tradeAcc") { if (MP.trade && MP.trade.pending) mpTradeOpen(); return true; }
+  if (m.t === "tradeDec") { if (MP.trade && MP.trade.pending) { MP.trade = null; MP.active ? mpRenderPanel() : mpHideOverlay(); showToast(m.busy ? "Your friend is busy." : "Your friend said no thanks."); } return true; }
+  if (m.t === "tradeCancel") {
+    document.getElementById("mp-prompt") && (document.getElementById("mp-prompt").style.display = "none"); MP.incomingTrade = false;
+    const T = MP.trade;
+    if (T && !T.done) {
+      if (T.commit && T.added) { T.msg = "Your friend cancelled after the hand-off started. Check your party."; T.done = true; mpRenderTrade(); }
+      else mpTradeCancel(m.reason || "Your friend cancelled the trade.", true);
+    }
+    return true;
+  }
+  const T = MP.trade;
+  if (!T || T.pending) return /^trade/.test(m.t);
+  if (m.t === "tradeOffer") { T.foe = m.mon ? mpCleanMon(m.mon) : null; T.foeVer = m.ver; T.myOk = false; T.foeOk = false; T.msg = ""; mpRenderTrade(); return true; }
+  if (m.t === "tradeOk") { if (m.foeVer === T.myVer && m.myVer === T.foeVer) { T.foeOk = true; mpTradeMaybeCommit(); } mpRenderTrade(); return true; }
+  if (m.t === "tradeNo") { T.foeOk = false; mpRenderTrade(); return true; }
+  if (m.t === "tradeGot") { T.foeGot = true; mpTradeFinalize(); return true; }
+  return false;
+}
+function mpRenderTrade() {
+  const T = MP.trade; const card = document.getElementById("mp-card");
+  if (!T || !card || T.pending) return;
+  const icon = (id, hue) => { try { return (typeof getHueShiftedDataUrl === "function" && getHueShiftedDataUrl(id, hue || 0)) || getSingleSpriteDataUrl(id, hue || 0) || ""; } catch (e) { return ""; } };
+  const monCard = (s, extra) => `<div class="mp-fighter" style="flex:none;width:100%;display:flex;gap:10px;align-items:center;text-align:left"><img style="height:48px" src="${icon(s.id, s.hue)}" alt=""><div><b>${s.name}</b>${s.isRareHue ? " ★" : ""} Lv.${s.level}<div style="font-size:12px;color:#aab">HP ${s.hp}/${s.maxHp} · ATK ${s.atk} · DEF ${s.def} · SPD ${s.spd}</div>${extra || ""}</div></div>`;
+  let h = '<h3>🔁 Trade monsters</h3>';
+  if (T.done) {
+    h += `<p style="text-align:center;font-weight:700;color:#7fe0d4">${T.msg || "Trade complete!"}</p>`;
+    if (T.addedName) h += `<p style="text-align:center">You received <b>${T.addedName}</b>.</p>`;
+    h += '<div class="mp-row"><button onclick="mpTradeCancel()">Done</button></div>';
+    card.innerHTML = h; return;
+  }
+  const mine = T.mine ? state.party.find(x => x.uid === T.mine) : null;
+  h += '<p><b>You offer:</b></p>' + (mine ? monCard(mpMonSnap(mine)) : '<p style="color:#8e98bd">Nothing yet</p>');
+  h += '<p><b>Your friend offers:</b></p>' + (T.foe ? monCard(T.foe) : '<p style="color:#8e98bd">Nothing yet</p>');
+  if (!T.commit) {
+    const list = state.party.filter(mpTradeable);
+    h += '<p style="margin-top:10px"><b>Pick one of yours to offer</b> (or none, to just receive):</p><div style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto">';
+    if (!list.length) h += '<p style="color:#8e98bd">You have no tradable monsters.</p>';
+    list.forEach(m => { h += `<button class="${T.mine === m.uid ? "sel" : ""}" style="text-align:left;display:flex;gap:8px;align-items:center" onclick="mpTradeSetOffer('${m.uid}')"><img style="height:30px" src="${icon(m.id, m.hue)}" alt=""> ${m.name} Lv.${m.level}${m.isRareHue ? " ★" : ""}</button>`; });
+    if (T.mine) h += '<button onclick="mpTradeSetOffer(null)">Take my offer back</button>';
+    h += '</div>';
+  }
+  h += `<p style="min-height:18px;color:#f6ad55">${T.msg || ""}</p>`;
+  h += `<p style="font-size:13px;color:#7fe0d4">${T.commit ? "Finishing the trade…" : (T.myOk ? "You confirmed. Waiting for your friend…" : T.foeOk ? "Your friend confirmed. Your turn!" : "Both of you must press Confirm.")}</p>`;
+  h += '<div class="mp-row">' + (T.commit ? "" : (T.myOk ? '<button onclick="mpTradeUnconfirm()">Un-confirm</button>' : '<button onclick="mpTradeConfirm()">✔ Confirm trade</button>')) + (T.commit ? "" : '<button onclick="mpTradeCancel()">Cancel trade</button>') + '</div>';
+  card.innerHTML = h;
 }
 
 </script>
