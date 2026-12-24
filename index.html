@@ -301,6 +301,7 @@ body.touch-ui #zone-label{font-size:13.5px}
     <button class="menu-item" onclick="menuAction(openQuestLogModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h9a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-1h4V6a2 2 0 0 1 2-2z"/><path d="M11 9h5M11 12.5h5"/></svg>Quests<kbd>Q</kbd></button>
     <button class="menu-item" onclick="menuAction(openFriendBook)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Friends</button>
     <button class="menu-item" onclick="menuAction(openMultiplayerPanel)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 19c.4-3 2.4-4.6 5.5-4.6M21.5 19c-.4-3-2.4-4.6-5.5-4.6M9 19c.3-2.6 1.4-4 3-4s2.7 1.4 3 4"/></svg>Play with a Friend</button>
+    <button class="menu-item" onclick="menuAction(toggleView3D)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span id="view3d-label">View: 3D (tap for flat)</span></button>
     <button class="menu-item" onclick="menuAction(openWardenJournal)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6 13q6 5 12 0"/></svg>Warden's Journal<kbd>J</kbd></button>
     <button class="menu-item" onclick="menuAction(openWaystoneModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Towns<kbd>T</kbd></button>
     <button class="menu-item" onclick="menuAction(openPartyModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.6-.2 4.2 1.4 4.5 4.3"/></svg>Party<kbd>P</kbd></button>
@@ -8507,6 +8508,23 @@ function drawRotatedTile(tCanvas, col, row, rotSteps, hueDeg = 0) {
 
 // ---- Terrain cache (speed): renders ground + overlay tiles once, then blits ----
 const terrainCache = { canvas: null, c0: 0, r0: 0, cols: 0, rows: 0, tpx: 0, interior: null, hash: 0 };
+const terrainCache3D = { canvas: null, c0: 0, r0: 0, cols: 0, rows: 0, tpx: 0, interior: null, hash: 0, skipUp: true };
+// Which overlay tiles stand upright in the 3D view: 1 = a single prop (tree, rock, lamp, furniture...), 2 = a roof tile (part of a standing building wall).
+const upClass = new Uint8Array(700);
+const upWallBase = new Uint8Array(700);
+let upReady = false;
+function upInit() {
+  if (upReady) return;
+  upReady = true;
+  const singles = { foliage: 1, obstacle: 1, landmark: 1, prop: 1, fence: 1, furniture: 1 };
+  for (let id = 0; id < 700; id++) {
+    const m = TILE_REGISTRY_500[id];
+    if (!m) continue;
+    if (m.category === "roof") upClass[id] = 2;
+    else if (!m.walkable && singles[m.category] && id !== 633 && id !== 634) upClass[id] = 1;
+    if (m.category === "wall") upWallBase[id] = 1;
+  }
+}
 const tileIdMap = new WeakMap();
 let tileIdNext = 1;
 function tileIdOf(c) {
@@ -8527,7 +8545,7 @@ function terrainRegionHash(c0, r0, cols, rows) {
   }
   return h;
 }
-function paintTerrainCell(cctx, c, r, x, y, tpx) {
+function paintTerrainCell(cctx, c, r, x, y, tpx, skipUp) {
   const put = (tCanvas, rot) => {
     if (!tCanvas) return;
     if (!rot) { cctx.drawImage(tCanvas, x, y, tpx, tpx); return; }
@@ -8537,9 +8555,20 @@ function paintTerrainCell(cctx, c, r, x, y, tpx) {
     cctx.drawImage(tCanvas, -tpx / 2, -tpx / 2, tpx, tpx);
     cctx.restore();
   };
-  put(tileCanvases256[BASE_MAP[r][c]] || tileCanvases256[0], BASE_ROT_MAP[r][c]);
   const o = OVERLAY_MAP[r][c];
-  if (o >= 0 && tileCanvases256[o]) put(tileCanvases256[o], OVERLAY_ROT_MAP[r][c]);
+  if (skipUp && !activeInteriorId && (upClass[o] === 2 || upWallBase[BASE_MAP[r][c]] === 1)) {
+    // A standing building wall replaces this cell in the 3D view, so the ground here shows the plain ground nearby.
+    let br = r, bc = c;
+    for (let k = 1; k <= 8 && r + k < BASE_MAP.length; k++) {
+      const rr = r + k;
+      if (upWallBase[BASE_MAP[rr][c]] !== 1 && upClass[OVERLAY_MAP[rr][c]] !== 2) { br = rr; break; }
+    }
+    if (br === r) put(tileCanvases256[0], 0);
+    else put(tileCanvases256[BASE_MAP[br][bc]] || tileCanvases256[0], BASE_ROT_MAP[br][bc]);
+    return;
+  }
+  put(tileCanvases256[BASE_MAP[r][c]] || tileCanvases256[0], BASE_ROT_MAP[r][c]);
+  if (o >= 0 && tileCanvases256[o] && !(skipUp && upClass[o] === 1)) put(tileCanvases256[o], OVERLAY_ROT_MAP[r][c]);
 }
 const TERRAIN_MARGIN = 2;
 // The cache is a ring buffer: world tile (c, r) lives at slot (c mod cols, r mod rows). Walking one tile
@@ -8548,16 +8577,16 @@ function terrainSlot(n, size) { return ((n % size) + size) % size; }
 function paintTerrainSlotCell(tc, cctx, c, r) {
   const x = terrainSlot(c, tc.cols) * tc.tpx, y = terrainSlot(r, tc.rows) * tc.tpx;
   cctx.clearRect(x, y, tc.tpx, tc.tpx);
-  paintTerrainCell(cctx, c, r, x, y, tc.tpx);
+  paintTerrainCell(cctx, c, r, x, y, tc.tpx, tc.skipUp);
 }
-function drawTerrainCached(zoom, startCol, endCol, startRow, endRow, camX, camY, maxCols, maxRows) {
+function drawTerrainCached(zoom, startCol, endCol, startRow, endRow, camX, camY, maxCols, maxRows, opts) {
   if (endCol < startCol || endRow < startRow) return true;
   const dpr = getRenderDpr();
   const tpx = Math.max(2, Math.round(TILE_SIZE * zoom * dpr));
-  const tc = terrainCache;
+  const tc = (opts && opts.cache) || terrainCache;
   // Fixed window size (independent of sub-tile camera position) so sliding never needs a rebuild.
   const tileCss = TILE_SIZE * zoom;
-  const viewCols = Math.ceil(canvas.width / dpr / tileCss) + 3, viewRows = Math.ceil(canvas.height / dpr / tileCss) + 3;
+  const viewCols = Math.ceil((opts ? opts.viewW : canvas.width / dpr) / tileCss) + 3, viewRows = Math.ceil((opts ? opts.viewH : canvas.height / dpr) / tileCss) + 3;
   let M = 0, cols = 0, rows = 0;
   for (const tryM of [TERRAIN_MARGIN, 3, 2, 1]) {
     const cc = Math.min(maxCols, viewCols + 2 * tryM), rr = Math.min(maxRows, viewRows + 2 * tryM);
@@ -8591,24 +8620,173 @@ function drawTerrainCached(zoom, startCol, endCol, startRow, endRow, camX, camY,
   }
   // Blit the ring buffer to the screen at 1:1 (tile size is a whole number of device pixels).
   const dxBase = Math.round(camX * dpr), dyBase = Math.round(camY * dpr);
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.imageSmoothingEnabled = false;
+  const tctx = opts ? opts.ctx : ctx;
+  tctx.save();
+  tctx.setTransform(1, 0, 0, 1, 0, 0);
+  tctx.imageSmoothingEnabled = false;
   const sc0 = terrainSlot(tc.c0, tc.cols), sr0 = terrainSlot(tc.r0, tc.rows);
   const colSegs = [[sc0, Math.min(tc.cols, tc.cols - sc0), 0]];
   if (sc0 > 0) colSegs.push([0, sc0, tc.cols - sc0]);
   const rowSegs = [[sr0, Math.min(tc.rows, tc.rows - sr0), 0]];
   if (sr0 > 0) rowSegs.push([0, sr0, tc.rows - sr0]);
   for (const [rs, rn, ro] of rowSegs) for (const [cs, cn, co] of colSegs) {
-    ctx.drawImage(tc.canvas, cs * tpx, rs * tpx, cn * tpx, rn * tpx,
+    tctx.drawImage(tc.canvas, cs * tpx, rs * tpx, cn * tpx, rn * tpx,
       dxBase + (tc.c0 + co) * tpx, dyBase + (tc.r0 + ro) * tpx, cn * tpx, rn * tpx);
   }
-  ctx.restore();
+  tctx.restore();
   return true;
 }
 
 // Name banners over building roofs. Set to true to show them again.
 const SHOW_BUILDING_LABELS = false;
+
+// ---------- Tilted 3D camera ----------
+// The world is still the same tile map. The ground is drawn through a tilted perspective camera,
+// and characters stand upright on it as flat cut-outs that shrink with distance.
+const V3 = { pitch: 48 * Math.PI / 180, R: 1300, step: 2 };
+let view3D = true;
+try { view3D = localStorage.getItem("PM_view3d") !== "0"; } catch (e) {}
+let view3DTex = null;
+function toggleView3D() {
+  view3D = !view3D;
+  try { localStorage.setItem("PM_view3d", view3D ? "1" : "0"); } catch (e) {}
+  updateView3DLabel();
+  showToast(view3D ? "3D view on" : "Flat view on");
+}
+function updateView3DLabel() {
+  const el = document.getElementById("view3d-label");
+  if (el) el.textContent = view3D ? "View: 3D (tap for flat)" : "View: Flat (tap for 3D)";
+}
+updateView3DLabel();
+// Draws the ground through the tilted camera and returns a projector for upright things, or null (use the flat view).
+function prepare3D(zoom, vw, vh, maxCols, maxRows) {
+  try {
+    upInit();
+    const dpr = getRenderDpr();
+    const th = V3.pitch, sin = Math.sin(th), cos = Math.cos(th), R = V3.R;
+    const F = zoom * R, H = R * sin, D = R * cos;
+    const fx = state.player.x, fy = state.player.y;
+    const gnd = (sy) => {
+      const yn = (vh / 2 - sy) / F, den = sin - cos * yn;
+      if (den < 0.05) return null;
+      const t = H / den;
+      return { t, Y: fy + D + t * (-sin * yn - cos) };
+    };
+    // Zoomed far out in a tall window the far edge would reach very far away; stop the ground at a distance limit.
+    const yTop = Math.max(-vh * 0.02, vh / 2 - ((sin - 0.30) / cos) * F);
+    const top = gnd(yTop), bot = gnd(vh * 1.02);
+    if (!top || !bot) return null;
+    const xHalf = (vw / 2) * top.t / F + 64;
+    const wx0 = fx - xHalf, wx1 = fx + xHalf, wy0 = top.Y - 64, wy1 = bot.Y + 64;
+    const startCol = Math.max(0, Math.floor(wx0 / TILE_SIZE) - 1), endCol = Math.min(maxCols - 1, Math.ceil(wx1 / TILE_SIZE) + 1);
+    const startRow = Math.max(0, Math.floor(wy0 / TILE_SIZE) - 1), endRow = Math.min(maxRows - 1, Math.ceil(wy1 / TILE_SIZE) + 1);
+    if (!view3DTex) view3DTex = document.createElement("canvas");
+    let ok = false, tz = 1;
+    for (const k of [1, 0.82, 0.66, 0.5]) {
+      const zT = zoom * k, tpx = Math.max(2, Math.round(TILE_SIZE * zT * dpr));
+      tz = tpx / TILE_SIZE;
+      const wCss = (wx1 - wx0) * tz / dpr, hCss = (wy1 - wy0) * tz / dpr;
+      const pw = Math.ceil(wCss * dpr), ph = Math.ceil(hCss * dpr);
+      if (pw > 8192 || ph > 8192) continue;
+      if (view3DTex.width !== pw || view3DTex.height !== ph) { view3DTex.width = pw; view3DTex.height = ph; }
+      const tctx = view3DTex.getContext("2d");
+      tctx.setTransform(1, 0, 0, 1, 0, 0);
+      tctx.clearRect(0, 0, pw, ph);
+      ok = drawTerrainCached(zT, startCol, endCol, startRow, endRow, -wx0 * tz / dpr, -wy0 * tz / dpr, maxCols, maxRows, { ctx: tctx, viewW: wCss, viewH: hCss, cache: terrainCache3D });
+      if (ok) break;
+    }
+    if (!ok) return null;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "low";
+    const step = V3.step;
+    if (yTop > 0) { ctx.fillStyle = "#101828"; ctx.fillRect(0, 0, vw, yTop + 1); }
+    for (let y = Math.max(0, Math.floor(yTop)); y < vh; y += step) {
+      const a = gnd(y), b = gnd(Math.min(vh, y + step));
+      if (!a || !b) continue;
+      const halfW = (vw / 2) * ((a.t + b.t) / 2) / F;
+      const sh = Math.max(0.5, (b.Y - a.Y) * tz);
+      ctx.drawImage(view3DTex, (fx - halfW - wx0) * tz, (a.Y - wy0) * tz, 2 * halfW * tz, sh, 0, y, vw, step + 0.5);
+    }
+    ctx.restore();
+    return {
+      startCol, endCol, startRow, endRow,
+      project(X, Y) {
+        const vy = (Y - fy) - D, vz = -H;
+        const zc = -vy * cos - vz * sin, yc = -vy * sin + vz * cos, sc = F / zc;
+        return { x: vw / 2 + (X - fx) * sc, y: vh / 2 - yc * sc, s: sc };
+      }
+    };
+  } catch (err) {
+    view3D = false; updateView3DLabel();
+    try { showToast("3D view isn't working here, switched back to the flat view."); } catch (e2) {}
+    return null;
+  }
+}
+
+// Buildings, trees, rocks, lamps and furniture stand upright on the tilted ground.
+const UP_TREES = new Set([70, 71, 73, 330, 331, 335, 338, 339, 614, 615, 618]);
+const UP_WALL_MAX = 5; // tallest standing wall, in tiles
+function drawTileUp(img, rot, x, y, w, h) {
+  if (!img) return;
+  if (!rot) { ctx.drawImage(img, x, y, w, h); return; }
+  ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot * Math.PI / 2); ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
+}
+function pushUprightPieces(list, P3, vw, vh, interior) {
+  const T = TILE_SIZE, rows = BASE_MAP.length, cols = BASE_MAP[0].length;
+  const wallish = (c, r) => {
+    if (interior || r < 0 || c < 0 || r >= rows || c >= cols) return false;
+    return upClass[OVERLAY_MAP[r][c]] === 2 || upWallBase[BASE_MAP[r][c]] === 1;
+  };
+  const feetY = state.player.y + 28;
+  const pg = P3.project(state.player.x, feetY);
+  const bx0 = pg.x - 0.55 * T * pg.s, bx1 = pg.x + 0.55 * T * pg.s, by0 = pg.y - 1.2 * T * pg.s, by1 = pg.y;
+  // Anything standing in front of the player that would hide them is drawn see-through.
+  const alphaFor = (groundY, x, y, w, h) => (groundY > feetY + 2 && x < bx1 && x + w > bx0 && y < by1 && y + h > by0) ? 0.38 : 1;
+  const rEnd = Math.min(rows - 1, P3.endRow + 1);
+  for (let r = Math.max(0, P3.startRow - UP_WALL_MAX - 1); r <= rEnd; r++) {
+    const orow = OVERLAY_MAP[r], brow = BASE_MAP[r];
+    for (let c = P3.startCol; c <= P3.endCol; c++) {
+      const o = orow[c];
+      if (wallish(c, r)) {
+        let i = 0;
+        while (i < UP_WALL_MAX && wallish(c, r + 1 + i)) i++;
+        if (i >= UP_WALL_MAX) continue;
+        const gY = (r + i + 1) * T;
+        const L = P3.project(c * T, gY), Rt = P3.project((c + 1) * T, gY);
+        const w = Rt.x - L.x, yb = L.y - i * w;
+        if (L.x > vw + 60 || L.x + w < -60 || yb < -60 || yb - w > vh + 60) continue;
+        const b = brow[c];
+        const isRoof = upClass[o] === 2;
+        list.push({
+          y: gY - 28,
+          up: () => {
+            const a = alphaFor(gY, L.x, yb - w, w, w);
+            if (a < 1) { ctx.save(); ctx.globalAlpha = a; }
+            if (!isRoof) drawTileUp(tileCanvases256[b] || tileCanvases256[0], BASE_ROT_MAP[r][c], L.x - 0.4, yb - w - 0.4, w + 0.8, w + 0.8);
+            if (o >= 0) drawTileUp(tileCanvases256[o], OVERLAY_ROT_MAP[r][c], L.x - 0.4, yb - w - 0.4, w + 0.8, w + 0.8);
+            if (a < 1) ctx.restore();
+          }
+        });
+      } else if (o >= 0 && upClass[o] === 1) {
+        const gY = (r + 0.95) * T;
+        const g = P3.project((c + 0.5) * T, gY);
+        const w = T * g.s * (UP_TREES.has(o) ? 1.35 : 1);
+        const x = g.x - w / 2, y = g.y - w;
+        if (x > vw + 60 || x + w < -60 || y > vh + 60 || g.y < -60) continue;
+        list.push({
+          y: gY - 28,
+          up: () => {
+            const a = alphaFor(gY, x, y, w, w);
+            if (a < 1) { ctx.save(); ctx.globalAlpha = a; }
+            ctx.drawImage(tileCanvases256[o], x, y, w, w);
+            if (a < 1) ctx.restore();
+          }
+        });
+      }
+    }
+  }
+}
 
 function renderOverworld() {
   const vw = window.innerWidth;
@@ -8625,22 +8803,30 @@ function renderOverworld() {
 
   const camX = vw / 2 - state.player.x * zoom;
   const camY = vh / 2 - state.player.y * zoom;
-  ctx.translate(camX, camY);
-  ctx.scale(zoom, zoom);
-
   const room = activeInteriorId ? INTERIORS[activeInteriorId] : null;
   const maxCols = room ? room.cols : MAP_COLS;
   const maxRows = room ? room.rows : MAP_ROWS;
+  ctx.restore();
+  const P3 = (view3D && !painterActive) ? prepare3D(zoom, vw, vh, maxCols, maxRows) : null;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "low";
+  if (!P3) {
+    ctx.translate(camX, camY);
+    ctx.scale(zoom, zoom);
+  }
 
-  const startCol = Math.max(0, Math.floor((state.player.x - (vw / 2) / zoom) / TILE_SIZE) - 1);
-  const endCol = Math.min(maxCols - 1, Math.ceil((state.player.x + (vw / 2) / zoom) / TILE_SIZE) + 1);
-  const startRow = Math.max(0, Math.floor((state.player.y - (vh / 2) / zoom) / TILE_SIZE) - 1);
-  const endRow = Math.min(maxRows - 1, Math.ceil((state.player.y + (vh / 2) / zoom) / TILE_SIZE) + 1);
+  const startCol = P3 ? P3.startCol : Math.max(0, Math.floor((state.player.x - (vw / 2) / zoom) / TILE_SIZE) - 1);
+  const endCol = P3 ? P3.endCol : Math.min(maxCols - 1, Math.ceil((state.player.x + (vw / 2) / zoom) / TILE_SIZE) + 1);
+  const startRow = P3 ? P3.startRow : Math.max(0, Math.floor((state.player.y - (vh / 2) / zoom) / TILE_SIZE) - 1);
+  const endRow = P3 ? P3.endRow : Math.min(maxRows - 1, Math.ceil((state.player.y + (vh / 2) / zoom) / TILE_SIZE) + 1);
 
   // Layers 1+2: ground and overlay props. Drawn into a cached offscreen canvas at on-screen
   // resolution and just blitted each frame (rebuilt only when the camera nears its edge, the
   // zoom changes, or a tile changes). The map painter keeps the old direct path so its grid shows.
-  if (!painterActive && perfCache && drawTerrainCached(zoom, startCol, endCol, startRow, endRow, camX, camY, maxCols, maxRows)) {
+  if (P3) {
+    // done: ground already drawn through the tilted camera
+  } else if (!painterActive && perfCache && drawTerrainCached(zoom, startCol, endCol, startRow, endRow, camX, camY, maxCols, maxRows)) {
     // done: terrain blitted from cache
   } else {
   // Layer 1: Base Map (256x256 tiles scaled smoothly to TILE_SIZE)
@@ -8708,6 +8894,7 @@ function renderOverworld() {
       questMark = "!";
     }
     drawables.push({
+      x: rt.px,
       y: rt.py,
       fn: () => drawCharacterSprite(
         pickSpriteId(npc.spriteId || npc.id),
@@ -8730,6 +8917,7 @@ function renderOverworld() {
       const alpha = Math.max(0, Math.min(1, f.life / FRIENDLY_FADE));
       const near = Math.hypot(state.player.x - f.px, state.player.y - f.py) <= TILE_SIZE * 4;
       drawables.push({
+        x: f.px,
         y: f.py,
         fn: () => {
           ctx.save();
@@ -8761,6 +8949,7 @@ function renderOverworld() {
       hueDeg = typeof getFollowerHueShift === "function" ? getFollowerHueShift(member) : (member.hue ?? 0);
     }
     drawables.push({
+      x: pos.x,
       y: pos.y,
       fn: () => {
         if (fainted) { ctx.save(); ctx.globalAlpha = 0.55; }
@@ -8771,7 +8960,28 @@ function renderOverworld() {
   });
 
   if (typeof mpDrawable === "function") { const mdr = mpDrawable(); if (mdr) drawables.push(mdr); }
-  drawables.sort((a, b) => a.y - b.y).forEach(d => d.fn());
+  if (P3) pushUprightPieces(drawables, P3, vw, vh, !!room);
+  drawables.sort((a, b) => a.y - b.y).forEach(d => {
+    if (!P3) { d.fn(); return; }
+    if (d.up) { d.up(); return; }
+    // Stand the character upright on the ground point under its feet, sized for its distance.
+    const g = P3.project(d.x, d.y + 28);
+    if (g.y < -240 || g.y > vh + 240 || g.x < -240 || g.x > vw + 240) return;
+    ctx.save();
+    ctx.translate(g.x - d.x * g.s, g.y - (d.y + 28) * g.s);
+    ctx.scale(g.s, g.s);
+    d.fn();
+    ctx.restore();
+  });
+
+  if (P3) {
+    // A little haze toward the far edge gives the view depth.
+    const hz = ctx.createLinearGradient(0, 0, 0, vh * 0.45);
+    hz.addColorStop(0, "rgba(16, 24, 44, 0.40)");
+    hz.addColorStop(1, "rgba(16, 24, 44, 0)");
+    ctx.fillStyle = hz;
+    ctx.fillRect(0, 0, vw, vh * 0.45);
+  }
 
   ctx.restore();
 }
@@ -12978,6 +13188,8 @@ window.addEventListener("keydown", (e) => {
       openQuestLogModal();
     } else if (e.code === "KeyJ") {
       openWardenJournal();
+    } else if (e.code === "KeyV") {
+      toggleView3D();
     } else if (e.code === "KeyT") {
       openWaystoneModal();
     } else if (e.code === "KeyG" && !PLAYER_MODE) {
@@ -13328,6 +13540,7 @@ function mpDrawable() {
   if (!MP.active || !r.seen || r.map !== mpMyMap()) return null;
   const key = MP.friendChar;
   return {
+    x: r.x,
     y: r.y,
     fn: () => drawCharacterSprite(key, r.x, r.y, r.dir, r.frame, (state.offsets && state.offsets[key]) || 0, key === "ping" ? "Ping" : "Mallow", "\u2022 Friend", 0)
   };
