@@ -300,7 +300,7 @@ body.touch-ui #zone-label{font-size:13.5px}
     <button class="menu-item" onclick="menuAction(openBackpackModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"/><rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 11h6M9 14.5h6"/></svg>Backpack<kbd>B</kbd></button>
     <button class="menu-item" onclick="menuAction(openQuestLogModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h9a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-1h4V6a2 2 0 0 1 2-2z"/><path d="M11 9h5M11 12.5h5"/></svg>Quests<kbd>Q</kbd></button>
     <button class="menu-item" onclick="menuAction(openFriendBook)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Friends</button>
-    <button class="menu-item" onclick="menuAction(openMultiplayerPanel)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 19c.4-3 2.4-4.6 5.5-4.6M21.5 19c-.4-3-2.4-4.6-5.5-4.6M9 19c.3-2.6 1.4-4 3-4s2.7 1.4 3 4"/></svg>Play with a Friend</button>
+    <button class="menu-item" onclick="menuAction(openMultiplayerPanel)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 19c.4-3 2.4-4.6 5.5-4.6M21.5 19c-.4-3-2.4-4.6-5.5-4.6M9 19c.3-2.6 1.4-4 3-4s2.7 1.4 3 4"/></svg>Play with Friends</button>
     <button class="menu-item" onclick="menuAction(toggleView3D)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span id="view3d-label">View: 3D (tap for flat)</span></button>
     <button class="menu-item" onclick="menuAction(openWardenJournal)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6 13q6 5 12 0"/></svg>Warden's Journal<kbd>J</kbd></button>
     <button class="menu-item" onclick="menuAction(openWaystoneModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Towns<kbd>T</kbd></button>
@@ -911,7 +911,7 @@ const NPCS_DATA = [
   { id: "gulliver", name: "Gulliver", species: "Hue & Encounter Guide", town: "Suncrest Shore", role: "Hue & Encounter Guide", title: "Hue & Encounter Guide", x: 48, y: 51, color: "#63b3ed", spriteId: "prism", service: "guide", dialogue: ["From Suncrest Shore you can follow the eastern boardwalk straight up toward Ashspire Crag!"], greeting: "From Suncrest Shore you can follow the eastern boardwalk straight up toward Ashspire Crag!" },
   { id: "npc_slot_20", name: "Dory", species: "Healer", town: "Suncrest Shore", role: "Healer & Rest Camp", title: "Healer & Rest Camp", x: 47, y: 49, color: "#fbd38d", spriteId: "npc_slot_20", service: "healer", dialogue: ["Salt air, a hot kettle and a clean cot. Nobody leaves my dock-house limping."], greeting: "Salt air, a hot kettle and a clean cot. Nobody leaves my dock-house limping." },
   { id: "npc_slot_37", name: "Pike", species: "Hunting Gear & Traps", town: "Suncrest Shore", role: "Hunting Gear & Traps", title: "Hunting Gear & Traps", x: 50, y: 50, color: "#90cdf4", spriteId: "npc_slot_37", shopCategory: "hunting", dialogue: ["Nets, snares and whetstones off the boardwalk. If it can swim, crawl, or float, I've got something to catch it with."], greeting: "Nets, snares and whetstones off the boardwalk. If it can swim, crawl, or float, I've got something to catch it with." },
-  { id: "tidebreaker_kracken", name: "Tidebreaker Kracken", species: "Boss", town: "Suncrest Shore", role: "Harbor Boss", title: "Boss", x: 56, y: 50, color: "#4fd1c5", spriteId: "tidebreaker_kracken", bossId: "tidebreaker_kracken", isBossNpc: true, dialogue: ["The tide takes what the lamps cannot hold. Come closer—it is colder under the pier."], greeting: "The tide takes what the lamps cannot hold. Come closer—it is colder under the pier." },
+  { id: "tidebreaker_kracken", name: "Tidebreaker Kraken", species: "Boss", town: "Suncrest Shore", role: "Harbor Boss", title: "Boss", x: 56, y: 50, color: "#4fd1c5", spriteId: "tidebreaker_kracken", bossId: "tidebreaker_kracken", isBossNpc: true, dialogue: ["The tide takes what the lamps cannot hold. Come closer—it is colder under the pier."], greeting: "The tide takes what the lamps cannot hold. Come closer—it is colder under the pier." },
 
   // --- Duskhollow ---
   { id: "vesper", name: "Vesper", species: "Demon-Warding Supplies", town: "Duskhollow", role: "Demon-Warding Supplies", title: "Demon-Warding Supplies", x: 65, y: 12, color: "#9f7aea", spriteId: "barnaby", shopCategory: "warding", dialogue: ["Duskhollow stands on the edge of the Blightfen tombs.", "Barnaby sent word you might come. Help banish 3 high-tier spirits in Blightfen!"], greeting: "Duskhollow stands on the edge of the Blightfen tombs." },
@@ -3080,7 +3080,7 @@ const QUESTS_DATA = [
   // ==========================================================================
   // TOWN BOSS CHAINS (investigate -> hunt), same flow as the crypt and the grove
   // ==========================================================================
-  // --- Suncrest Shore: Marina -> Tidebreaker Kracken ---
+  // --- Suncrest Shore: Marina -> Tidebreaker Kraken ---
   {
     id: "q_suncrest_tide_investigate",
     title: "What Pulls the Tide",
@@ -3109,7 +3109,7 @@ const QUESTS_DATA = [
     giverId: "marina",
     turnInId: "marina",
     prereq: "q_suncrest_tide_investigate",
-    desc: "Return to the end of the boardwalk, face the Tidebreaker Kracken, and defeat or bind it—then report back to Marina.",
+    desc: "Return to the end of the boardwalk, face the Tidebreaker Kraken, and defeat or bind it—then report back to Marina.",
     type: "defeat_quest_boss",
     required: 1,
     storyBeat: "Marina: “If it's the Tidebreaker, we can't leave it coiled under the pier. The harbor won't last the season.”",
@@ -3967,7 +3967,7 @@ const BOSS_ENCOUNTERS = {
     templateId: "boss_02",
     investigateQuestId: "q_suncrest_tide_investigate",
     huntQuestId: "q_suncrest_tide",
-    sightingLine: "You find the Tidebreaker Kracken coiled around the pier pilings, every harbor lamp near it gone dark. Head back to Marina in Suncrest Shore to report what you found.",
+    sightingLine: "You find the Tidebreaker Kraken coiled around the pier pilings, every harbor lamp near it gone dark. Head back to Marina in Suncrest Shore to report what you found.",
     notStartedHint: "Take on <b>Marina</b>'s task in Suncrest Shore and investigate the end of the boardwalk before facing the {name}.",
     reportHint: "Report your findings to <b>Marina</b> in Suncrest Shore before returning to fight the {name}.",
     cooldownHint: "The water settles and the harbor lamps flicker back on. The {name} will surface again in",
@@ -4200,7 +4200,7 @@ const MINI_BOSSES_DATA = [
 // (+10 levels) supplies most of the extra challenge. boss_04 keeps its hand-set stats.
 const QUEST_BOSSES_DATA = [
   { id: "boss_01", questId: "q_briar_spores", name: "Elder Mycelium", levelOffset: 10, hp: 37, atk: 14, def: 8, spd: 9, drop: "spore_crown_mycelium", bonusDrops: { ooze_core: 3 }, color: "#68d391", bonusGold: 95, bonusXp: 70 },
-  { id: "boss_02", questId: "q_suncrest_tide", name: "Tidebreaker Kracken", levelOffset: 10, hp: 37, atk: 14, def: 9, spd: 10, drop: "leviathan_scale_plate", bonusDrops: { shadow_fang: 3 }, color: "#4fd1c5", bonusGold: 115, bonusXp: 85 },
+  { id: "boss_02", questId: "q_suncrest_tide", name: "Tidebreaker Kraken", levelOffset: 10, hp: 37, atk: 14, def: 9, spd: 10, drop: "leviathan_scale_plate", bonusDrops: { shadow_fang: 3 }, color: "#4fd1c5", bonusGold: 115, bonusXp: 85 },
   { id: "boss_03", questId: "q_dusk_warding", name: "Vesper's Hexlord", levelOffset: 10, hp: 37, atk: 14, def: 9, spd: 11, drop: "hexlords_soul_gem", bonusDrops: { ectoplasm: 3 }, color: "#b794f4", bonusGold: 125, bonusXp: 90 },
   { id: "boss_04", questId: "q_dusk_sovereign_hunt", name: "Reliquary Sovereign", levelOffset: 10, hp: 50, atk: 15, def: 14, spd: 6, drop: "sovereigns_reliquary_core", bonusDrops: { bones: 3, ectoplasm: 2 }, color: "#9f7aea", bonusGold: 300, bonusXp: 200 },
   { id: "boss_05", questId: "q_ashspire_forge", name: "Caldera Ironclad", levelOffset: 10, hp: 37, atk: 14, def: 12, spd: 10, drop: "caldera_heartstone", bonusDrops: { cinder_ash: 3 }, color: "#f56565", bonusGold: 175, bonusXp: 125 },
@@ -8111,7 +8111,11 @@ function movePlayer(vx, vy, dt) {
 // Everyone who walks in the overworld line, in order. Slot 0 is the one the player steers.
 function getWalkLine() {
   let members = state.party.filter(m => m.isLead || (m.isPermanent && !m.isLead));
-  if (MP && MP.active) members = members.filter(m => !(m.isLead && m.id === MP.friendChar));
+  if (MP && MP.active) {
+    // Only the character I steer walks with me; the other heroes are being played by my friends.
+    const keepId = (state.party.find(m => m.uid === state.battleLeadUid) || {}).id;
+    members = members.filter(m => !((m.id === "ping" || m.id === "mallow") && m.isLead && m.id !== keepId));
+  }
   const alive = members.filter(m => m.hp > 0);
   const down = members.filter(m => m.hp <= 0);
   const marked = alive.find(m => m.uid === state.battleLeadUid);
@@ -8948,6 +8952,11 @@ function renderOverworld() {
       nameTag = member.name;
       hueDeg = typeof getFollowerHueShift === "function" ? getFollowerHueShift(member) : (member.hue ?? 0);
     }
+    if (slot === 0 && typeof MP !== "undefined" && MP.active) {
+      // In a multiplayer room I look like the character I picked.
+      const sk = mpSkinKey(MP.myChar);
+      spriteKey = sk; nameTag = MP.myNick || mpSkinLabel(MP.myChar); offset = (state.offsets && state.offsets[sk]) || 0; hueDeg = 0;
+    }
     drawables.push({
       x: pos.x,
       y: pos.y,
@@ -8959,7 +8968,7 @@ function renderOverworld() {
     });
   });
 
-  if (typeof mpDrawable === "function") { const mdr = mpDrawable(); if (mdr) drawables.push(mdr); }
+  if (typeof mpDrawables === "function") mpDrawables().forEach(d => drawables.push(d));
   if (P3) pushUprightPieces(drawables, P3, vw, vh, !!room);
   drawables.sort((a, b) => a.y - b.y).forEach(d => {
     if (!P3) { d.fn(); return; }
@@ -10451,7 +10460,7 @@ function openCabinChest() {
         <span style="white-space:nowrap;">
           <button style="padding:2px 7px; font-size:11px;" onclick="cabinChestMove('${kind}','${e.id}','${dir}',1)">${arrow} 1</button>
           <button style="padding:2px 7px; font-size:11px;" onclick="cabinChestMove('${kind}','${e.id}','${dir}','all')">${arrow} All</button>
-          ${(typeof MP !== "undefined" && MP && MP.active) ? `<button title="Give to your friend" style="padding:2px 7px; font-size:11px; border-color:#68d391;" onclick="mpGiftItem('${kind}','${e.id}','${dir === "in" ? "pack" : "chest"}',1)">🎁 1</button><button title="Give all to your friend" style="padding:2px 7px; font-size:11px; border-color:#68d391;" onclick="mpGiftItem('${kind}','${e.id}','${dir === "in" ? "pack" : "chest"}','all')">🎁 All</button>` : ""}
+          ${(typeof MP !== "undefined" && MP && MP.active) ? `<button title="Give to a friend" style="padding:2px 7px; font-size:11px; border-color:#68d391;" onclick="mpGiftItem('${kind}','${e.id}','${dir === "in" ? "pack" : "chest"}',1)">🎁 1</button><button title="Give all to a friend" style="padding:2px 7px; font-size:11px; border-color:#68d391;" onclick="mpGiftItem('${kind}','${e.id}','${dir === "in" ? "pack" : "chest"}','all')">🎁 All</button>` : ""}
         </span>
       </div>`).join("");
   };
@@ -10461,7 +10470,7 @@ function openCabinChest() {
       Keep drops and supplies at home. Cabin crafting uses the chest automatically.
       <button style="margin-left:8px; padding:3px 9px; font-size:12px;" onclick="cabinStashAllDrops()">Stash all drops</button>
     </p>
-    ${(typeof MP !== "undefined" && MP && MP.active) ? `<p style="font-size:12.5px; color:#68d391; margin:0 0 8px;">🎁 Connected to your friend: use the 🎁 buttons to give them items. Gifts go straight into their pack.</p>` : ""}
+    ${(typeof MP !== "undefined" && MP && MP.active) ? `<p style="font-size:12.5px; color:#68d391; margin:0 0 8px;">🎁 Connected: use the 🎁 buttons to give items. Gifts go straight into your friend's pack.${typeof mpGiftTargetHtml === "function" ? mpGiftTargetHtml() : ""}</p>` : ""}
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px;">
       <div>
         <strong style="color:var(--accent);">Your Pack</strong>
@@ -11845,7 +11854,7 @@ const WARDEN_MARKS = [
   {
     bossId: "boss_02", name: "Mark of the Drowned Tide", color: "#4fd1c5", town: "Suncrest",
     clue: [
-      "Inside the Kracken's scale-plate is a tide-log in Warden script, the same closed eye at the top of every page.",
+      "Inside the Kraken's scale-plate is a tide-log in Warden script, the same closed eye at the top of every page.",
       "It records a tide of cold iron and ash, one that rolled out of the south and up the whole coast in a single night. 'Not weather,' the last entry says. 'The backwash of something opened wrong.'",
       "Ping's northern coast is on the log's final line, ringed in red ink. That tide put out his father's lamps."
     ]
@@ -13327,19 +13336,87 @@ setInterval(() => {
  * the other types it in. Positions are shared so you see each other walking around, and you can
  * challenge each other to a turn-based duel (duels never change saves: no HP loss, no XP).
  */
-var MP_BUILD = "mp4";
+var MP_BUILD = "mp5";
 var MP_PREFIX = "pingmallow-odyssey-";
+var MP_MAX = 4;   // players in one room, counting the host
 var MP = {
-  active: false, role: null, myChar: "ping", friendChar: "mallow",
-  conn: null, peer: null, code: "", status: "", busy: false,
-  remote: { x: 0, y: 0, tx: 0, ty: 0, dir: 0, frame: 0, map: null, seen: false },
+  active: false, role: null, myId: 0, myChar: "ping", myNick: "",
+  conn: null, peer: null, peers: {}, roster: {}, remotes: {}, pair: null, giftTo: null, hosting: false,
+  code: "", status: "", busy: false,
   sendTimer: 0, duel: null, incoming: null, testChan: null
 };
+try { MP.myChar = localStorage.getItem("PM_mpSkin") || "ping"; MP.myNick = localStorage.getItem("PM_mpNick") || ""; } catch (e) {}
 
 function mpMyMap() { return (typeof activeInteriorId !== "undefined" && activeInteriorId) ? activeInteriorId : null; }
-function mpLeadSnapshot(charId) {
-  const m = state.party.find(p => p.isLead && p.id === charId) || state.party.find(p => p.isLead) || state.party[0];
-  return { id: charId, name: m.name, level: m.level || 1, maxHp: m.maxHp, atk: m.atk, def: m.def, spd: m.spd, skillName: m.skillName || "Power Strike" };
+
+// ---------- characters / skins ----------
+// Anyone with a walking sprite can be picked: heroes, townsfolk, friendlies, villagers, monsters and bosses.
+var mpSkinCache = null;
+function mpSkinLabelRaw(key) {
+  const base = key.replace(/_walk$/, "");
+  const mon = (typeof ALL_MONSTERS !== "undefined" ? ALL_MONSTERS : []).find(m => m.id === base);
+  if (mon) return mon.name;
+  if (typeof FINAL_BOSS_TEMPLATE !== "undefined" && base === FINAL_BOSS_TEMPLATE.id) return FINAL_BOSS_TEMPLATE.name;
+  if (key === "wick_cabin") return "Wick";
+  const v = /^villager_(.+)$/.exec(base);
+  if (v) return "Villager (" + v[1] + ")";
+  return base.replace(/^amb_/, "").split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+function mpSkinList() {
+  if (mpSkinCache) return mpSkinCache;
+  const bossNames = new Set(["tidebreaker_kracken", "reliquary_sovereign", "vespers_hexlord", "caldera_ironclad", "rimewake_wraith", "mirefen_broodmother", "gravebound_warlord", "hollow_warden", "frost_warden", "malakor", "vesper_gate"]);
+  const out = [{ key: "ping", label: "Ping", group: "Heroes" }, { key: "mallow", label: "Mallow", group: "Heroes" }];
+  const keys = Object.keys(processedSprites).filter(k => processedSprites[k] && processedSprites[k].isWalkSheet && k !== "ping" && k !== "mallow" && !/^npc_slot_/.test(k));
+  keys.forEach(k => {
+    const base = k.replace(/_walk$/, "");
+    let group = "Townsfolk";
+    if (/^mon_/.test(base)) group = "Monsters";
+    else if (/^(mini_|boss_)/.test(base) || bossNames.has(base) || base === "hollow_warden_battle") group = "Bosses";
+    else if (/^amb_/.test(base) || k === "wick_cabin") group = "Friendlies";
+    else if (/^villager_/.test(base)) group = "Villagers";
+    out.push({ key: k, label: mpSkinLabelRaw(k), group });
+  });
+  mpSkinCache = out;
+  return out;
+}
+function mpValidSkin(k) { return (typeof k === "string" && processedSprites[k] && processedSprites[k].isWalkSheet) ? k : "ping"; }
+function mpSkinKey(k) { return mpValidSkin(k); }
+function mpSkinLabel(k) { const e = mpSkinList().find(s => s.key === k); return e ? e.label : "Ping"; }
+function mpCleanNick(s) { return String(s || "").replace(/[<>&"'`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 10); }
+function mpNickOf(id) {
+  const r = MP.roster[id];
+  if (!r) return "Your friend";
+  return r.nick || mpSkinLabel(r.char);
+}
+function mpOthers() { return Object.keys(MP.roster).map(Number).filter(i => i !== MP.myId).sort((a, b) => a - b); }
+function mpSteerId() { return (MP.myChar === "ping" || MP.myChar === "mallow") ? MP.myChar : null; }
+function mpApplySteer() {
+  const sid = mpSteerId();
+  const mine = sid ? state.party.find(p => p.isLead && p.id === sid) : null;
+  if (mine && mine.hp > 0) state.battleLeadUid = mine.uid;
+  if (typeof resetFollowerPositions === "function") resetFollowerPositions(state.player.x, state.player.y, state.player.dir);
+  if (typeof updateHudParty === "function") { try { updateHudParty(); } catch (e) {} }
+}
+function mpLeadSnapshot() {
+  const m = state.party.find(p => p.uid === state.battleLeadUid && p.isLead) || state.party.find(p => p.isLead && p.id === MP.myChar) || state.party.find(p => p.isLead) || state.party[0];
+  return { id: mpSkinKey(MP.myChar), name: MP.myNick || mpSkinLabel(MP.myChar), level: m.level || 1, maxHp: m.maxHp, atk: m.atk, def: m.def, spd: m.spd, skillName: m.skillName || "Power Strike" };
+}
+function mpSetSkin(key) {
+  MP.myChar = mpValidSkin(key);
+  try { localStorage.setItem("PM_mpSkin", MP.myChar); } catch (e) {}
+  mpAnnounceMe();
+  if (MP.active) mpApplySteer();
+  mpRenderPanel();
+}
+function mpSetNick(v) {
+  MP.myNick = mpCleanNick(v);
+  try { localStorage.setItem("PM_mpNick", MP.myNick); } catch (e) {}
+  mpAnnounceMe();
+  mpRenderPanel();
+}
+function mpAnnounceMe() {
+  if (MP.role === "host") { MP.roster[0] = { id: 0, char: MP.myChar, nick: MP.myNick }; mpBroadcastRoster(); }
+  else if (MP.role === "guest" && MP.conn && MP.myId) { mpRawSend({ t: "skin", char: MP.myChar, nick: MP.myNick }); }
 }
 
 // ---------- transport ----------
@@ -13365,91 +13442,202 @@ function mpGenCode() {
   return c;
 }
 // Same-browser test transport (used by automated tests only: window.MP_TEST = true).
-function mpMakeTestConn(code, isHost, handlers) {
-  const id = Math.random().toString(36).slice(2);
-  const ch = new BroadcastChannel("mp-test-" + code);
-  const conn = {
-    send(o) { ch.postMessage({ from: id, o }); },
-    close() { try { ch.postMessage({ from: id, o: { t: "__close" } }); ch.close(); } catch (e) {} }
-  };
+function mpTestHost(code, handlers) {
+  const ch = new BroadcastChannel("mp-test-" + code), guests = {};
   ch.onmessage = (ev) => {
-    const d = ev.data; if (!d || d.from === id) return;
-    if (d.o.t === "__open") { if (isHost && !MP.conn) handlers.open(conn); return; }
+    const d = ev.data; if (!d || d.to !== "host") return;
+    if (d.o.t === "__open") {
+      const gid = d.from;
+      const conn = { send(o) { ch.postMessage({ from: "host", to: gid, o }); }, close() { try { ch.postMessage({ from: "host", to: gid, o: { t: "__close" } }); } catch (e) {} } };
+      guests[gid] = conn; handlers.open(conn); return;
+    }
+    const conn = guests[d.from]; if (!conn) return;
+    if (d.o.t === "__close") { delete guests[d.from]; handlers.close(conn); return; }
+    handlers.data(conn, d.o);
+  };
+  return { close() { Object.values(guests).forEach(c => c.close()); try { ch.close(); } catch (e) {} } };
+}
+function mpTestGuest(code, handlers) {
+  const id = "G" + Math.random().toString(36).slice(2), ch = new BroadcastChannel("mp-test-" + code);
+  const conn = { send(o) { ch.postMessage({ from: id, to: "host", o }); }, close() { try { ch.postMessage({ from: id, to: "host", o: { t: "__close" } }); } catch (e) {} } };
+  ch.onmessage = (ev) => {
+    const d = ev.data; if (!d || d.to !== id) return;
     if (d.o.t === "__close") { handlers.close(); return; }
     handlers.data(d.o);
   };
-  if (!isHost) { ch.postMessage({ from: id, o: { t: "__open" } }); handlers.open(conn); }
-  return conn;
+  ch.postMessage({ from: id, to: "host", o: { t: "__open" } });
+  handlers.open(conn);
+  return { close() { conn.close(); try { ch.close(); } catch (e) {} } };
 }
-function mpAttach(connLike) {
-  MP.conn = connLike;
+
+// Everything goes through the host: guests only talk to the host, and the host passes messages on.
+function mpRawSend(o) {
+  try {
+    if (MP.role === "guest") { if (MP.conn) MP.conn.send(o); return; }
+    if (MP.role !== "host") return;
+    if (o.to === undefined || o.to === "all") { Object.keys(MP.peers).forEach(id => { const p = MP.peers[id]; if (p.ready) p.conn.send({ ...o, from: 0 }); }); return; }
+    const p = MP.peers[o.to];
+    if (p && p.ready) p.conn.send({ ...o, from: 0 });
+    else if (MP.role === "host") mpOnData({ t: "peerGone", id: o.to, from: 0 });
+  } catch (e) {}
 }
-function mpOnOpen(conn) {
-  MP.conn = conn;
-  if (MP.role === "host") mpSend({ t: "hi", v: MP_BUILD, hostChar: MP.myChar });
+function mpSend(o) {                       // a message for the friend I'm currently dueling / trading with
+  if (MP.pair === null || MP.pair === undefined) return;
+  o.to = MP.pair; mpRawSend(o);
 }
-function mpSend(o) { try { if (MP.conn) MP.conn.send(o); } catch (e) {} }
+function mpReply(m, o) { o.to = m.from; mpRawSend(o); }
+
+function mpRosterList() { return Object.values(MP.roster).map(r => ({ id: r.id, char: r.char, nick: r.nick })); }
+function mpBroadcastRoster() {
+  MP.roster[0] = { id: 0, char: MP.myChar, nick: MP.myNick };
+  const list = mpRosterList();
+  Object.keys(MP.peers).forEach(id => { const p = MP.peers[id]; if (p.ready) { try { p.conn.send({ t: "roster", list, from: 0 }); } catch (e) {} } });
+  mpRoomChanged();
+}
+function mpApplyRoster(list) {
+  const next = {};
+  (Array.isArray(list) ? list : []).forEach(r => {
+    if (!r || typeof r.id !== "number") return;
+    next[r.id] = { id: r.id, char: mpValidSkin(r.char), nick: mpCleanNick(r.nick) };
+  });
+  Object.keys(MP.roster).map(Number).forEach(id => { if (!next[id] && id !== MP.myId) mpPeerGone(id, true); });
+  MP.roster = next;
+  mpRoomChanged();
+}
+function mpRoomChanged() {
+  const others = mpOthers().length > 0;
+  if (others && !MP.active) { mpStart(); return; }
+  if (!others && MP.active && MP.role === "host") {
+    MP.active = false; MP.status = "Everyone left. Your room is still open: friends can join with the code."; mpRenderPanel();
+    if (typeof updateHudParty === "function") { try { updateHudParty(); } catch (e) {} }
+    return;
+  }
+  mpRenderPanel();
+}
+function mpPeerGone(id, quiet) {
+  const nm = MP.roster[id] ? mpNickOf(id) : "A friend";
+  delete MP.remotes[id];
+  if (MP.pair === id) {
+    if (MP.duel && !MP.duel.over) mpDuelEnd(nm + " left, so the duel was cancelled.");
+    if (MP.trade && !MP.trade.done) { const T = MP.trade; if (T.commit && T.added) { T.msg = nm + " left during the trade. Check your party: you may have both monsters."; T.done = true; mpRenderTrade(); } else { MP.trade = null; mpRenderPanel(); } }
+    if (MP.incoming || MP.incomingTrade) { MP.incoming = null; MP.incomingTrade = false; const pr = document.getElementById("mp-prompt"); if (pr) pr.style.display = "none"; }
+    MP.pair = null;
+  }
+  MP.giftPending = (MP.giftPending || []).filter(g => g.to !== id);
+  if (!quiet) showToast(nm + " left.");
+}
 function mpResetNet(status) {
   try { if (MP.conn) MP.conn.close(); } catch (e) {}
+  try { Object.values(MP.peers).forEach(p => p.conn && p.conn.close()); } catch (e) {}
   try { if (MP.peer) MP.peer.destroy(); } catch (e) {}
   try { if (MP.testChan && MP.testChan.close) MP.testChan.close(); } catch (e) {}
-  MP.conn = null; MP.peer = null; MP.testChan = null; MP.code = ""; MP.role = null; MP.busy = false;
-  MP.active = false; MP.remote.seen = false; MP.giftPending = []; MP.incoming = null; MP.incomingTrade = false;
+  MP.conn = null; MP.peer = null; MP.testChan = null; MP.code = ""; MP.role = null; MP.busy = false; MP.hosting = false;
+  MP.peers = {}; MP.roster = {}; MP.remotes = {}; MP.pair = null; MP.myId = 0;
+  MP.active = false; MP.giftPending = []; MP.incoming = null; MP.incomingTrade = false;
   MP.status = status || "";
   const pr = document.getElementById("mp-prompt"); if (pr) pr.style.display = "none";
 }
-function mpOnClose() {
+function mpOnClose() {                      // guest: the host went away
   const was = MP.active;
-  if (MP.duel && !MP.duel.over) mpDuelEnd("Your friend disconnected, so the duel was cancelled.");
+  if (MP.duel && !MP.duel.over) mpDuelEnd("The room closed, so the duel was cancelled.");
   if (MP.trade && !MP.trade.done) { const T = MP.trade; if (T.commit && T.added) { T.msg = "Connection lost during the trade. Check your party: you may have both monsters."; T.done = true; mpRenderTrade(); } else { MP.trade = null; } }
-  const keepStatus = (!was && MP.status && !/^(Connected|Joining|Waiting|Starting)/.test(MP.status)) ? MP.status : (was ? "Friend disconnected. You can make or join a new room." : "Disconnected.");
+  const keepStatus = (!was && MP.status && !/^(Connected|Joining|Waiting|Starting)/.test(MP.status)) ? MP.status : (was ? "The room closed or you lost connection. You can make or join a new room." : "Disconnected.");
   mpResetNet(keepStatus);
-  if (was) showToast("Your friend disconnected.");
+  if (was) showToast("The room closed.");
   if (typeof updateHudParty === "function") { try { updateHudParty(); } catch (e) {} }
   mpRenderPanel();
 }
+
+// host side
+function mpHostOnOpen(conn) {
+  const used = new Set(Object.keys(MP.peers).map(Number));
+  let id = 0; for (let i = 1; i < MP_MAX; i++) if (!used.has(i)) { id = i; break; }
+  if (!id) { try { conn.send({ t: "full" }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 400); return; }
+  conn._pid = id; MP.peers[id] = { conn, ready: false };
+  try { conn.send({ t: "hi", v: MP_BUILD, id, from: 0 }); } catch (e) {}
+}
+function mpHostOnClose(conn) {
+  const id = conn._pid; if (!id || !MP.peers[id] || MP.peers[id].conn !== conn) return;
+  const wasReady = MP.peers[id].ready;
+  delete MP.peers[id]; delete MP.roster[id];
+  if (wasReady) { mpPeerGone(id); mpBroadcastRoster(); }
+}
+function mpHostOnData(conn, m) {
+  if (!m || !m.t) return;
+  const id = conn._pid; if (!id || !MP.peers[id]) return;
+  m.from = id;
+  if (m.t === "ready") {
+    if (m.v !== MP_BUILD) { try { conn.send({ t: "bad" }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 400); delete MP.peers[id]; return; }
+    MP.peers[id].ready = true;
+    MP.roster[id] = { id, char: mpValidSkin(m.char), nick: mpCleanNick(m.nick) };
+    showToast(mpNickOf(id) + " joined!");
+    mpBroadcastRoster();
+    return;
+  }
+  if (!MP.peers[id].ready) return;
+  if (m.t === "skin") { MP.roster[id] = { id, char: mpValidSkin(m.char), nick: mpCleanNick(m.nick) }; mpBroadcastRoster(); return; }
+  if (m.t === "pos") { mpStorePos(id, m); Object.keys(MP.peers).forEach(o => { if (Number(o) !== id && MP.peers[o].ready) { try { MP.peers[o].conn.send(m); } catch (e) {} } }); return; }
+  if (m.to !== undefined && m.to !== 0) {
+    const p = MP.peers[m.to];
+    if (p && p.ready) { try { p.conn.send(m); } catch (e) {} }
+    else { try { conn.send({ t: "peerGone", id: m.to, from: 0 }); } catch (e) {} }
+    return;
+  }
+  mpOnData(m);
+}
+// guest side: everything that comes from the host
+function mpGuestOnData(m) {
+  if (!m || !m.t) return;
+  if (m.t === "hi") {
+    if (m.v !== MP_BUILD) { MP.status = "Your games are different versions. Everyone needs the newest game."; mpRawSend({ t: "bad" }); mpDisconnect(); return; }
+    MP.myId = m.id;
+    mpRawSend({ t: "ready", v: MP_BUILD, char: MP.myChar, nick: MP.myNick });
+    return;
+  }
+  if (m.t === "full") { mpResetNet("That room is full (" + MP_MAX + " players)."); mpRenderPanel(); return; }
+  if (m.t === "bad") { mpResetNet("Your games are different versions. Everyone needs the newest game."); mpRenderPanel(); return; }
+  if (m.t === "roster") { mpApplyRoster(m.list); return; }
+  if (m.t === "pos") { mpStorePos(m.from, m); return; }
+  if (m.t === "peerGone") { mpPeerGone(m.id); return; }
+  mpOnData(m);
+}
+function mpStorePos(id, m) {
+  let r = MP.remotes[id];
+  if (!r) r = MP.remotes[id] = { x: 0, y: 0, tx: 0, ty: 0, dir: 0, frame: 0, map: null, seen: false };
+  r.tx = m.x; r.ty = m.y; r.dir = m.dir; r.frame = m.frame; r.map = m.map;
+  if (!r.seen) { r.x = m.x; r.y = m.y; r.seen = true; }
+}
+
+// everything else (duels, trades, gifts) arrives here, tagged with who sent it
 function mpOnData(m) {
   if (!m || !m.t) return;
+  if (m.t === "peerGone") { mpPeerGone(m.id); return; }
+  if (m.t === "duelReq" || m.t === "tradeReq") {
+    if (MP.duel || MP.trade || MP.incoming || MP.incomingTrade) { mpReply(m, { t: m.t === "duelReq" ? "duelDec" : "tradeDec", busy: true }); return; }
+    MP.pair = m.from;
+  } else if (!/^gift/.test(m.t) && m.from !== MP.pair) {
+    return;                                  // a stray message from someone I'm not dealing with
+  }
   if (/^trade/.test(m.t) && mpTradeOnMsg(m)) return;
   if (/^gift/.test(m.t) && mpGiftOnMsg(m)) return;
-  if (m.t === "hi") {                         // guest receives the host's hello
-    if (m.v !== MP_BUILD) { MP.status = "Your games are different versions. Both of you need the newest game."; mpSend({ t: "bad" }); mpDisconnect(); return; }
-    MP.friendChar = m.hostChar; MP.myChar = m.hostChar === "ping" ? "mallow" : "ping";
-    mpSend({ t: "ready", v: MP_BUILD });
-    mpStart();
-  } else if (m.t === "ready") {               // host: guest accepted
-    if (m.v !== MP_BUILD) { MP.status = "Your games are different versions."; mpDisconnect(); return; }
-    MP.friendChar = MP.myChar === "ping" ? "mallow" : "ping";
-    mpStart();
-  } else if (m.t === "bad") {
-    MP.status = "Your games are different versions. Both of you need the newest game."; mpDisconnect();
-  } else if (m.t === "pos") {
-    const r = MP.remote;
-    r.tx = m.x; r.ty = m.y; r.dir = m.dir; r.frame = m.frame; r.map = m.map;
-    if (!r.seen) { r.x = m.x; r.y = m.y; r.seen = true; }
-  } else if (m.t === "duelReq") {
-    if (MP.duel || MP.trade) { mpSend({ t: "duelDec", busy: true }); return; }
+  if (m.t === "duelReq") {
     MP.incoming = m; mpShowDuelPrompt();
   } else if (m.t === "duelAcc") {
     if (MP.duel && MP.duel.pending) mpDuelStart(m.snap);
   } else if (m.t === "duelDec") {
-    if (MP.duel && MP.duel.pending) { MP.duel = null; mpHideOverlay(); showToast(m.busy ? "Your friend is busy." : "Your friend declined the duel."); }
+    if (MP.duel && MP.duel.pending) { MP.duel = null; mpHideOverlay(); showToast(m.busy ? mpNickOf(m.from) + " is busy." : mpNickOf(m.from) + " declined the duel."); }
   } else if (m.t === "duelAct") {
     if (MP.duel && !MP.duel.over) { MP.duel.foeActs[m.round] = m.act; mpDuelTryResolve(); }
   } else if (m.t === "duelCancel") {
     const pr = document.getElementById("mp-prompt"); if (pr) pr.style.display = "none"; MP.incoming = null;
   } else if (m.t === "duelFF") {
-    if (MP.duel && !MP.duel.over) mpDuelEnd("Your friend forfeited. You win!");
+    if (MP.duel && !MP.duel.over) mpDuelEnd(mpNickOf(m.from) + " forfeited. You win!");
   }
 }
 function mpStart() {
   MP.active = true; MP.status = "Connected!";
-  // Steer the character you picked; the friend's character is shown as the other player instead.
-  const mine = state.party.find(p => p.isLead && p.id === MP.myChar);
-  if (mine && mine.hp > 0) state.battleLeadUid = mine.uid;
-  if (typeof resetFollowerPositions === "function") resetFollowerPositions(state.player.x, state.player.y, state.player.dir);
-  if (typeof updateHudParty === "function") updateHudParty();
-  showToast("Connected! You're " + (MP.myChar === "ping" ? "Ping" : "Mallow") + ".");
+  mpApplySteer();
+  showToast("Connected! You're " + (MP.myNick || mpSkinLabel(MP.myChar)) + ".");
   mpRenderPanel();
 }
 function mpDisconnect() {
@@ -13462,26 +13650,28 @@ function mpDisconnect() {
 }
 
 async function mpHostRoom(char) {
-  if (MP.busy) return;
-  MP.busy = true; MP.role = "host"; MP.myChar = char; MP.status = "Starting room…"; mpRenderPanel();
-  const handlers = { open: mpOnOpen, data: mpOnData, close: mpOnClose };
+  if (MP.busy || MP.role) return;
+  if (char) MP.myChar = mpValidSkin(char);
+  MP.busy = true; MP.role = "host"; MP.hosting = true; MP.myId = 0; MP.status = "Starting room…";
+  MP.roster = { 0: { id: 0, char: MP.myChar, nick: MP.myNick } };
+  mpRenderPanel();
   try {
     if (window.MP_TEST) {
-      MP.code = mpGenCode(); MP.testChan = mpMakeTestConn(MP.code, true, handlers);
-      MP.status = "Waiting for your friend…"; MP.busy = false; mpRenderPanel(); return;
+      MP.code = mpGenCode();
+      MP.testChan = mpTestHost(MP.code, { open: mpHostOnOpen, data: mpHostOnData, close: mpHostOnClose });
+      MP.status = "Waiting for your friends…"; MP.busy = false; mpRenderPanel(); return;
     }
     await mpLoadPeerJs();
     const tryOpen = (attempt) => {
       MP.code = mpGenCode();
       const peer = new Peer(MP_PREFIX + MP.code);
       MP.peer = peer;
-      peer.on("open", () => { MP.status = "Waiting for your friend…"; MP.busy = false; mpRenderPanel(); });
+      peer.on("open", () => { MP.status = "Waiting for your friends…"; MP.busy = false; mpRenderPanel(); });
       peer.on("connection", (c) => {
-        if (MP.conn) { c.close(); return; }
-        c.on("open", () => mpOnOpen(c));
-        c.on("data", mpOnData);
-        c.on("close", mpOnClose);
-        c.on("error", mpOnClose);
+        c.on("open", () => mpHostOnOpen(c));
+        c.on("data", (d) => mpHostOnData(c, d));
+        c.on("close", () => mpHostOnClose(c));
+        c.on("error", () => mpHostOnClose(c));
       });
       peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
       peer.on("error", (e) => {
@@ -13491,16 +13681,18 @@ async function mpHostRoom(char) {
       });
     };
     tryOpen(0);
-  } catch (e) { MP.status = e.message; MP.busy = false; mpRenderPanel(); }
+  } catch (e) { mpResetNet(e.message); mpRenderPanel(); }
 }
 async function mpJoinRoom(code) {
-  if (MP.busy) return;
+  if (MP.busy || MP.role) return;
   code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (code.length !== 4) { MP.status = "Room codes are 4 letters/numbers."; mpRenderPanel(); return; }
   MP.busy = true; MP.role = "guest"; MP.code = code; MP.status = "Joining…"; mpRenderPanel();
-  const handlers = { open: (c) => { MP.conn = c; }, data: mpOnData, close: mpOnClose };
   try {
-    if (window.MP_TEST) { MP.testChan = mpMakeTestConn(code, false, handlers); MP.status = "Waiting for host…"; MP.busy = false; mpRenderPanel(); return; }
+    if (window.MP_TEST) {
+      MP.testChan = mpTestGuest(code, { open: (c) => { MP.conn = c; }, data: mpGuestOnData, close: mpOnClose });
+      MP.status = "Waiting for host…"; MP.busy = false; mpRenderPanel(); return;
+    }
     await mpLoadPeerJs();
     const peer = new Peer();
     MP.peer = peer;
@@ -13508,7 +13700,7 @@ async function mpJoinRoom(code) {
     peer.on("open", () => {
       const c = peer.connect(MP_PREFIX + code, { reliable: true });
       c.on("open", () => { clearTimeout(timeout); MP.conn = c; MP.busy = false; MP.status = "Connected, getting ready…"; mpRenderPanel(); });
-      c.on("data", mpOnData);
+      c.on("data", mpGuestOnData);
       c.on("close", mpOnClose);
       c.on("error", mpOnClose);
     });
@@ -13517,7 +13709,7 @@ async function mpJoinRoom(code) {
       const msg = e && e.type === "peer-unavailable" ? "No room with that code. Check it with your friend." : "Couldn't connect (" + (e && e.type ? e.type : "error") + "). Try again.";
       mpResetNet(msg); mpRenderPanel();
     });
-  } catch (e) { MP.status = e.message; MP.busy = false; mpRenderPanel(); }
+  } catch (e) { mpResetNet(e.message); mpRenderPanel(); }
 }
 
 // ---------- per-frame ----------
@@ -13526,24 +13718,25 @@ function mpTick(dt) {
   MP.sendTimer -= dt;
   if (MP.sendTimer <= 0) {
     MP.sendTimer = 0.09;
-    mpSend({ t: "pos", x: Math.round(state.player.x), y: Math.round(state.player.y), dir: state.player.dir, frame: state.player.animFrame, map: mpMyMap() });
+    mpRawSend({ t: "pos", x: Math.round(state.player.x), y: Math.round(state.player.y), dir: state.player.dir, frame: state.player.animFrame, map: mpMyMap(), to: MP.role === "host" ? "all" : 0 });
   }
-  const r = MP.remote;
-  if (r.seen) {
-    const k = Math.min(1, dt * 14);
+  const k = Math.min(1, dt * 14);
+  Object.values(MP.remotes).forEach(r => {
+    if (!r.seen) return;
     r.x += (r.tx - r.x) * k; r.y += (r.ty - r.y) * k;
     if (Math.hypot(r.tx - r.x, r.ty - r.y) > TILE_SIZE * 6) { r.x = r.tx; r.y = r.ty; }
-  }
+  });
 }
-function mpDrawable() {
-  const r = MP.remote;
-  if (!MP.active || !r.seen || r.map !== mpMyMap()) return null;
-  const key = MP.friendChar;
-  return {
-    x: r.x,
-    y: r.y,
-    fn: () => drawCharacterSprite(key, r.x, r.y, r.dir, r.frame, (state.offsets && state.offsets[key]) || 0, key === "ping" ? "Ping" : "Mallow", "\u2022 Friend", 0)
-  };
+function mpDrawables() {
+  const out = [];
+  if (!MP.active) return out;
+  Object.keys(MP.remotes).forEach(id => {
+    const r = MP.remotes[id], info = MP.roster[id];
+    if (!r.seen || !info || r.map !== mpMyMap()) return;
+    const key = mpSkinKey(info.char), nm = mpNickOf(Number(id));
+    out.push({ x: r.x, y: r.y, fn: () => drawCharacterSprite(key, r.x, r.y, r.dir, r.frame, (state.offsets && state.offsets[key]) || 0, nm, "\u2022 Friend", 0) });
+  });
+  return out;
 }
 
 // ---------- UI ----------
@@ -13562,6 +13755,14 @@ function mpEnsureUi() {
   .mp-card button:disabled{opacity:.45;cursor:default}
   .mp-card button.sel{background:#c0993f;color:#1a1a1a;font-weight:700}
   .mp-card input{background:#0c1020;color:#fff;border:1px solid #4a5588;border-radius:8px;padding:9px 12px;font-size:20px;letter-spacing:6px;text-transform:uppercase;width:130px;text-align:center;font-family:monospace}
+  .mp-card select{background:#0c1020;color:#fff;border:1px solid #4a5588;border-radius:8px;padding:7px 8px;font-size:14px;max-width:210px;font-family:inherit}
+  .mp-card input.mp-nick{text-transform:none;letter-spacing:0;font-size:14px;width:150px;margin-top:6px;font-family:inherit;padding:7px 10px}
+  .mp-pick{display:flex;gap:12px;align-items:center;margin:10px 0;background:#0c1020;border:1px solid #38426f;border-radius:10px;padding:8px 10px}
+  .mp-pick img{height:64px;image-rendering:pixelated}
+  .mp-players{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  .mp-player{display:flex;gap:8px;align-items:center;background:#0c1020;border:1px solid #38426f;border-radius:10px;padding:6px 8px}
+  .mp-player img{height:44px;image-rendering:pixelated}
+  .mp-player button{padding:6px 9px;font-size:13px}
   .mp-code{font:700 34px monospace;letter-spacing:10px;color:#f1d48a;text-align:center;margin:8px 0}
   .mp-status{font-size:13px;color:#7fe0d4;min-height:18px}
   .mp-fighters{display:flex;gap:10px;margin:8px 0}
@@ -13588,52 +13789,84 @@ function openMultiplayerPanel() {
   document.getElementById("mp-overlay").classList.add("active");
   mpRenderPanel();
 }
+function mpSkinSelectHtml() {
+  const groups = {};
+  mpSkinList().forEach(s => (groups[s.group] = groups[s.group] || []).push(s));
+  let h = '<select id="mp-skin" onchange="mpSetSkin(this.value)">';
+  ["Heroes", "Townsfolk", "Friendlies", "Villagers", "Monsters", "Bosses"].forEach(g => {
+    if (!groups[g]) return;
+    h += `<optgroup label="${g}">` + groups[g].map(s => `<option value="${s.key}"${s.key === MP.myChar ? " selected" : ""}>${s.label}</option>`).join("") + "</optgroup>";
+  });
+  return h + "</select>";
+}
+function mpSkinImg(key) { try { return getSingleSpriteDataUrl(mpSkinKey(key)) || ""; } catch (e) { return ""; } }
+function mpSkinPicker() {
+  return `<div class="mp-pick"><img src="${mpSkinImg(MP.myChar)}" alt=""><div><div style="font-size:12px;color:#8e98bd;margin-bottom:3px">Your character</div>${mpSkinSelectHtml()}<br><input class="mp-nick" id="mp-nick" maxlength="10" placeholder="Name (optional)" value="${MP.myNick}" onchange="mpSetNick(this.value)"></div></div>`;
+}
 function mpRenderPanel() {
   if (!document.getElementById("mp-card")) return;
   if ((MP.duel && !MP.duel.pending) || (MP.trade && !MP.trade.pending)) return;   // duel/trade screens own the overlay
+  if ((MP.duel && MP.duel.pending) || (MP.trade && MP.trade.pending)) return;     // waiting-for-answer screens too
   const card = document.getElementById("mp-card");
-  const nm = (c) => c === "ping" ? "Ping" : "Mallow";
-  let h = '<h3>Play with a Friend</h3>';
+  let h = '<h3>Play with Friends</h3>';
   if (MP.active) {
-    h += `<p>Connected! You're <b>${nm(MP.myChar)}</b> and your friend is <b>${nm(MP.friendChar)}</b>. You each walk around on your own, and you can see each other on the map.</p>`;
-    h += '<div class="mp-row"><button onclick="mpChallenge()">⚔ Challenge to a duel</button><button onclick="mpTradeStart()">🔁 Trade monsters</button><button onclick="mpDisconnect()">Disconnect</button></div>';
-    h += '<p style="font-size:12px;color:#8e98bd">Duels are just for fun: nobody loses HP or XP. Quests, battles and items still run in your own save.</p>';
-    h += '<div class="mp-row"><button onclick="mpHideOverlay()">Back to the game</button></div>';
+    const ids = Object.keys(MP.roster).map(Number).sort((a, b) => a - b);
+    h += `<p>Room code <b style="letter-spacing:3px;color:#f1d48a">${MP.code}</b> · ${ids.length} of ${MP_MAX} players. Friends can still join with this code. You each walk around on your own and see each other on the map.</p>`;
+    h += '<div class="mp-players">';
+    ids.forEach(id => {
+      const r = MP.roster[id], me = id === MP.myId;
+      h += `<div class="mp-player"><img src="${mpSkinImg(r.char)}" alt=""><div style="flex:1"><b>${mpNickOf(id)}</b>${me ? ' <span style="color:#7fe0d4">(you)</span>' : ""}<div style="font-size:12px;color:#8e98bd">${mpSkinLabel(r.char)}</div></div>`;
+      if (!me) h += `<button onclick="mpChallenge(${id})">⚔ Duel</button><button onclick="mpTradeStart(${id})">🔁 Trade</button>`;
+      h += "</div>";
+    });
+    h += "</div>";
+    h += mpSkinPicker();
+    h += '<p style="font-size:12px;color:#8e98bd">Duels are just for fun: nobody loses HP or XP. Give items from the cabin chest. Quests, battles and items still run in your own save.</p>';
+    h += '<div class="mp-row"><button onclick="mpHideOverlay()">Back to the game</button><button onclick="mpDisconnect()">Leave room</button></div>';
   } else if (MP.busy || MP.code) {
     if (MP.role === "host") {
-      h += `<p>Tell your friend this room code:</p><div class="mp-code">${MP.code || "…"}</div>`;
-      h += `<p>You'll play as <b>${nm(MP.myChar)}</b>.</p>`;
+      h += `<p>Tell your friends this room code (up to ${MP_MAX} players can join):</p><div class="mp-code">${MP.code || "…"}</div>`;
     } else {
       h += `<p>Joining room <b>${MP.code}</b>…</p>`;
     }
+    h += mpSkinPicker();
     h += `<div class="mp-status">${MP.status || ""}</div>`;
     h += '<div class="mp-row"><button onclick="mpDisconnect()">Cancel</button><button onclick="mpHideOverlay()">Close</button></div>';
   } else {
-    h += '<p>Play together over the internet. One of you makes a room, the other types in its code. Both of you need the same version of the game.</p>';
-    h += '<p><b>Make a room</b> (pick who you want to be):</p>';
-    h += '<div class="mp-row"><button onclick="mpHostRoom(\'ping\')">I\'m Ping</button><button onclick="mpHostRoom(\'mallow\')">I\'m Mallow</button></div>';
-    h += '<p><b>Join a room</b> (your friend gives you the code):</p>';
+    h += `<p>Play together over the internet with up to ${MP_MAX} players. One of you makes a room, everyone else types in its code. All of you need the same version of the game.</p>`;
+    h += mpSkinPicker();
+    h += '<p><b>Make a room</b></p><div class="mp-row"><button onclick="mpHostRoom()">Make a room</button></div>';
+    h += '<p><b>Join a room</b> (the host gives you the code):</p>';
     h += '<div class="mp-row"><input id="mp-code-in" maxlength="4" placeholder="CODE" autocomplete="off" /><button onclick="mpJoinRoom(document.getElementById(\'mp-code-in\').value)">Join</button></div>';
     h += `<div class="mp-status">${MP.status || ""}</div>`;
     h += '<div class="mp-row"><button onclick="mpHideOverlay()">Close</button></div>';
   }
   card.innerHTML = h;
 }
+function mpGiftTargetHtml() {
+  const o = mpOthers();
+  if (o.length < 2) return "";
+  if (!o.includes(MP.giftTo)) MP.giftTo = o[0];
+  return `<span style="margin-left:6px">Give to: <select onchange="MP.giftTo=Number(this.value)" style="background:#0c1020;color:#fff;border:1px solid #4a5588;border-radius:6px;padding:2px 4px">${o.map(i => `<option value="${i}"${i === MP.giftTo ? " selected" : ""}>${mpNickOf(i)}</option>`).join("")}</select></span>`;
+}
 
 // ---------- duel ----------
-function mpChallenge() {
-  if (!MP.active || MP.duel || MP.trade) return;
+function mpChallenge(id) {
+  if (!MP.active || MP.duel || MP.trade || MP.incoming || MP.incomingTrade) return;
+  const target = (id !== undefined && id !== null && MP.roster[id]) ? Number(id) : mpOthers()[0];
+  if (target === undefined) return;
+  MP.pair = target;
   const seed = (Math.random() * 2 ** 31) >>> 0;
   MP.duel = { pending: true, seed, iAmA: true, mySnap: mpLeadSnapshot(MP.myChar) };
   mpSend({ t: "duelReq", seed, snap: MP.duel.mySnap });
   const card = document.getElementById("mp-card");
-  card.innerHTML = '<h3>⚔ Duel</h3><p>Waiting for your friend to answer…</p><div class="mp-row"><button onclick="mpCancelChallenge()">Cancel</button></div>';
+  card.innerHTML = '<h3>⚔ Duel</h3><p>Waiting for ${mpNickOf(target)} to answer…</p><div class="mp-row"><button onclick="mpCancelChallenge()">Cancel</button></div>';
 }
 function mpCancelChallenge() { if (MP.duel && MP.duel.pending) { MP.duel = null; mpSend({ t: "duelCancel" }); mpRenderPanel(); } }
 function mpShowDuelPrompt() {
   mpEnsureUi();
   const pr = document.getElementById("mp-prompt");
-  pr.innerHTML = `<div><b>${MP.friendChar === "ping" ? "Ping" : "Mallow"}</b> challenges you to a duel!</div><button onclick="mpAcceptDuel()">Accept</button><button onclick="mpDeclineDuel()">Decline</button>`;
+  pr.innerHTML = `<div><b>${mpNickOf(MP.pair)}</b> challenges you to a duel!</div><button onclick="mpAcceptDuel()">Accept</button><button onclick="mpDeclineDuel()">Decline</button>`;
   pr.style.display = "block";
   clearTimeout(MP.promptTimer);
   MP.promptTimer = setTimeout(() => { if (MP.incoming) mpDeclineDuel(); }, 20000);
@@ -13777,11 +14010,14 @@ function mpCleanMon(s) {
 }
 function mpBoundCount() { return state.party.filter(m => !m.isLead).length; }
 
-function mpTradeStart() {
-  if (!MP.active || MP.duel || MP.trade) return;
+function mpTradeStart(id) {
+  if (!MP.active || MP.duel || MP.trade || MP.incoming || MP.incomingTrade) return;
+  const target = (id !== undefined && id !== null && MP.roster[id]) ? Number(id) : mpOthers()[0];
+  if (target === undefined) return;
+  MP.pair = target;
   mpSend({ t: "tradeReq" });
   MP.trade = { pending: true };
-  document.getElementById("mp-card").innerHTML = '<h3>🔁 Trade monsters</h3><p>Waiting for your friend to answer…</p><div class="mp-row"><button onclick="mpTradeCancel()">Cancel</button></div>';
+  document.getElementById("mp-card").innerHTML = '<h3>🔁 Trade monsters</h3><p>Waiting for ${mpNickOf(target)} to answer…</p><div class="mp-row"><button onclick="mpTradeCancel()">Cancel</button></div>';
 }
 function mpTradeOpen() {
   MP.trade = { pending: false, mine: null, foe: null, myVer: 0, foeVer: 0, myOk: false, foeOk: false, added: false, foeGot: false, removed: false, done: false, msg: "" };
@@ -13792,7 +14028,7 @@ function mpTradeOpen() {
 function mpShowTradePrompt() {
   mpEnsureUi();
   const pr = document.getElementById("mp-prompt");
-  pr.innerHTML = `<div><b>${MP.friendChar === "ping" ? "Ping" : "Mallow"}</b> wants to trade monsters with you.</div><button onclick="mpTradeAccept()">Open trade</button><button onclick="mpTradeDecline()">No thanks</button>`;
+  pr.innerHTML = `<div><b>${mpNickOf(MP.pair)}</b> wants to trade monsters with you.</div><button onclick="mpTradeAccept()">Open trade</button><button onclick="mpTradeDecline()">No thanks</button>`;
   pr.style.display = "block";
   clearTimeout(MP.promptTimer);
   MP.promptTimer = setTimeout(() => { if (MP.incomingTrade) mpTradeDecline(); }, 20000);
@@ -13863,7 +14099,7 @@ function mpTradeFinalize() {
     const i = state.party.findIndex(x => x.uid === T.mine);
     if (i >= 0) {
       const [gone] = state.party.splice(i, 1);
-      if (state.battleLeadUid === gone.uid) state.battleLeadUid = (state.party.find(m => m.isLead && m.id === MP.myChar) || state.party[0]).uid;
+      if (state.battleLeadUid === gone.uid) state.battleLeadUid = (state.party.find(m => m.isLead && m.id === MP.myChar) || state.party.find(m => m.isLead) || state.party[0]).uid;
     } else {
       const si = stableEnsure().findIndex(x => x.uid === T.mine);
       if (si >= 0) stableEnsure().splice(si, 1);
@@ -13945,7 +14181,10 @@ function mpGiftReserved(kind, where, id) {
   return r;
 }
 function mpGiftItem(kind, id, where, amount) {
-  if (!MP.active) { showToast("Connect with your friend first (menu > Play with a Friend)."); return; }
+  if (!MP.active) { showToast("Connect with your friends first (menu > Play with Friends)."); return; }
+  const others = mpOthers();
+  const target = others.includes(MP.giftTo) ? MP.giftTo : others[0];
+  if (target === undefined) return;
   if (!mpGiftValid(kind, id)) return;
   const src = mpGiftSource(kind, where);
   const have = (Number(src[id]) || 0) - mpGiftReserved(kind, where, id);
@@ -13953,9 +14192,9 @@ function mpGiftItem(kind, id, where, amount) {
   if (n <= 0) return;
   const gid = "g" + Date.now() + Math.random().toString(36).slice(2, 5);
   MP.giftPending = MP.giftPending || [];
-  MP.giftPending.push({ gid, kind, id, where, n });
-  mpSend({ t: "giftSend", gid, kind, id, n });
-  showToast(`Sending ${n} × ${cabinItemName(kind, id)}…`);
+  MP.giftPending.push({ gid, kind, id, where, n, to: target });
+  mpRawSend({ t: "giftSend", to: target, gid, kind, id, n });
+  showToast(`Sending ${n} × ${cabinItemName(kind, id)} to ${mpNickOf(target)}…`);
   mpGiftRefresh();
 }
 function mpGiftRefresh() {
@@ -13963,13 +14202,13 @@ function mpGiftRefresh() {
   if (mm && mm.classList.contains("active") && document.getElementById("main-modal-title").textContent === "Storage Chest") openCabinChest();
 }
 function mpGiftOnMsg(m) {
-  const who = MP.friendChar === "ping" ? "Ping" : "Mallow";
+  const who = mpNickOf(m.from);
   if (m.t === "giftSend") {
     const n = Math.floor(Number(m.n));
     if (!mpGiftValid(m.kind, m.id) || !(n >= 1 && n <= 9999)) return true;
     const dest = m.kind === "drops" ? state.drops : state.inventory;
     dest[m.id] = (Number(dest[m.id]) || 0) + n;
-    mpSend({ t: "giftGot", gid: m.gid });
+    mpReply(m, { t: "giftGot", gid: m.gid });
     const nm = cabinItemName(m.kind, m.id);
     try { logEvent(`${who} sent you ${n} × ${nm}!`, "#68d391"); } catch (e) {}
     showToast(`${who} sent you ${n} × ${nm}!`);
