@@ -8113,8 +8113,15 @@ function getWalkLine() {
   let members = state.party.filter(m => m.isLead || (m.isPermanent && !m.isLead));
   if (MP && MP.active) {
     // Only the character I steer walks with me; the other heroes are being played by my friends.
-    const keepId = (state.party.find(m => m.uid === state.battleLeadUid) || {}).id;
-    members = members.filter(m => !((m.id === "ping" || m.id === "mallow") && m.isLead && m.id !== keepId));
+    // Keep the hero I steer. If the marked-first member is not a hero (a bound monster, Wick, a stale id),
+    // fall back to my chosen hero, then any living hero lead, so my own walker is never missing.
+    const isHero = m => m && m.isLead && (m.id === "ping" || m.id === "mallow");
+    const marked = state.party.find(m => m.uid === state.battleLeadUid);
+    const steer = (typeof mpSteerId === "function") ? mpSteerId() : null;
+    let keep = isHero(marked) ? marked
+      : (state.party.find(m => isHero(m) && m.id === steer && m.hp > 0) || state.party.find(m => isHero(m) && m.hp > 0) || state.party.find(isHero));
+    members = members.filter(m => !isHero(m) || m === keep);
+    if (keep && !members.includes(keep)) members.unshift(keep);
   }
   const alive = members.filter(m => m.hp > 0);
   const down = members.filter(m => m.hp <= 0);
@@ -13336,7 +13343,7 @@ setInterval(() => {
  * the other types it in. Positions are shared so you see each other walking around, and you can
  * challenge each other to a turn-based duel (duels never change saves: no HP loss, no XP).
  */
-var MP_BUILD = "mp5";
+var MP_BUILD = "mp7";
 var MP_PREFIX = "pingmallow-odyssey-";
 var MP_MAX = 4;   // players in one room, counting the host
 var MP = {
@@ -13388,6 +13395,7 @@ function mpNickOf(id) {
   if (!r) return "Your friend";
   return r.nick || mpSkinLabel(r.char);
 }
+function mpPal() { return (MP.pair !== undefined && MP.pair !== null && MP.roster[MP.pair]) ? mpNickOf(MP.pair) : "your friend"; }
 function mpOthers() { return Object.keys(MP.roster).map(Number).filter(i => i !== MP.myId).sort((a, b) => a - b); }
 function mpSteerId() { return (MP.myChar === "ping" || MP.myChar === "mallow") ? MP.myChar : null; }
 function mpApplySteer() {
@@ -13396,10 +13404,6 @@ function mpApplySteer() {
   if (mine && mine.hp > 0) state.battleLeadUid = mine.uid;
   if (typeof resetFollowerPositions === "function") resetFollowerPositions(state.player.x, state.player.y, state.player.dir);
   if (typeof updateHudParty === "function") { try { updateHudParty(); } catch (e) {} }
-}
-function mpLeadSnapshot() {
-  const m = state.party.find(p => p.uid === state.battleLeadUid && p.isLead) || state.party.find(p => p.isLead && p.id === MP.myChar) || state.party.find(p => p.isLead) || state.party[0];
-  return { id: mpSkinKey(MP.myChar), name: MP.myNick || mpSkinLabel(MP.myChar), level: m.level || 1, maxHp: m.maxHp, atk: m.atk, def: m.def, spd: m.spd, skillName: m.skillName || "Power Strike" };
 }
 function mpSetSkin(key) {
   MP.myChar = mpValidSkin(key);
@@ -13603,9 +13607,36 @@ function mpGuestOnData(m) {
 }
 function mpStorePos(id, m) {
   let r = MP.remotes[id];
-  if (!r) r = MP.remotes[id] = { x: 0, y: 0, tx: 0, ty: 0, dir: 0, frame: 0, map: null, seen: false };
+  if (!r) r = MP.remotes[id] = { x: 0, y: 0, tx: 0, ty: 0, dir: 0, frame: 0, map: null, seen: false, fol: [] };
   r.tx = m.x; r.ty = m.y; r.dir = m.dir; r.frame = m.frame; r.map = m.map;
   if (!r.seen) { r.x = m.x; r.y = m.y; r.seen = true; }
+  // their followers (sealed monsters, Wick) trailing behind them
+  const list = Array.isArray(m.f) ? m.f.slice(0, 6) : [];
+  const old = r.fol || [];
+  r.fol = list.map((a, i) => {
+    if (!Array.isArray(a) || typeof a[0] !== "string" || !processedSprites[a[0]]) return null;
+    const x = Number(a[2]), y = Number(a[3]); if (!isFinite(x) || !isFinite(y)) return null;
+    const o = old[i];
+    const same = o && o.key === a[0];
+    return { key: a[0], hue: Math.max(-360, Math.min(360, Number(a[1]) || 0)), tx: x, ty: y, x: same ? o.x : x, y: same ? o.y : y, dir: a[4] | 0, frame: a[5] | 0 };
+  }).filter(Boolean);
+}
+// my followers, packed small for the position message
+function mpPackFollowers() {
+  const out = [];
+  try {
+    getWalkLine().forEach((member, slot) => {
+      if (slot === 0 || out.length >= 6 || member.hp <= 0) return;
+      const pos = getWalkSlotPos(slot); if (!pos) return;
+      const key = (member.isLead && (member.id === "ping" || member.id === "mallow")) ? member.id
+        : (typeof getFollowerSpriteKey === "function" ? (getFollowerSpriteKey(member) || member.id) : member.id);
+      if (!key || !processedSprites[key]) return;
+      let hue = typeof getFollowerHueShift === "function" ? getFollowerHueShift(member) : (member.hue || 0);
+      if (typeof hue !== "number") hue = 0;
+      out.push([key, Math.round(hue), Math.round(pos.x), Math.round(pos.y), pos.dir | 0, pos.animFrame | 0]);
+    });
+  } catch (e) {}
+  return out;
 }
 
 // everything else (duels, trades, gifts) arrives here, tagged with who sent it
@@ -13623,11 +13654,11 @@ function mpOnData(m) {
   if (m.t === "duelReq") {
     MP.incoming = m; mpShowDuelPrompt();
   } else if (m.t === "duelAcc") {
-    if (MP.duel && MP.duel.pending) mpDuelStart(m.snap);
+    if (MP.duel && MP.duel.pending) mpDuelStart(m.team);
   } else if (m.t === "duelDec") {
     if (MP.duel && MP.duel.pending) { MP.duel = null; mpHideOverlay(); showToast(m.busy ? mpNickOf(m.from) + " is busy." : mpNickOf(m.from) + " declined the duel."); }
   } else if (m.t === "duelAct") {
-    if (MP.duel && !MP.duel.over) { MP.duel.foeActs[m.round] = m.act; mpDuelTryResolve(); }
+    if (MP.duel && !MP.duel.over && !MP.duel.pending && typeof m.act === "string" && m.act.length < 8 && Number.isInteger(m.round)) { MP.duel.foeActs[/^rp:/.test(m.act) ? "p" + m.round : m.round] = m.act; mpDuelTryResolve(); }
   } else if (m.t === "duelCancel") {
     const pr = document.getElementById("mp-prompt"); if (pr) pr.style.display = "none"; MP.incoming = null;
   } else if (m.t === "duelFF") {
@@ -13718,13 +13749,17 @@ function mpTick(dt) {
   MP.sendTimer -= dt;
   if (MP.sendTimer <= 0) {
     MP.sendTimer = 0.09;
-    mpRawSend({ t: "pos", x: Math.round(state.player.x), y: Math.round(state.player.y), dir: state.player.dir, frame: state.player.animFrame, map: mpMyMap(), to: MP.role === "host" ? "all" : 0 });
+    mpRawSend({ t: "pos", x: Math.round(state.player.x), y: Math.round(state.player.y), dir: state.player.dir, frame: state.player.animFrame, map: mpMyMap(), f: mpPackFollowers(), to: MP.role === "host" ? "all" : 0 });
   }
   const k = Math.min(1, dt * 14);
   Object.values(MP.remotes).forEach(r => {
     if (!r.seen) return;
     r.x += (r.tx - r.x) * k; r.y += (r.ty - r.y) * k;
     if (Math.hypot(r.tx - r.x, r.ty - r.y) > TILE_SIZE * 6) { r.x = r.tx; r.y = r.ty; }
+    (r.fol || []).forEach(f => {
+      f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k;
+      if (Math.hypot(f.tx - f.x, f.ty - f.y) > TILE_SIZE * 6) { f.x = f.tx; f.y = f.ty; }
+    });
   });
 }
 function mpDrawables() {
@@ -13735,6 +13770,7 @@ function mpDrawables() {
     if (!r.seen || !info || r.map !== mpMyMap()) return;
     const key = mpSkinKey(info.char), nm = mpNickOf(Number(id));
     out.push({ x: r.x, y: r.y, fn: () => drawCharacterSprite(key, r.x, r.y, r.dir, r.frame, (state.offsets && state.offsets[key]) || 0, nm, "\u2022 Friend", 0) });
+    (r.fol || []).forEach(f => out.push({ x: f.x, y: f.y, fn: () => drawCharacterSprite(f.key, f.x, f.y, f.dir, f.frame, (state.offsets && state.offsets[f.key]) || 0, "", "", f.hue) }));
   });
   return out;
 }
@@ -13850,23 +13886,48 @@ function mpGiftTargetHtml() {
   return `<span style="margin-left:6px">Give to: <select onchange="MP.giftTo=Number(this.value)" style="background:#0c1020;color:#fff;border:1px solid #4a5588;border-radius:6px;padding:2px 4px">${o.map(i => `<option value="${i}"${i === MP.giftTo ? " selected" : ""}>${mpNickOf(i)}</option>`).join("")}</select></span>`;
 }
 
-// ---------- duel ----------
+// ---------- duel (full teams, on the real battle screen) ----------
+function mpPartyBusy() { return (typeof battle !== "undefined" && battle) || document.getElementById("battle-overlay").classList.contains("active"); }
+function mpTeamSnapshot() {
+  const lm = state.party.find(p => p.uid === state.battleLeadUid && p.isLead) || state.party.find(p => p.isLead && p.id === MP.myChar) || state.party.find(p => p.isLead) || state.party[0];
+  const mk = (m, id, name, hue) => ({ id, name, level: m.level || 1, maxHp: m.maxHp, atk: m.atk, def: m.def, spd: m.spd, skillName: m.skillName || "Power Strike", hue: hue || 0 });
+  const team = [mk(lm, mpSkinKey(MP.myChar), MP.myNick || mpSkinLabel(MP.myChar), 0)];
+  // The other hero is a friend's character, so it does not fight for me; every other party member does.
+  state.party.forEach(p => {
+    if (p.uid === lm.uid || (p.isLead && (p.id === "ping" || p.id === "mallow"))) return;
+    if (team.length >= 8) return;
+    team.push(mk(p, p.id, p.name || "Ally", typeof p.hue === "number" ? p.hue : 0));
+  });
+  return team;
+}
+function mpCleanTeam(arr) {
+  if (!Array.isArray(arr)) return [];
+  const num = (v, lo, hi, d) => { v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d; };
+  const str = (v, n, d) => { const s = String(v == null ? "" : v).replace(/[<>&"'`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, n); return s || d; };
+  return arr.slice(0, 8).map(m => {
+    m = m || {};
+    const id = (typeof m.id === "string" && processedSprites[m.id]) ? m.id : "ping";
+    const maxHp = num(m.maxHp, 1, 9999, 40);
+    return { id, name: str(m.name, 14, "Fighter"), level: num(m.level, 1, 99, 1), maxHp, hp: maxHp, atk: num(m.atk, 0, 999, 10), def: num(m.def, 0, 999, 5), spd: num(m.spd, 0, 999, 10), skillName: str(m.skillName, 20, "Power Strike"), hue: num(m.hue, -360, 360, 0), cd: 0 };
+  });
+}
+function mpLeadSnapshot() { return mpTeamSnapshot()[0]; }
 function mpChallenge(id) {
-  if (!MP.active || MP.duel || MP.trade || MP.incoming || MP.incomingTrade) return;
+  if (!MP.active || MP.duel || MP.trade || MP.incoming || MP.incomingTrade || mpPartyBusy()) return;
   const target = (id !== undefined && id !== null && MP.roster[id]) ? Number(id) : mpOthers()[0];
   if (target === undefined) return;
   MP.pair = target;
   const seed = (Math.random() * 2 ** 31) >>> 0;
-  MP.duel = { pending: true, seed, iAmA: true, mySnap: mpLeadSnapshot(MP.myChar) };
-  mpSend({ t: "duelReq", seed, snap: MP.duel.mySnap });
+  MP.duel = { pending: true, seed, iAmA: true, myTeam: mpTeamSnapshot() };
+  mpSend({ t: "duelReq", seed, team: MP.duel.myTeam });
   const card = document.getElementById("mp-card");
-  card.innerHTML = '<h3>⚔ Duel</h3><p>Waiting for ${mpNickOf(target)} to answer…</p><div class="mp-row"><button onclick="mpCancelChallenge()">Cancel</button></div>';
+  card.innerHTML = `<h3>\u2694 Duel</h3><p>Waiting for ${mpNickOf(target)} to answer\u2026</p><div class="mp-row"><button onclick="mpCancelChallenge()">Cancel</button></div>`;
 }
 function mpCancelChallenge() { if (MP.duel && MP.duel.pending) { MP.duel = null; mpSend({ t: "duelCancel" }); mpRenderPanel(); } }
 function mpShowDuelPrompt() {
   mpEnsureUi();
   const pr = document.getElementById("mp-prompt");
-  pr.innerHTML = `<div><b>${mpNickOf(MP.pair)}</b> challenges you to a duel!</div><button onclick="mpAcceptDuel()">Accept</button><button onclick="mpDeclineDuel()">Decline</button>`;
+  pr.innerHTML = `<div><b>${mpNickOf(MP.pair)}</b> challenges you to a team duel!</div><button onclick="mpAcceptDuel()">Accept</button><button onclick="mpDeclineDuel()">Decline</button>`;
   pr.style.display = "block";
   clearTimeout(MP.promptTimer);
   MP.promptTimer = setTimeout(() => { if (MP.incoming) mpDeclineDuel(); }, 20000);
@@ -13875,106 +13936,182 @@ function mpDeclineDuel() { document.getElementById("mp-prompt").style.display = 
 function mpAcceptDuel() {
   const inc = MP.incoming; if (!inc) return;
   document.getElementById("mp-prompt").style.display = "none"; MP.incoming = null;
-  if (MP.duel) { mpSend({ t: "duelDec", busy: true }); return; }
-  const mySnap = mpLeadSnapshot(MP.myChar);
-  MP.duel = { pending: true, seed: inc.seed, iAmA: false, mySnap };
-  mpSend({ t: "duelAcc", snap: mySnap });
-  // challenger is side A, so for us the foe snapshot is theirs
-  mpDuelStart(inc.snap);
+  if (MP.duel || mpPartyBusy()) { mpSend({ t: "duelDec", busy: true }); return; }
+  const myTeam = mpTeamSnapshot();
+  MP.duel = { pending: true, seed: inc.seed, iAmA: false, myTeam };
+  mpSend({ t: "duelAcc", team: myTeam });
+  mpDuelStart(inc.team);                  // the challenger is side A, so the foe team is theirs
 }
 function mpRng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function mpDuelStart(foeSnap) {
+function mpDuelStart(foeTeam) {
   const d = MP.duel;
-  d.pending = false; d.over = false; d.round = 0; d.log = []; d.myActs = {}; d.foeActs = {}; d.resolved = -1;
-  const mk = (s) => ({ ...s, hp: s.maxHp, cd: 0 });
-  const mine = mk(d.mySnap), foe = mk(foeSnap);
-  d.A = d.iAmA ? mine : foe; d.B = d.iAmA ? foe : mine; d.me = mine; d.foe = foe;
-  d.sentThisRound = false;
+  const mine = mpCleanTeam(d.myTeam), foe = mpCleanTeam(foeTeam);
+  if (!mine.length || !foe.length) { MP.duel = null; mpHideOverlay(); showToast("The duel could not start."); return; }
+  d.pending = false; d.over = false; d.round = 0; d.phase = "act"; d.need = { A: false, B: false };
+  d.log = []; d.logShown = 0; d.myActs = {}; d.foeActs = {}; d.menu = null;
+  d.me = d.iAmA ? "A" : "B"; d.fo = d.iAmA ? "B" : "A";
+  d.sides = { A: { team: d.iAmA ? mine : foe, active: 0 }, B: { team: d.iAmA ? foe : mine, active: 0 } };
+  d.owner = {}; d.owner[d.me] = MP.myNick || mpSkinLabel(MP.myChar); d.owner[d.fo] = mpNickOf(MP.pair);
   document.getElementById("mp-prompt").style.display = "none";
-  mpEnsureUi(); document.getElementById("mp-overlay").classList.add("active");
-  d.log.push("The duel begins! Pick your move each round; both of you choose, then it plays out.");
+  try { closeMainModalSafe(); } catch (e) {}
+  mpHideOverlay();
+  const lg = document.getElementById("battle-log"); if (lg) lg.innerHTML = "";
+  document.getElementById("battle-overlay").classList.add("active");
+  d.log.push(`Team duel! ${d.owner[d.me]} (${mine.length}) vs ${d.owner[d.fo]} (${foe.length}).`);
+  d.log.push("Each round you both choose, then it plays out. Last team standing wins. Nothing is lost.");
   mpRenderDuel();
+}
+function mpDuelAct(side) { const s = MP.duel.sides[side]; return s.team[s.active]; }
+function mpDuelAlive(side) { return MP.duel.sides[side].team.map((m, i) => m.hp > 0 ? i : -1).filter(i => i >= 0); }
+function mpDuelCheckAct(side, act) {                    // both clients apply the same sanitising, so they stay in step
+  const d = MP.duel, s = d.sides[side], cur = s.team[s.active];
+  if (act === "atk") return "atk";
+  if (act === "skill") return cur.cd > 0 ? "atk" : "skill";
+  const m = /^sw:(\d+)$/.exec(String(act || ""));
+  if (m) { const i = +m[1]; return (s.team[i] && s.team[i].hp > 0 && i !== s.active) ? "sw:" + i : "atk"; }
+  return "atk";
 }
 function mpPickAct(act) {
-  const d = MP.duel; if (!d || d.over || d.myActs[d.round] !== undefined) return;
-  if (act === "skill" && d.me.cd > 0) return;
-  d.myActs[d.round] = act;
-  mpSend({ t: "duelAct", round: d.round, act });
-  mpRenderDuel();
+  const d = MP.duel; if (!d || d.over || d.pending) return;
+  const r = d.round;
+  if (d.phase === "act") {
+    if (d.myActs[r] !== undefined) return;
+    act = mpDuelCheckAct(d.me, act);
+    d.myActs[r] = act; d.menu = null;
+    mpSend({ t: "duelAct", round: r, act });
+  } else if (d.phase === "replace") {
+    const m = /^rp:(\d+)$/.exec(String(act || ""));
+    if (!d.need[d.me] || d.myActs["p" + r] !== undefined || !m) return;
+    const i = +m[1], t = d.sides[d.me].team[i]; if (!t || t.hp <= 0) return;
+    d.myActs["p" + r] = "rp:" + i;
+    mpSend({ t: "duelAct", round: r, act: "rp:" + i });
+  } else return;
   mpDuelTryResolve();
 }
+function mpDuelSendOut(side, idx) {
+  const d = MP.duel, s = d.sides[side];
+  s.active = idx;
+  d.log.push(`${d.owner[side]} sends out ${s.team[idx].name}!`);
+}
 function mpDuelTryResolve() {
-  const d = MP.duel; if (!d || d.over) return;
+  const d = MP.duel; if (!d || d.over || d.pending) return;
   const r = d.round;
-  if (d.myActs[r] === undefined || d.foeActs[r] === undefined) { mpRenderDuel(); return; }
-  const actA = d.iAmA ? d.myActs[r] : d.foeActs[r];
-  const actB = d.iAmA ? d.foeActs[r] : d.myActs[r];
-  const rng = mpRng(d.seed + r * 7919);
-  const A = d.A, B = d.B, lines = [];
-  const gA = actA === "guard", gB = actB === "guard";
-  const useAct = (who, act) => (act === "skill" && who.cd > 0) ? "atk" : act;
-  const aAct = useAct(A, actA), bAct = useAct(B, actB);
-  const hit = (att, def, act, defGuard) => {
-    const mult = act === "skill" ? 1.7 : 1.0;
-    let base = Math.max(att.atk * mult * 0.25, att.atk * mult - def.def * 0.55);
-    let v = base * (0.88 + rng() * 0.24);
-    const crit = rng() < 0.08; if (crit) v *= 1.5;
-    if (defGuard) v *= 0.4;
-    return { dmg: Math.max(1, Math.round(v)), crit };
-  };
-  const first = (A.spd > B.spd || (A.spd === B.spd && rng() < 0.5)) ? "A" : "B";
-  const doAct = (side) => {
-    const att = side === "A" ? A : B, def = side === "A" ? B : A;
-    const act = side === "A" ? aAct : bAct, defG = side === "A" ? gB : gA;
-    if (att.hp <= 0) return;
-    if (act === "guard") { lines.push(`${att.name} braces for impact.`); return; }
-    const r2 = hit(att, def, act, defG);
-    def.hp = Math.max(0, def.hp - r2.dmg);
-    if (act === "skill") att.cd = 3;
-    lines.push(`${att.name} ${act === "skill" ? "uses " + att.skillName : "attacks"} for ${r2.dmg}${r2.crit ? " (critical!)" : ""}${defG ? " (blocked most of it)" : ""}.`);
-    d.lastHit = def === d.me ? "me" : "foe";
-  };
-  doAct(first); doAct(first === "A" ? "B" : "A");
-  [A, B].forEach(p => { if (p.hp > 0 && ((p === A && gA) || (p === B && gB))) { const heal = Math.round(p.maxHp * 0.06); p.hp = Math.min(p.maxHp, p.hp + heal); lines.push(`${p.name} recovers ${heal} HP.`); } if (p.cd > 0 && !(p === A ? aAct === "skill" : bAct === "skill")) p.cd--; });
-  d.log.push(...lines);
-  d.round++;
-  if (A.hp <= 0 || B.hp <= 0) {
-    const iWon = d.me.hp > 0;
-    mpDuelEnd(iWon ? `You won the duel as ${d.me.name}!` : `${d.foe.name} won the duel!`);
-    return;
+  if (d.phase === "act") {
+    if (d.myActs[r] === undefined || d.foeActs[r] === undefined) { mpRenderDuel(); return; }
+    const acts = {}; acts[d.me] = d.myActs[r]; acts[d.fo] = d.foeActs[r];
+    acts.A = mpDuelCheckAct("A", acts.A); acts.B = mpDuelCheckAct("B", acts.B);
+    const rng = mpRng(d.seed + r * 7919);
+    const used = { A: false, B: false };
+    ["A", "B"].forEach(sd => { const m = /^sw:(\d+)$/.exec(acts[sd]); if (m) mpDuelSendOut(sd, +m[1]); });
+    const attackers = ["A", "B"].filter(sd => acts[sd] === "atk" || acts[sd] === "skill");
+    attackers.sort((x, y) => { const sx = mpDuelAct(x).spd, sy = mpDuelAct(y).spd; return sx !== sy ? sy - sx : (rng() < 0.5 ? -1 : 1); });
+    attackers.forEach(sd => {
+      const att = mpDuelAct(sd), other = sd === "A" ? "B" : "A", def = mpDuelAct(other);
+      if (att.hp <= 0 || def.hp <= 0) return;
+      const skill = acts[sd] === "skill";
+      const raw = att.atk * (skill ? 1.45 : 1.0);
+      const reduction = def.def / (def.def + 50);
+      const dmg = Math.max(1, Math.round(raw * (1 - reduction * 0.75) + (rng() * 4 - 2)));
+      def.hp = Math.max(0, def.hp - dmg);
+      if (skill) { att.cd = 2; used[sd] = true; }
+      d.log.push(`${att.name} uses ${skill ? att.skillName : "Attack"} for ${dmg} damage!`);
+      d.lastHit = other === d.me ? "me" : "foe";
+      if (def.hp <= 0) d.log.push(`${def.name} fainted!`);
+    });
+    ["A", "B"].forEach(sd => { const a = mpDuelAct(sd); if (!used[sd] && a.cd > 0) a.cd--; });
+    // a side with nobody left standing loses
+    const lost = ["A", "B"].filter(sd => !mpDuelAlive(sd).length);
+    if (lost.length) {
+      const winner = lost[0] === "A" ? "B" : "A";
+      mpDuelEnd(winner === d.me ? `You won the duel! ${d.owner[d.fo]}'s team is out of fighters.` : `${d.owner[d.fo]} won the duel! Your team is out of fighters.`);
+      return;
+    }
+    d.need = { A: mpDuelAct("A").hp <= 0, B: mpDuelAct("B").hp <= 0 };
+    d.phase = "replace";
+  }
+  if (d.phase === "replace") {
+    ["A", "B"].forEach(sd => {
+      if (!d.need[sd]) return;
+      const alive = mpDuelAlive(sd);
+      if (alive.length === 1) { mpDuelSendOut(sd, alive[0]); d.need[sd] = false; return; }
+      const pick = (sd === d.me ? d.myActs : d.foeActs)["p" + r];
+      if (pick !== undefined) {
+        const m = /^rp:(\d+)$/.exec(String(pick)); let i = m ? +m[1] : alive[0];
+        if (!alive.includes(i)) i = alive[0];
+        mpDuelSendOut(sd, i); d.need[sd] = false;
+      }
+    });
+    if (!d.need.A && !d.need.B) { d.round++; d.phase = "act"; d.menu = null; }
   }
   mpRenderDuel();
   d.lastHit = null;
 }
 function mpDuelEnd(msg) {
   const d = MP.duel; if (!d) return;
-  d.over = true; d.endMsg = msg;
+  if (d.pending) { MP.duel = null; mpHideOverlay(); showToast(msg); return; }
+  d.over = true; d.endMsg = msg; d.menu = null;
   if (d.log) d.log.push(msg);
   mpRenderDuel();
 }
 function mpDuelClose() {
   MP.duel = null;
-  if (MP.active) mpRenderPanel(); else mpHideOverlay();
+  document.getElementById("battle-overlay").classList.remove("active");
+  const lg = document.getElementById("battle-log"); if (lg) lg.innerHTML = "";
+  mpHideOverlay();
 }
-function mpForfeit() { const d = MP.duel; if (!d || d.over) return; mpSend({ t: "duelFF" }); mpDuelEnd("You forfeited."); }
+function mpForfeit() { const d = MP.duel; if (!d || d.over) return; mpSend({ t: "duelFF" }); mpDuelEnd("You forfeited the duel."); }
+function mpDuelMenu(which) { const d = MP.duel; if (!d || d.over) return; d.menu = which || null; mpRenderDuel(); }
 function mpRenderDuel() {
-  const d = MP.duel; const card = document.getElementById("mp-card");
-  if (!d || !card || d.pending) return;
-  const me = d.me, foe = d.foe;
-  const img = (s) => { try { return getSingleSpriteDataUrl(s.id) || ""; } catch (e) { return ""; } };
-  const f = (s, who) => `<div class="mp-fighter ${d.lastHit === who ? "dmg" : ""}"><img src="${img(s)}" alt=""><div><b>${s.name}</b> Lv.${s.level}</div><div style="font-size:12px;color:#aab">${s.hp} / ${s.maxHp} HP</div><div class="mp-bar"><div style="width:${Math.max(0, s.hp / s.maxHp * 100)}%"></div></div></div>`;
-  const chose = d.myActs[d.round] !== undefined;
-  let h = `<h3>⚔ Duel — Round ${d.round + 1}</h3><div class="mp-fighters">${f(me, "me")}${f(foe, "foe")}</div>`;
-  h += `<div class="mp-log" id="mp-log">${d.log.slice(-40).map(l => `<div>${l}</div>`).join("")}</div>`;
-  if (d.over) {
-    h += `<p style="text-align:center;font-weight:700;color:#f1d48a">${d.endMsg}</p><div class="mp-row"><button onclick="mpDuelClose()">Done</button></div>`;
-  } else {
-    h += `<p style="min-height:20px">${chose ? "Waiting for your friend to choose…" : "Choose your move:"}</p>`;
-    h += `<div class="mp-row"><button ${chose ? "disabled" : ""} onclick="mpPickAct('atk')">Attack</button><button ${chose || me.cd > 0 ? "disabled" : ""} onclick="mpPickAct('skill')">${me.skillName}${me.cd > 0 ? " (" + me.cd + ")" : ""}</button><button ${chose ? "disabled" : ""} onclick="mpPickAct('guard')">Guard</button><button onclick="mpForfeit()">Forfeit</button></div>`;
+  const d = MP.duel; if (!d || d.pending || !d.sides) return;
+  const me = mpDuelAct(d.me), foe = mpDuelAct(d.fo);
+  const $ = (id) => document.getElementById(id);
+  const sprite = (m) => { try { return getBattleAllySprite(m) || ""; } catch (e) { return ""; } };
+  const setSide = (pre, m, extra, owner) => {
+    $(`battle-${pre}-img`).src = sprite(m);
+    $(`battle-${pre}-name`).textContent = m.name;
+    const b = $(`battle-${pre}-badge`); b.textContent = `Lv.${m.level}`; b.className = "badge";
+    const pct = Math.max(0, Math.round(m.hp / m.maxHp * 100));
+    const bar = $(`battle-${pre}-hp-bar`); bar.style.width = pct + "%"; bar.style.background = pct > 45 ? "#68d391" : pct > 20 ? "#f6ad55" : "#fc8181";
+    $(`battle-${pre}-hp-text`).textContent = `HP ${m.hp}/${m.maxHp}`;
+    $(pre === "enemy" ? "battle-enemy-status-tag" : "battle-player-role").textContent = extra;
+  };
+  const left = (sd) => `${d.owner[sd]}: ${mpDuelAlive(sd).length}/${d.sides[sd].team.length} left`;
+  setSide("enemy", foe, left(d.fo));
+  setSide("player", me, left(d.me) + (me.cd > 0 ? ` \u00b7 skill ${me.cd}` : ""));
+  const lg = $("battle-log");
+  while (d.logShown < d.log.length) { appendBattleLog(d.log[d.logShown++]); }
+  if (d.lastHit) {
+    const el = $(d.lastHit === "me" ? "battle-player-img" : "battle-enemy-img");
+    el.style.filter = "brightness(2.2) saturate(0.4)"; setTimeout(() => { el.style.filter = ""; }, 180);
   }
-  card.innerHTML = h;
-  const lg = document.getElementById("mp-log"); if (lg) lg.scrollTop = lg.scrollHeight;
+  const btns = $("battle-buttons");
+  const pickList = (fn, back) => mpDuelAlive(d.me).filter(i => back === "sw" ? i !== d.sides[d.me].active : true).map(i => {
+    const m = d.sides[d.me].team[i];
+    return `<button class="primary" onclick="${fn}(${i})">${m.name} Lv.${m.level} \u00b7 ${m.hp}/${m.maxHp}</button>`;
+  }).join("");
+  if (d.over) {
+    btns.innerHTML = `<button class="gold" onclick="mpDuelClose()">Done</button>`;
+  } else if (d.phase === "replace") {
+    if (d.need[d.me] && d.myActs["p" + d.round] === undefined) {
+      btns.innerHTML = pickList("mpPickRp", "rp");
+    } else {
+      btns.innerHTML = `<button disabled>Waiting for ${d.owner[d.fo]} to send someone out\u2026</button><button onclick="mpForfeit()">Forfeit</button>`;
+    }
+  } else if (d.myActs[d.round] !== undefined) {
+    btns.innerHTML = `<button disabled>Waiting for ${d.owner[d.fo]} to choose\u2026</button><button onclick="mpForfeit()">Forfeit</button>`;
+  } else if (d.menu === "switch") {
+    btns.innerHTML = pickList("mpPickSw", "sw") + `<button onclick="mpDuelMenu(null)">Back</button>`;
+  } else {
+    const canSw = mpDuelAlive(d.me).length > 1;
+    btns.innerHTML = `
+      <button class="primary" onclick="mpPickAct('atk')">Attack</button>
+      <button class="primary" ${me.cd > 0 ? "disabled" : ""} onclick="mpPickAct('skill')">${me.skillName}${me.cd > 0 ? " (" + me.cd + ")" : ""}</button>
+      <button ${canSw ? "" : "disabled"} onclick="mpDuelMenu('switch')">Switch Ally</button>
+      <button onclick="mpForfeit()">Forfeit</button>`;
+  }
 }
+function mpPickSw(i) { mpPickAct("sw:" + i); }
+function mpPickRp(i) { mpPickAct("rp:" + i); }
 
 
 // ---------- monster trading ----------
@@ -14017,7 +14154,7 @@ function mpTradeStart(id) {
   MP.pair = target;
   mpSend({ t: "tradeReq" });
   MP.trade = { pending: true };
-  document.getElementById("mp-card").innerHTML = '<h3>🔁 Trade monsters</h3><p>Waiting for ${mpNickOf(target)} to answer…</p><div class="mp-row"><button onclick="mpTradeCancel()">Cancel</button></div>';
+  document.getElementById("mp-card").innerHTML = `<h3>🔁 Trade monsters</h3><p>Waiting for ${mpNickOf(target)} to answer…</p><div class="mp-row"><button onclick="mpTradeCancel()">Cancel</button></div>`;
 }
 function mpTradeOpen() {
   MP.trade = { pending: false, mine: null, foe: null, myVer: 0, foeVer: 0, myOk: false, foeOk: false, added: false, foeGot: false, removed: false, done: false, msg: "" };
@@ -14059,7 +14196,7 @@ function mpTradeSetOffer(uid) {
 }
 function mpTradeProblem() {
   const T = MP.trade;
-  if (!T.mine && !T.foe) return "Pick a monster to offer, or wait for your friend to offer one.";
+  if (!T.mine && !T.foe) return "Pick a monster to offer, or wait for " + mpPal() + " to offer one.";
   const mineM = T.mine ? (state.party.find(x => x.uid === T.mine) || stableEnsure().find(x => x.uid === T.mine)) : null;
   if (T.mine && !mpTradeable(mineM)) return "That monster can't be traded right now.";
   const givingFromParty = !!(T.mine && state.party.some(x => x.uid === T.mine));
@@ -14118,13 +14255,13 @@ function mpTradeOnMsg(m) {
     MP.incomingTrade = true; mpShowTradePrompt(); return true;
   }
   if (m.t === "tradeAcc") { if (MP.trade && MP.trade.pending) mpTradeOpen(); return true; }
-  if (m.t === "tradeDec") { if (MP.trade && MP.trade.pending) { MP.trade = null; MP.active ? mpRenderPanel() : mpHideOverlay(); showToast(m.busy ? "Your friend is busy." : "Your friend said no thanks."); } return true; }
+  if (m.t === "tradeDec") { if (MP.trade && MP.trade.pending) { MP.trade = null; MP.active ? mpRenderPanel() : mpHideOverlay(); showToast(m.busy ? mpNickOf(m.from) + " is busy." : mpNickOf(m.from) + " said no thanks."); } return true; }
   if (m.t === "tradeCancel") {
     document.getElementById("mp-prompt") && (document.getElementById("mp-prompt").style.display = "none"); MP.incomingTrade = false;
     const T = MP.trade;
     if (T && !T.done) {
-      if (T.commit && T.added) { T.msg = "Your friend cancelled after the hand-off started. Check your party."; T.done = true; mpRenderTrade(); }
-      else mpTradeCancel(m.reason || "Your friend cancelled the trade.", true);
+      if (T.commit && T.added) { T.msg = mpPal() + " cancelled after the hand-off started. Check your party."; T.done = true; mpRenderTrade(); }
+      else mpTradeCancel(m.reason || (mpPal() + " cancelled the trade."), true);
     }
     return true;
   }
@@ -14150,7 +14287,7 @@ function mpRenderTrade() {
   }
   const mine = T.mine ? (state.party.find(x => x.uid === T.mine) || stableEnsure().find(x => x.uid === T.mine)) : null;
   h += '<p><b>You offer:</b></p>' + (mine ? monCard(mpMonSnap(mine)) : '<p style="color:#8e98bd">Nothing yet</p>');
-  h += '<p><b>Your friend offers:</b></p>' + (T.foe ? monCard(T.foe) : '<p style="color:#8e98bd">Nothing yet</p>');
+  h += '<p><b>' + mpPal() + ' offers:</b></p>' + (T.foe ? monCard(T.foe) : '<p style="color:#8e98bd">Nothing yet</p>');
   if (!T.commit) {
     const list = [...state.party.filter(mpTradeable), ...stableEnsure().filter(mpTradeable).map(m => ({ ...m, _stored: true }))];
     h += '<p style="margin-top:10px"><b>Pick one of yours to offer</b> (or none, to just receive):</p><div style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto">';
@@ -14160,7 +14297,7 @@ function mpRenderTrade() {
     h += '</div>';
   }
   h += `<p style="min-height:18px;color:#f6ad55">${T.msg || ""}</p>`;
-  h += `<p style="font-size:13px;color:#7fe0d4">${T.commit ? "Finishing the trade…" : (T.myOk ? "You confirmed. Waiting for your friend…" : T.foeOk ? "Your friend confirmed. Your turn!" : "Both of you must press Confirm.")}</p>`;
+  h += `<p style="font-size:13px;color:#7fe0d4">${T.commit ? "Finishing the trade…" : (T.myOk ? "You confirmed. Waiting for " + mpPal() + "…" : T.foeOk ? mpPal() + " confirmed. Your turn!" : "Both of you must press Confirm.")}</p>`;
   h += '<div class="mp-row">' + (T.commit ? "" : (T.myOk ? '<button onclick="mpTradeUnconfirm()">Un-confirm</button>' : '<button onclick="mpTradeConfirm()">✔ Confirm trade</button>')) + (T.commit ? "" : '<button onclick="mpTradeCancel()">Cancel trade</button>') + '</div>';
   card.innerHTML = h;
 }
