@@ -9448,10 +9448,23 @@ let questLogTab = null;           // "active" | "available" | "done" | "all"
 let questLogClosedTowns = new Set();
 let questLogOpenQuests = new Set();
 
+// A prerequisite is met when it is completed. A "visit this town" prerequisite also counts once you have
+// reached the town (or reached it and not yet claimed the reward), so skipping the claim never blocks a chain.
+function isQuestPrereqMet(q) {
+  const st = state.quests[q.prereq]?.status;
+  if (st === "completed") return true;
+  const pq = QUESTS_DATA.find((o) => o.id === q.prereq);
+  if (pq && pq.type === "visit_town") {
+    if (st === "ready") return true;
+    try { if (typeof isTownVisitedByName === "function" && isTownVisitedByName(pq.targetTown)) return true; } catch (e) {}
+  }
+  return false;
+}
+
 function isQuestAvailable(q) {
   ensureQuestStateShape();
   if (!q || state.quests[q.id]) return false;
-  if (q.prereq && state.quests[q.prereq]?.status !== "completed") return false;
+  if (q.prereq && !isQuestPrereqMet(q)) return false;
   if (q.id === "q_tut_1_intros") return false;
   if (q.finale && !INTERIORS[GATE_HALL_ID]) return false; // needs the finale map (map.json) imported
   const unlockers = QUESTS_DATA.filter((o) => o.unlocksQuestId === q.id);
