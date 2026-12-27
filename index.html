@@ -853,11 +853,14 @@ const BAKED_MAP_STATE = null;
 // Optional dedicated battle art for the two leads. Blank slots fall back to their walking sprite.
 const LEAD_BATTLE_SPRITES = [
   { id: "ping_battle", name: "Ping: battle sprite", color: "#4fd1c5" },
-  { id: "mallow_battle", name: "Mallow: battle sprite", color: "#f6ad55" }
+  { id: "mallow_battle", name: "Mallow: battle sprite", color: "#f6ad55" },
+  { id: "wick_battle", name: "Wick: battle sprite", color: "#81e6d9" }
 ];
 function getBattleAllySprite(ally) {
-  const key = ally && (ally.id === "ping" || ally.id === "mallow") ? `${ally.id}_battle` : null;
-  if (key && processedSprites[key]) return getSingleSpriteDataUrl(key, ally.hue || 0);
+  const isWick = ally && ally.uid === WICK_UID;
+  const key = ally && (ally.id === "ping" || ally.id === "mallow") ? `${ally.id}_battle` : (isWick ? "wick_battle" : null);
+  // Custom Wick art is drawn as-is, without the tint his stand-in monster sprite gets.
+  if (key && processedSprites[key]) return getSingleSpriteDataUrl(key, isWick ? 0 : (ally.hue || 0));
   return getSingleSpriteDataUrl(ally.id, ally.hue || 0);
 }
 const LEADS_DATA = [
@@ -12599,7 +12602,7 @@ let studioTileSearch = "";
 
 const STUDIO_CATEGORIES = [
   { id: "tiles_500", label: "700-Tile Sheets (0–699)" },
-  { id: "leads", label: "Leads (2)", items: LEADS_DATA },
+  { id: "leads", label: "Leads (2) + Wick", items: LEADS_DATA },
   { id: "npcs", label: "NPCs", items: NPCS_DATA },
   { id: "villagers", label: "Villager Sprites (shared, 8)", items: AMBIENT_SPRITES },
   { id: "nice", label: "Nice Encounters (7)", items: NICE_ENCOUNTERS_DATA },
@@ -12709,8 +12712,9 @@ function renderStudioGrid() {
 
   if (currentStudioTab === "leads") {
     // Ping & Mallow: battle sprite on top, walking sheet right under it (walking sheet is the lead's main key).
-    cat.items.forEach(entry => {
-      const battleKey = `${entry.id}_battle`;
+    // Wick joins the party as a companion; his walking art is his Havenbrook cabin sprite.
+    [...cat.items, { id: "wick_cabin", name: "Wick", battleKey: "wick_battle" }].forEach(entry => {
+      const battleKey = entry.battleKey || `${entry.id}_battle`;
       const bsp = processedSprites[battleKey];
       const wsp = processedSprites[entry.id];
       const hasBattle = Boolean(rawCustomDataUrls[battleKey]);
@@ -12873,11 +12877,16 @@ function atlasIdVariants(kind) {
   const base = [...ids(WILD_MONSTER_POOL), ...ids(MINI_BOSSES_DATA), ...ids(QUEST_BOSSES_DATA)];
   const nice = ids(NICE_ENCOUNTERS_DATA);
   const leads = LEAD_BATTLE_SPRITES.map((e) => e.id);
+  const two = leads.filter((id) => id !== "wick_battle");      // atlases exported before Wick had a slot
   return [
     [...base, FINAL_BOSS_TEMPLATE.id, ...leads, ...nice],
+    [...base, FINAL_BOSS_TEMPLATE.id, ...two, ...nice],
     [...base, FINAL_BOSS_TEMPLATE.id, ...nice],
     [...base, ...nice],
-    [...base, FINAL_BOSS_TEMPLATE.id, ...leads.slice(0, 1), ...nice]
+    [...base, FINAL_BOSS_TEMPLATE.id, ...leads.slice(0, 1), ...nice],
+    [...base, FINAL_BOSS_TEMPLATE.id, ...two.slice(0, 1), "wick_battle", ...nice],
+    [...base, FINAL_BOSS_TEMPLATE.id, ...two.slice(1), "wick_battle", ...nice],
+    [...base, FINAL_BOSS_TEMPLATE.id, "wick_battle", ...nice]
   ];
 }
 function atlasPickVariant(kind, count) {
