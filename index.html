@@ -6278,12 +6278,16 @@ async function loadPackedAssetsFromManifest(manifestUrl = "assets/manifest.json"
   const res = await fetch(manifestUrl, { cache: "no-store" });
   if (!res.ok) throw new Error(`Manifest not found (${res.status})`);
   const manifest = await res.json();
+  // Every picture is fetched with the pack's export stamp on its address. A new pack has a new stamp, so the
+  // phone's saved copies of the old pictures are skipped and the new ones are downloaded.
+  const stamp = encodeURIComponent(String(manifest.exportedAt || manifest.version || "0"));
+  const versioned = (u) => (typeof u === "string" && u && !u.startsWith("data:")) ? u + (u.includes("?") ? "&" : "?") + "v=" + stamp : u;
 
   if (manifest.sheets && typeof SHEET_RANGES !== "undefined") {
     for (const [rng, sheetSrc] of Object.entries(manifest.sheets)) {
       const rangeIdx = SHEET_RANGES.indexOf(rng);
       if (rangeIdx < 0) continue;
-      const img = await loadImageElement(sheetSrc);
+      const img = await loadImageElement(versioned(sheetSrc));
       const cellW = (img.naturalWidth || img.width) / 10;
       const cellH = (img.naturalHeight || img.height) / 10;
       const startIdx = rangeIdx * 100;
@@ -6306,14 +6310,14 @@ async function loadPackedAssetsFromManifest(manifestUrl = "assets/manifest.json"
   const atlasImages = {};
   if (manifest.atlases) {
     for (const [atlasKey, atlasSrc] of Object.entries(manifest.atlases)) {
-      atlasImages[atlasKey] = await loadImageElement(atlasSrc);
+      atlasImages[atlasKey] = await loadImageElement(versioned(atlasSrc));
     }
   }
 
   if (manifest.sprites) {
     for (const [id, info] of Object.entries(manifest.sprites)) {
       if (info.file) {
-        const img = await loadImageElement(info.file);
+        const img = await loadImageElement(versioned(info.file));
         const c = document.createElement("canvas");
         c.width = img.naturalWidth || img.width;
         c.height = img.naturalHeight || img.height;
