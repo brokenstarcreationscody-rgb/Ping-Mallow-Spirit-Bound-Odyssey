@@ -1,728 +1,728 @@
 {
   "version": 2,
-  "exportedAt": "2026-12-29T04:36:40.025Z",
+  "exportedAt": "2026-12-29T23:25:46.442Z",
   "chromaKeyStripped": true,
   "tileSize": 256,
   "sheets": {
-    "0-99": "assets/sheets/sheet_0-99.png",
-    "100-199": "assets/sheets/sheet_100-199.png",
-    "200-299": "assets/sheets/sheet_200-299.png",
-    "300-399": "assets/sheets/sheet_300-399.png",
-    "400-499": "assets/sheets/sheet_400-499.png",
-    "500-599": "assets/sheets/sheet_500-599.png",
-    "600-699": "assets/sheets/sheet_600-699.png"
+    "0-99": "assets/sheets/sheet_0-99.webp",
+    "100-199": "assets/sheets/sheet_100-199.webp",
+    "200-299": "assets/sheets/sheet_200-299.webp",
+    "300-399": "assets/sheets/sheet_300-399.webp",
+    "400-499": "assets/sheets/sheet_400-499.webp",
+    "500-599": "assets/sheets/sheet_500-599.webp",
+    "600-699": "assets/sheets/sheet_600-699.webp"
   },
   "atlases": {
-    "monsters": "assets/sheets/monsters_atlas.png",
-    "items": "assets/sheets/items_atlas.png"
+    "monsters": "assets/sheets/monsters_atlas.webp",
+    "items": "assets/sheets/items_atlas.webp"
   },
   "sprites": {
     "ping": {
-      "file": "assets/sprites/characters/ping.png",
+      "file": "assets/sprites/characters/ping.webp",
       "isWalkSheet": true
     },
     "mallow": {
-      "file": "assets/sprites/characters/mallow.png",
+      "file": "assets/sprites/characters/mallow.webp",
       "isWalkSheet": true
     },
     "pippin": {
-      "file": "assets/sprites/characters/pippin.png",
+      "file": "assets/sprites/characters/pippin.webp",
       "isWalkSheet": true
     },
     "bramble": {
-      "file": "assets/sprites/characters/bramble.png",
+      "file": "assets/sprites/characters/bramble.webp",
       "isWalkSheet": true
     },
     "barnaby": {
-      "file": "assets/sprites/characters/barnaby.png",
+      "file": "assets/sprites/characters/barnaby.webp",
       "isWalkSheet": true
     },
     "fizz": {
-      "file": "assets/sprites/characters/fizz.png",
+      "file": "assets/sprites/characters/fizz.webp",
       "isWalkSheet": true
     },
     "tusker": {
-      "file": "assets/sprites/characters/tusker.png",
+      "file": "assets/sprites/characters/tusker.webp",
       "isWalkSheet": true
     },
     "prism": {
-      "file": "assets/sprites/characters/prism.png",
+      "file": "assets/sprites/characters/prism.webp",
       "isWalkSheet": true
     },
     "puddles": {
-      "file": "assets/sprites/characters/puddles.png",
+      "file": "assets/sprites/characters/puddles.webp",
       "isWalkSheet": true
     },
     "guildmaster": {
-      "file": "assets/sprites/characters/guildmaster.png",
+      "file": "assets/sprites/characters/guildmaster.webp",
       "isWalkSheet": true
     },
     "cutter": {
-      "file": "assets/sprites/characters/cutter.png",
+      "file": "assets/sprites/characters/cutter.webp",
       "isWalkSheet": true
     },
     "npc_slot_23": {
-      "file": "assets/sprites/characters/npc_slot_23.png",
+      "file": "assets/sprites/characters/npc_slot_23.webp",
       "isWalkSheet": true
     },
     "npc_slot_35": {
-      "file": "assets/sprites/characters/npc_slot_35.png",
+      "file": "assets/sprites/characters/npc_slot_35.webp",
       "isWalkSheet": true
     },
     "fern": {
-      "file": "assets/sprites/characters/fern.png",
+      "file": "assets/sprites/characters/fern.webp",
       "isWalkSheet": true
     },
     "thornton": {
-      "file": "assets/sprites/characters/thornton.png",
+      "file": "assets/sprites/characters/thornton.webp",
       "isWalkSheet": true
     },
     "npc_slot_19": {
-      "file": "assets/sprites/characters/npc_slot_19.png",
+      "file": "assets/sprites/characters/npc_slot_19.webp",
       "isWalkSheet": true
     },
     "npc_slot_24": {
-      "file": "assets/sprites/characters/npc_slot_24.png",
+      "file": "assets/sprites/characters/npc_slot_24.webp",
       "isWalkSheet": true
     },
     "osric": {
-      "file": "assets/sprites/characters/osric.png",
+      "file": "assets/sprites/characters/osric.webp",
       "isWalkSheet": true
     },
     "marina": {
-      "file": "assets/sprites/characters/marina.png",
+      "file": "assets/sprites/characters/marina.webp",
       "isWalkSheet": true
     },
     "coral": {
-      "file": "assets/sprites/characters/coral.png",
+      "file": "assets/sprites/characters/coral.webp",
       "isWalkSheet": true
     },
     "gulliver": {
-      "file": "assets/sprites/characters/gulliver.png",
+      "file": "assets/sprites/characters/gulliver.webp",
       "isWalkSheet": true
     },
     "npc_slot_20": {
-      "file": "assets/sprites/characters/npc_slot_20.png",
+      "file": "assets/sprites/characters/npc_slot_20.webp",
       "isWalkSheet": true
     },
     "npc_slot_37": {
-      "file": "assets/sprites/characters/npc_slot_37.png",
+      "file": "assets/sprites/characters/npc_slot_37.webp",
       "isWalkSheet": true
     },
     "tidebreaker_kracken": {
-      "file": "assets/sprites/characters/tidebreaker_kracken.png",
+      "file": "assets/sprites/characters/tidebreaker_kracken.webp",
       "isWalkSheet": true
     },
     "vesper": {
-      "file": "assets/sprites/characters/vesper.png",
+      "file": "assets/sprites/characters/vesper.webp",
       "isWalkSheet": true
     },
     "mordecai": {
-      "file": "assets/sprites/characters/mordecai.png",
+      "file": "assets/sprites/characters/mordecai.webp",
       "isWalkSheet": true
     },
     "maren": {
-      "file": "assets/sprites/characters/maren.png",
+      "file": "assets/sprites/characters/maren.webp",
       "isWalkSheet": true
     },
     "reliquary_sovereign": {
-      "file": "assets/sprites/characters/reliquary_sovereign.png",
+      "file": "assets/sprites/characters/reliquary_sovereign.webp",
       "isWalkSheet": true
     },
     "vespers_hexlord": {
-      "file": "assets/sprites/characters/vespers_hexlord.png",
+      "file": "assets/sprites/characters/vespers_hexlord.webp",
       "isWalkSheet": true
     },
     "cinder": {
-      "file": "assets/sprites/characters/cinder.png",
+      "file": "assets/sprites/characters/cinder.webp",
       "isWalkSheet": true
     },
     "basalt": {
-      "file": "assets/sprites/characters/basalt.png",
+      "file": "assets/sprites/characters/basalt.webp",
       "isWalkSheet": true
     },
     "npc_slot_22": {
-      "file": "assets/sprites/characters/npc_slot_22.png",
+      "file": "assets/sprites/characters/npc_slot_22.webp",
       "isWalkSheet": true
     },
     "npc_slot_39": {
-      "file": "assets/sprites/characters/npc_slot_39.png",
+      "file": "assets/sprites/characters/npc_slot_39.webp",
       "isWalkSheet": true
     },
     "caldera_ironclad": {
-      "file": "assets/sprites/characters/caldera_ironclad.png",
+      "file": "assets/sprites/characters/caldera_ironclad.webp",
       "isWalkSheet": true
     },
     "rimewake_wraith": {
-      "file": "assets/sprites/characters/rimewake_wraith.png",
+      "file": "assets/sprites/characters/rimewake_wraith.webp",
       "isWalkSheet": true
     },
     "mirefen_broodmother": {
-      "file": "assets/sprites/characters/mirefen_broodmother.png",
+      "file": "assets/sprites/characters/mirefen_broodmother.webp",
       "isWalkSheet": true
     },
     "gravebound_warlord": {
-      "file": "assets/sprites/characters/gravebound_warlord.png",
+      "file": "assets/sprites/characters/gravebound_warlord.webp",
       "isWalkSheet": true
     },
     "vesper_gate": {
-      "file": "assets/sprites/characters/vesper_gate.png",
+      "file": "assets/sprites/characters/vesper_gate.webp",
       "isWalkSheet": true
     },
     "hollow_warden": {
-      "file": "assets/sprites/characters/hollow_warden.png",
+      "file": "assets/sprites/characters/hollow_warden.webp",
       "isWalkSheet": true
     },
     "frost_warden": {
-      "file": "assets/sprites/characters/frost_warden.png",
+      "file": "assets/sprites/characters/frost_warden.webp",
       "isWalkSheet": true
     },
     "frost_healer": {
-      "file": "assets/sprites/characters/frost_healer.png",
+      "file": "assets/sprites/characters/frost_healer.webp",
       "isWalkSheet": true
     },
     "npc_slot_25": {
-      "file": "assets/sprites/characters/npc_slot_25.png",
+      "file": "assets/sprites/characters/npc_slot_25.webp",
       "isWalkSheet": true
     },
     "npc_slot_26": {
-      "file": "assets/sprites/characters/npc_slot_26.png",
+      "file": "assets/sprites/characters/npc_slot_26.webp",
       "isWalkSheet": true
     },
     "astrid": {
-      "file": "assets/sprites/characters/astrid.png",
+      "file": "assets/sprites/characters/astrid.webp",
       "isWalkSheet": true
     },
     "thorn_trader": {
-      "file": "assets/sprites/characters/thorn_trader.png",
+      "file": "assets/sprites/characters/thorn_trader.webp",
       "isWalkSheet": true
     },
     "thorn_curio": {
-      "file": "assets/sprites/characters/thorn_curio.png",
+      "file": "assets/sprites/characters/thorn_curio.webp",
       "isWalkSheet": true
     },
     "npc_slot_27": {
-      "file": "assets/sprites/characters/npc_slot_27.png",
+      "file": "assets/sprites/characters/npc_slot_27.webp",
       "isWalkSheet": true
     },
     "npc_slot_28": {
-      "file": "assets/sprites/characters/npc_slot_28.png",
+      "file": "assets/sprites/characters/npc_slot_28.webp",
       "isWalkSheet": true
     },
     "npc_slot_41": {
-      "file": "assets/sprites/characters/npc_slot_41.png",
+      "file": "assets/sprites/characters/npc_slot_41.webp",
       "isWalkSheet": true
     },
     "mire_alchemist": {
-      "file": "assets/sprites/characters/mire_alchemist.png",
+      "file": "assets/sprites/characters/mire_alchemist.webp",
       "isWalkSheet": true
     },
     "mire_guide": {
-      "file": "assets/sprites/characters/mire_guide.png",
+      "file": "assets/sprites/characters/mire_guide.webp",
       "isWalkSheet": true
     },
     "npc_slot_29": {
-      "file": "assets/sprites/characters/npc_slot_29.png",
+      "file": "assets/sprites/characters/npc_slot_29.webp",
       "isWalkSheet": true
     },
     "npc_slot_30": {
-      "file": "assets/sprites/characters/npc_slot_30.png",
+      "file": "assets/sprites/characters/npc_slot_30.webp",
       "isWalkSheet": true
     },
     "npc_slot_42": {
-      "file": "assets/sprites/characters/npc_slot_42.png",
+      "file": "assets/sprites/characters/npc_slot_42.webp",
       "isWalkSheet": true
     },
     "sun_warder": {
-      "file": "assets/sprites/characters/sun_warder.png",
+      "file": "assets/sprites/characters/sun_warder.webp",
       "isWalkSheet": true
     },
     "sun_healer": {
-      "file": "assets/sprites/characters/sun_healer.png",
+      "file": "assets/sprites/characters/sun_healer.webp",
       "isWalkSheet": true
     },
     "npc_slot_31": {
-      "file": "assets/sprites/characters/npc_slot_31.png",
+      "file": "assets/sprites/characters/npc_slot_31.webp",
       "isWalkSheet": true
     },
     "npc_slot_32": {
-      "file": "assets/sprites/characters/npc_slot_32.png",
+      "file": "assets/sprites/characters/npc_slot_32.webp",
       "isWalkSheet": true
     },
     "npc_slot_43": {
-      "file": "assets/sprites/characters/npc_slot_43.png",
+      "file": "assets/sprites/characters/npc_slot_43.webp",
       "isWalkSheet": true
     },
     "cinder_smith": {
-      "file": "assets/sprites/characters/cinder_smith.png",
+      "file": "assets/sprites/characters/cinder_smith.webp",
       "isWalkSheet": true
     },
     "cinder_odd": {
-      "file": "assets/sprites/characters/cinder_odd.png",
+      "file": "assets/sprites/characters/cinder_odd.webp",
       "isWalkSheet": true
     },
     "npc_slot_33": {
-      "file": "assets/sprites/characters/npc_slot_33.png",
+      "file": "assets/sprites/characters/npc_slot_33.webp",
       "isWalkSheet": true
     },
     "npc_slot_34": {
-      "file": "assets/sprites/characters/npc_slot_34.png",
+      "file": "assets/sprites/characters/npc_slot_34.webp",
       "isWalkSheet": true
     },
     "malakor": {
-      "file": "assets/sprites/characters/malakor.png",
+      "file": "assets/sprites/characters/malakor.webp",
       "isWalkSheet": true
     },
     "amb_pim": {
-      "file": "assets/sprites/characters/amb_pim.png",
+      "file": "assets/sprites/characters/amb_pim.webp",
       "isWalkSheet": true
     },
     "amb_hobb": {
-      "file": "assets/sprites/characters/amb_hobb.png",
+      "file": "assets/sprites/characters/amb_hobb.webp",
       "isWalkSheet": true
     },
     "amb_tansy": {
-      "file": "assets/sprites/characters/amb_tansy.png",
+      "file": "assets/sprites/characters/amb_tansy.webp",
       "isWalkSheet": true
     },
     "amb_gus": {
-      "file": "assets/sprites/characters/amb_gus.png",
+      "file": "assets/sprites/characters/amb_gus.webp",
       "isWalkSheet": true
     },
     "amb_maude": {
-      "file": "assets/sprites/characters/amb_maude.png",
+      "file": "assets/sprites/characters/amb_maude.webp",
       "isWalkSheet": true
     },
     "amb_moth": {
-      "file": "assets/sprites/characters/amb_moth.png",
+      "file": "assets/sprites/characters/amb_moth.webp",
       "isWalkSheet": true
     },
     "amb_alder": {
-      "file": "assets/sprites/characters/amb_alder.png",
+      "file": "assets/sprites/characters/amb_alder.webp",
       "isWalkSheet": true
     },
     "amb_bracken": {
-      "file": "assets/sprites/characters/amb_bracken.png",
+      "file": "assets/sprites/characters/amb_bracken.webp",
       "isWalkSheet": true
     },
     "amb_sorrel": {
-      "file": "assets/sprites/characters/amb_sorrel.png",
+      "file": "assets/sprites/characters/amb_sorrel.webp",
       "isWalkSheet": true
     },
     "amb_marlin": {
-      "file": "assets/sprites/characters/amb_marlin.png",
+      "file": "assets/sprites/characters/amb_marlin.webp",
       "isWalkSheet": true
     },
     "wick_cabin": {
-      "file": "assets/sprites/characters/wick_cabin.png",
+      "file": "assets/sprites/characters/wick_cabin.webp",
       "isWalkSheet": true
     },
     "amb_skiff": {
-      "file": "assets/sprites/characters/amb_skiff.png",
+      "file": "assets/sprites/characters/amb_skiff.webp",
       "isWalkSheet": true
     },
     "amb_brine": {
-      "file": "assets/sprites/characters/amb_brine.png",
+      "file": "assets/sprites/characters/amb_brine.webp",
       "isWalkSheet": true
     },
     "amb_gull": {
-      "file": "assets/sprites/characters/amb_gull.png",
+      "file": "assets/sprites/characters/amb_gull.webp",
       "isWalkSheet": true
     },
     "amb_hollis": {
-      "file": "assets/sprites/characters/amb_hollis.png",
+      "file": "assets/sprites/characters/amb_hollis.webp",
       "isWalkSheet": true
     },
     "amb_nell": {
-      "file": "assets/sprites/characters/amb_nell.png",
+      "file": "assets/sprites/characters/amb_nell.webp",
       "isWalkSheet": true
     },
     "amb_cobb": {
-      "file": "assets/sprites/characters/amb_cobb.png",
+      "file": "assets/sprites/characters/amb_cobb.webp",
       "isWalkSheet": true
     },
     "amb_dirge": {
-      "file": "assets/sprites/characters/amb_dirge.png",
+      "file": "assets/sprites/characters/amb_dirge.webp",
       "isWalkSheet": true
     },
     "amb_slate": {
-      "file": "assets/sprites/characters/amb_slate.png",
+      "file": "assets/sprites/characters/amb_slate.webp",
       "isWalkSheet": true
     },
     "amb_pumice": {
-      "file": "assets/sprites/characters/amb_pumice.png",
+      "file": "assets/sprites/characters/amb_pumice.webp",
       "isWalkSheet": true
     },
     "amb_rusk": {
-      "file": "assets/sprites/characters/amb_rusk.png",
+      "file": "assets/sprites/characters/amb_rusk.webp",
       "isWalkSheet": true
     },
     "amb_ember": {
-      "file": "assets/sprites/characters/amb_ember.png",
+      "file": "assets/sprites/characters/amb_ember.webp",
       "isWalkSheet": true
     },
     "amb_flurry": {
-      "file": "assets/sprites/characters/amb_flurry.png",
+      "file": "assets/sprites/characters/amb_flurry.webp",
       "isWalkSheet": true
     },
     "amb_larch": {
-      "file": "assets/sprites/characters/amb_larch.png",
+      "file": "assets/sprites/characters/amb_larch.webp",
       "isWalkSheet": true
     },
     "amb_rime": {
-      "file": "assets/sprites/characters/amb_rime.png",
+      "file": "assets/sprites/characters/amb_rime.webp",
       "isWalkSheet": true
     },
     "amb_birch": {
-      "file": "assets/sprites/characters/amb_birch.png",
+      "file": "assets/sprites/characters/amb_birch.webp",
       "isWalkSheet": true
     },
     "amb_ox": {
-      "file": "assets/sprites/characters/amb_ox.png",
+      "file": "assets/sprites/characters/amb_ox.webp",
       "isWalkSheet": true
     },
     "amb_dally": {
-      "file": "assets/sprites/characters/amb_dally.png",
+      "file": "assets/sprites/characters/amb_dally.webp",
       "isWalkSheet": true
     },
     "amb_quill": {
-      "file": "assets/sprites/characters/amb_quill.png",
+      "file": "assets/sprites/characters/amb_quill.webp",
       "isWalkSheet": true
     },
     "amb_haggle": {
-      "file": "assets/sprites/characters/amb_haggle.png",
+      "file": "assets/sprites/characters/amb_haggle.webp",
       "isWalkSheet": true
     },
     "amb_newt": {
-      "file": "assets/sprites/characters/amb_newt.png",
+      "file": "assets/sprites/characters/amb_newt.webp",
       "isWalkSheet": true
     },
     "amb_pond": {
-      "file": "assets/sprites/characters/amb_pond.png",
+      "file": "assets/sprites/characters/amb_pond.webp",
       "isWalkSheet": true
     },
     "amb_bittern": {
-      "file": "assets/sprites/characters/amb_bittern.png",
+      "file": "assets/sprites/characters/amb_bittern.webp",
       "isWalkSheet": true
     },
     "amb_willow": {
-      "file": "assets/sprites/characters/amb_willow.png",
+      "file": "assets/sprites/characters/amb_willow.webp",
       "isWalkSheet": true
     },
     "amb_lumen": {
-      "file": "assets/sprites/characters/amb_lumen.png",
+      "file": "assets/sprites/characters/amb_lumen.webp",
       "isWalkSheet": true
     },
     "amb_zephyr": {
-      "file": "assets/sprites/characters/amb_zephyr.png",
+      "file": "assets/sprites/characters/amb_zephyr.webp",
       "isWalkSheet": true
     },
     "amb_clementine": {
-      "file": "assets/sprites/characters/amb_clementine.png",
+      "file": "assets/sprites/characters/amb_clementine.webp",
       "isWalkSheet": true
     },
     "amb_basil": {
-      "file": "assets/sprites/characters/amb_basil.png",
+      "file": "assets/sprites/characters/amb_basil.webp",
       "isWalkSheet": true
     },
     "amb_brand": {
-      "file": "assets/sprites/characters/amb_brand.png",
+      "file": "assets/sprites/characters/amb_brand.webp",
       "isWalkSheet": true
     },
     "amb_slag": {
-      "file": "assets/sprites/characters/amb_slag.png",
+      "file": "assets/sprites/characters/amb_slag.webp",
       "isWalkSheet": true
     },
     "amb_kindle": {
-      "file": "assets/sprites/characters/amb_kindle.png",
+      "file": "assets/sprites/characters/amb_kindle.webp",
       "isWalkSheet": true
     },
     "amb_tinder": {
-      "file": "assets/sprites/characters/amb_tinder.png",
+      "file": "assets/sprites/characters/amb_tinder.webp",
       "isWalkSheet": true
     },
     "villager_child": {
-      "file": "assets/sprites/characters/villager_child.png",
+      "file": "assets/sprites/characters/villager_child.webp",
       "isWalkSheet": true
     },
     "villager_elder": {
-      "file": "assets/sprites/characters/villager_elder.png",
+      "file": "assets/sprites/characters/villager_elder.webp",
       "isWalkSheet": true
     },
     "villager_worker": {
-      "file": "assets/sprites/characters/villager_worker.png",
+      "file": "assets/sprites/characters/villager_worker.webp",
       "isWalkSheet": true
     },
     "villager_merchant": {
-      "file": "assets/sprites/characters/villager_merchant.png",
+      "file": "assets/sprites/characters/villager_merchant.webp",
       "isWalkSheet": true
     },
     "villager_guard": {
-      "file": "assets/sprites/characters/villager_guard.png",
+      "file": "assets/sprites/characters/villager_guard.webp",
       "isWalkSheet": true
     },
     "villager_traveler": {
-      "file": "assets/sprites/characters/villager_traveler.png",
+      "file": "assets/sprites/characters/villager_traveler.webp",
       "isWalkSheet": true
     },
     "villager_scholar": {
-      "file": "assets/sprites/characters/villager_scholar.png",
+      "file": "assets/sprites/characters/villager_scholar.webp",
       "isWalkSheet": true
     },
     "villager_adult": {
-      "file": "assets/sprites/characters/villager_adult.png",
+      "file": "assets/sprites/characters/villager_adult.webp",
       "isWalkSheet": true
     },
     "mon_01_walk": {
-      "file": "assets/sprites/monsters/mon_01_walk.png",
+      "file": "assets/sprites/monsters/mon_01_walk.webp",
       "isWalkSheet": true
     },
     "mon_02_walk": {
-      "file": "assets/sprites/monsters/mon_02_walk.png",
+      "file": "assets/sprites/monsters/mon_02_walk.webp",
       "isWalkSheet": true
     },
     "mon_03_walk": {
-      "file": "assets/sprites/monsters/mon_03_walk.png",
+      "file": "assets/sprites/monsters/mon_03_walk.webp",
       "isWalkSheet": true
     },
     "mon_04_walk": {
-      "file": "assets/sprites/monsters/mon_04_walk.png",
+      "file": "assets/sprites/monsters/mon_04_walk.webp",
       "isWalkSheet": true
     },
     "mon_05_walk": {
-      "file": "assets/sprites/monsters/mon_05_walk.png",
+      "file": "assets/sprites/monsters/mon_05_walk.webp",
       "isWalkSheet": true
     },
     "mon_06_walk": {
-      "file": "assets/sprites/monsters/mon_06_walk.png",
+      "file": "assets/sprites/monsters/mon_06_walk.webp",
       "isWalkSheet": true
     },
     "mon_07_walk": {
-      "file": "assets/sprites/monsters/mon_07_walk.png",
+      "file": "assets/sprites/monsters/mon_07_walk.webp",
       "isWalkSheet": true
     },
     "mon_08_walk": {
-      "file": "assets/sprites/monsters/mon_08_walk.png",
+      "file": "assets/sprites/monsters/mon_08_walk.webp",
       "isWalkSheet": true
     },
     "mon_09_walk": {
-      "file": "assets/sprites/monsters/mon_09_walk.png",
+      "file": "assets/sprites/monsters/mon_09_walk.webp",
       "isWalkSheet": true
     },
     "mon_10_walk": {
-      "file": "assets/sprites/monsters/mon_10_walk.png",
+      "file": "assets/sprites/monsters/mon_10_walk.webp",
       "isWalkSheet": true
     },
     "mon_11_walk": {
-      "file": "assets/sprites/monsters/mon_11_walk.png",
+      "file": "assets/sprites/monsters/mon_11_walk.webp",
       "isWalkSheet": true
     },
     "mon_12_walk": {
-      "file": "assets/sprites/monsters/mon_12_walk.png",
+      "file": "assets/sprites/monsters/mon_12_walk.webp",
       "isWalkSheet": true
     },
     "mon_13_walk": {
-      "file": "assets/sprites/monsters/mon_13_walk.png",
+      "file": "assets/sprites/monsters/mon_13_walk.webp",
       "isWalkSheet": true
     },
     "mon_14_walk": {
-      "file": "assets/sprites/monsters/mon_14_walk.png",
+      "file": "assets/sprites/monsters/mon_14_walk.webp",
       "isWalkSheet": true
     },
     "mon_15_walk": {
-      "file": "assets/sprites/monsters/mon_15_walk.png",
+      "file": "assets/sprites/monsters/mon_15_walk.webp",
       "isWalkSheet": true
     },
     "mon_16_walk": {
-      "file": "assets/sprites/monsters/mon_16_walk.png",
+      "file": "assets/sprites/monsters/mon_16_walk.webp",
       "isWalkSheet": true
     },
     "mon_17_walk": {
-      "file": "assets/sprites/monsters/mon_17_walk.png",
+      "file": "assets/sprites/monsters/mon_17_walk.webp",
       "isWalkSheet": true
     },
     "mon_18_walk": {
-      "file": "assets/sprites/monsters/mon_18_walk.png",
+      "file": "assets/sprites/monsters/mon_18_walk.webp",
       "isWalkSheet": true
     },
     "mon_19_walk": {
-      "file": "assets/sprites/monsters/mon_19_walk.png",
+      "file": "assets/sprites/monsters/mon_19_walk.webp",
       "isWalkSheet": true
     },
     "mon_20_walk": {
-      "file": "assets/sprites/monsters/mon_20_walk.png",
+      "file": "assets/sprites/monsters/mon_20_walk.webp",
       "isWalkSheet": true
     },
     "mon_21_walk": {
-      "file": "assets/sprites/monsters/mon_21_walk.png",
+      "file": "assets/sprites/monsters/mon_21_walk.webp",
       "isWalkSheet": true
     },
     "mon_22_walk": {
-      "file": "assets/sprites/monsters/mon_22_walk.png",
+      "file": "assets/sprites/monsters/mon_22_walk.webp",
       "isWalkSheet": true
     },
     "mon_23_walk": {
-      "file": "assets/sprites/monsters/mon_23_walk.png",
+      "file": "assets/sprites/monsters/mon_23_walk.webp",
       "isWalkSheet": true
     },
     "mon_24_walk": {
-      "file": "assets/sprites/monsters/mon_24_walk.png",
+      "file": "assets/sprites/monsters/mon_24_walk.webp",
       "isWalkSheet": true
     },
     "mon_25_walk": {
-      "file": "assets/sprites/monsters/mon_25_walk.png",
+      "file": "assets/sprites/monsters/mon_25_walk.webp",
       "isWalkSheet": true
     },
     "mon_26_walk": {
-      "file": "assets/sprites/monsters/mon_26_walk.png",
+      "file": "assets/sprites/monsters/mon_26_walk.webp",
       "isWalkSheet": true
     },
     "mon_27_walk": {
-      "file": "assets/sprites/monsters/mon_27_walk.png",
+      "file": "assets/sprites/monsters/mon_27_walk.webp",
       "isWalkSheet": true
     },
     "mon_28_walk": {
-      "file": "assets/sprites/monsters/mon_28_walk.png",
+      "file": "assets/sprites/monsters/mon_28_walk.webp",
       "isWalkSheet": true
     },
     "mon_29_walk": {
-      "file": "assets/sprites/monsters/mon_29_walk.png",
+      "file": "assets/sprites/monsters/mon_29_walk.webp",
       "isWalkSheet": true
     },
     "mon_30_walk": {
-      "file": "assets/sprites/monsters/mon_30_walk.png",
+      "file": "assets/sprites/monsters/mon_30_walk.webp",
       "isWalkSheet": true
     },
     "mon_31_walk": {
-      "file": "assets/sprites/monsters/mon_31_walk.png",
+      "file": "assets/sprites/monsters/mon_31_walk.webp",
       "isWalkSheet": true
     },
     "mon_32_walk": {
-      "file": "assets/sprites/monsters/mon_32_walk.png",
+      "file": "assets/sprites/monsters/mon_32_walk.webp",
       "isWalkSheet": true
     },
     "mon_33_walk": {
-      "file": "assets/sprites/monsters/mon_33_walk.png",
+      "file": "assets/sprites/monsters/mon_33_walk.webp",
       "isWalkSheet": true
     },
     "mon_34_walk": {
-      "file": "assets/sprites/monsters/mon_34_walk.png",
+      "file": "assets/sprites/monsters/mon_34_walk.webp",
       "isWalkSheet": true
     },
     "mon_35_walk": {
-      "file": "assets/sprites/monsters/mon_35_walk.png",
+      "file": "assets/sprites/monsters/mon_35_walk.webp",
       "isWalkSheet": true
     },
     "mon_36_walk": {
-      "file": "assets/sprites/monsters/mon_36_walk.png",
+      "file": "assets/sprites/monsters/mon_36_walk.webp",
       "isWalkSheet": true
     },
     "mon_37_walk": {
-      "file": "assets/sprites/monsters/mon_37_walk.png",
+      "file": "assets/sprites/monsters/mon_37_walk.webp",
       "isWalkSheet": true
     },
     "mon_38_walk": {
-      "file": "assets/sprites/monsters/mon_38_walk.png",
+      "file": "assets/sprites/monsters/mon_38_walk.webp",
       "isWalkSheet": true
     },
     "mon_39_walk": {
-      "file": "assets/sprites/monsters/mon_39_walk.png",
+      "file": "assets/sprites/monsters/mon_39_walk.webp",
       "isWalkSheet": true
     },
     "mon_40_walk": {
-      "file": "assets/sprites/monsters/mon_40_walk.png",
+      "file": "assets/sprites/monsters/mon_40_walk.webp",
       "isWalkSheet": true
     },
     "mini_01_walk": {
-      "file": "assets/sprites/monsters/mini_01_walk.png",
+      "file": "assets/sprites/monsters/mini_01_walk.webp",
       "isWalkSheet": true
     },
     "mini_02_walk": {
-      "file": "assets/sprites/monsters/mini_02_walk.png",
+      "file": "assets/sprites/monsters/mini_02_walk.webp",
       "isWalkSheet": true
     },
     "mini_03_walk": {
-      "file": "assets/sprites/monsters/mini_03_walk.png",
+      "file": "assets/sprites/monsters/mini_03_walk.webp",
       "isWalkSheet": true
     },
     "mini_04_walk": {
-      "file": "assets/sprites/monsters/mini_04_walk.png",
+      "file": "assets/sprites/monsters/mini_04_walk.webp",
       "isWalkSheet": true
     },
     "mini_05_walk": {
-      "file": "assets/sprites/monsters/mini_05_walk.png",
+      "file": "assets/sprites/monsters/mini_05_walk.webp",
       "isWalkSheet": true
     },
     "mini_06_walk": {
-      "file": "assets/sprites/monsters/mini_06_walk.png",
+      "file": "assets/sprites/monsters/mini_06_walk.webp",
       "isWalkSheet": true
     },
     "mini_07_walk": {
-      "file": "assets/sprites/monsters/mini_07_walk.png",
+      "file": "assets/sprites/monsters/mini_07_walk.webp",
       "isWalkSheet": true
     },
     "boss_01_walk": {
-      "file": "assets/sprites/monsters/boss_01_walk.png",
+      "file": "assets/sprites/monsters/boss_01_walk.webp",
       "isWalkSheet": true
     },
     "boss_02_walk": {
-      "file": "assets/sprites/monsters/boss_02_walk.png",
+      "file": "assets/sprites/monsters/boss_02_walk.webp",
       "isWalkSheet": true
     },
     "boss_03_walk": {
-      "file": "assets/sprites/monsters/boss_03_walk.png",
+      "file": "assets/sprites/monsters/boss_03_walk.webp",
       "isWalkSheet": true
     },
     "boss_04_walk": {
-      "file": "assets/sprites/monsters/boss_04_walk.png",
+      "file": "assets/sprites/monsters/boss_04_walk.webp",
       "isWalkSheet": true
     },
     "boss_05_walk": {
-      "file": "assets/sprites/monsters/boss_05_walk.png",
+      "file": "assets/sprites/monsters/boss_05_walk.webp",
       "isWalkSheet": true
     },
     "boss_06_walk": {
-      "file": "assets/sprites/monsters/boss_06_walk.png",
+      "file": "assets/sprites/monsters/boss_06_walk.webp",
       "isWalkSheet": true
     },
     "boss_07_walk": {
-      "file": "assets/sprites/monsters/boss_07_walk.png",
+      "file": "assets/sprites/monsters/boss_07_walk.webp",
       "isWalkSheet": true
     },
     "boss_08_walk": {
-      "file": "assets/sprites/monsters/boss_08_walk.png",
+      "file": "assets/sprites/monsters/boss_08_walk.webp",
       "isWalkSheet": true
     },
     "hollow_warden_battle_walk": {
-      "file": "assets/sprites/monsters/hollow_warden_battle_walk.png",
+      "file": "assets/sprites/monsters/hollow_warden_battle_walk.webp",
       "isWalkSheet": true
     },
     "gorgonette_walk": {
-      "file": "assets/sprites/monsters/gorgonette_walk.png",
+      "file": "assets/sprites/monsters/gorgonette_walk.webp",
       "isWalkSheet": true
     },
     "capkin_walk": {
-      "file": "assets/sprites/monsters/capkin_walk.png",
+      "file": "assets/sprites/monsters/capkin_walk.webp",
       "isWalkSheet": true
     },
     "gourdwood_walk": {
-      "file": "assets/sprites/monsters/gourdwood_walk.png",
+      "file": "assets/sprites/monsters/gourdwood_walk.webp",
       "isWalkSheet": true
     },
     "pip_eye_walk": {
-      "file": "assets/sprites/monsters/pip_eye_walk.png",
+      "file": "assets/sprites/monsters/pip_eye_walk.webp",
       "isWalkSheet": true
     },
     "gloopkin_walk": {
-      "file": "assets/sprites/monsters/gloopkin_walk.png",
+      "file": "assets/sprites/monsters/gloopkin_walk.webp",
       "isWalkSheet": true
     },
     "wispmaw_walk": {
-      "file": "assets/sprites/monsters/wispmaw_walk.png",
+      "file": "assets/sprites/monsters/wispmaw_walk.webp",
       "isWalkSheet": true
     },
     "flitwing_walk": {
-      "file": "assets/sprites/monsters/flitwing_walk.png",
+      "file": "assets/sprites/monsters/flitwing_walk.webp",
       "isWalkSheet": true
     },
     "mon_01": {
