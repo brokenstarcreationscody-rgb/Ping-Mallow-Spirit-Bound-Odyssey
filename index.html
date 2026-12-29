@@ -518,10 +518,15 @@ body.touch-ui #zone-label{font-size:13.5px}
 
 function canvasToPngBlob(canvasEl) {
   if (!canvasEl || !canvasEl.width || !canvasEl.height) return Promise.resolve(null);
+  // Lossless WebP (quality 1) when the browser supports it, else PNG. Check blob.type / blobExt().
   return new Promise((resolve) => {
-    canvasEl.toBlob((blob) => resolve(blob || null), "image/png");
+    canvasEl.toBlob((blob) => {
+      if (blob && blob.type === "image/webp") return resolve(blob);
+      canvasEl.toBlob((b2) => resolve(b2 || null), "image/png");
+    }, "image/webp", 1);
   });
 }
+function blobExt(blob) { return blob && blob.type === "image/webp" ? "webp" : "png"; }
 
 function stitchRangeSheetCanvas(rangeKey) {
   const startIdx = SHEET_RANGES.indexOf(rangeKey) * 100;
@@ -620,7 +625,7 @@ async function collectPackedAssetFiles(onlyCustom = false) {
     const blob = await canvasToPngBlob(sheetCanvas);
     if (!blob) continue;
 
-    const sheetPath = `sheets/sheet_${rng}.png`;
+    const sheetPath = `sheets/sheet_${rng}.${blobExt(blob)}`;
     files.push({ path: sheetPath, blob });
     manifest.sheets[rng] = `assets/${sheetPath}`;
   }
@@ -640,7 +645,7 @@ async function collectPackedAssetFiles(onlyCustom = false) {
     const blob = await canvasToPngBlob(sp.canvas);
     if (!blob) continue;
 
-    const charPath = `sprites/characters/${entry.id}.png`;
+    const charPath = `sprites/characters/${entry.id}.${blobExt(blob)}`;
     files.push({ path: charPath, blob });
     manifest.sprites[entry.id] = {
       file: `assets/${charPath}`,
@@ -670,7 +675,7 @@ async function collectPackedAssetFiles(onlyCustom = false) {
     const blob = await canvasToPngBlob(sp.canvas);
     if (!blob) continue;
 
-    const walkPath = `sprites/monsters/${walkKey}.png`;
+    const walkPath = `sprites/monsters/${walkKey}.${blobExt(blob)}`;
     files.push({ path: walkPath, blob });
     manifest.sprites[walkKey] = {
       file: `assets/${walkPath}`,
@@ -683,7 +688,7 @@ async function collectPackedAssetFiles(onlyCustom = false) {
   if (monstersPacked.canvas) {
     const blob = await canvasToPngBlob(monstersPacked.canvas);
     if (blob) {
-      const atlasPath = "sheets/monsters_atlas.png";
+      const atlasPath = `sheets/monsters_atlas.${blobExt(blob)}`;
       files.push({ path: atlasPath, blob });
       manifest.atlases.monsters = `assets/${atlasPath}`;
       Object.assign(manifest.sprites, monstersPacked.entries);
@@ -699,7 +704,7 @@ async function collectPackedAssetFiles(onlyCustom = false) {
   if (itemsPacked.canvas) {
     const blob = await canvasToPngBlob(itemsPacked.canvas);
     if (blob) {
-      const atlasPath = "sheets/items_atlas.png";
+      const atlasPath = `sheets/items_atlas.${blobExt(blob)}`;
       files.push({ path: atlasPath, blob });
       manifest.atlases.items = `assets/${atlasPath}`;
       Object.assign(manifest.sprites, itemsPacked.entries);
