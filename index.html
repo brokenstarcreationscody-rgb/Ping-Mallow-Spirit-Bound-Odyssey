@@ -8429,7 +8429,7 @@ function pickSpriteId(id) {
 // A villager normally wears the shared skin for its type (villager_child, villager_elder...). If a skin was loaded
 // for that villager by name in the Asset Studio (for example amb_pim), the villager wears it instead.
 function npcSpriteKey(npc) {
-  if (npc && npc.spriteId && npc.spriteId !== npc.id && (rawCustomDataUrls[npc.id] || rawCustomDataUrls[npc.id + "_walk"])) return npc.id;
+  if (npc && npc.spriteId && npc.spriteId !== npc.id && (rawCustomDataUrls[npc.id] || rawCustomDataUrls[npc.id + "_walk"] || processedSprites[npc.id + "_walk"] || (npc.id.indexOf("amb_") === 0 && processedSprites[npc.id]))) return npc.id;
   return (npc && (npc.spriteId || npc.id)) || "";
 }
 
