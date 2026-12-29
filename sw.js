@@ -23,6 +23,14 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
+  // The art manifest and the map must always come fresh, or new sprites never show up (cache copy only if offline).
+  if (sameOrigin && /\/assets\/(manifest|map)\.json$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req, { cache: "no-store" }).then((res) => { if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       if (res && (res.ok || res.type === "opaque")) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
