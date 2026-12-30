@@ -6320,31 +6320,45 @@ async function loadPackedAssetsFromManifest(manifestUrl = "assets/manifest.json"
   }
 
   if (manifest.sprites) {
-    for (const [id, info] of Object.entries(manifest.sprites)) {
-      if (info.file) {
-        const img = await loadImageElement(versioned(info.file));
-        const c = document.createElement("canvas");
-        c.width = img.naturalWidth || img.width;
-        c.height = img.naturalHeight || img.height;
-        c.getContext("2d").drawImage(img, 0, 0);
-        processedSprites[id] = {
-          canvas: c,
-          dataUrl: c.toDataURL("image/png"),
-          isWalkSheet: Boolean(info.isWalkSheet)
-        };
-      } else if (info.atlas && atlasImages[info.atlas]) {
-        const atlasImg = atlasImages[info.atlas];
-        const c = document.createElement("canvas");
-        c.width = info.w;
-        c.height = info.h;
-        c.getContext("2d").drawImage(atlasImg, info.x, info.y, info.w, info.h, 0, 0, info.w, info.h);
-        processedSprites[id] = {
-          canvas: c,
-          dataUrl: c.toDataURL("image/png"),
-          isWalkSheet: false
-        };
+    // Sprites load several at a time. Each one is drawn to a canvas as soon as it arrives and the image is then
+    // dropped, so memory stays low. The PNG data address is only made when something asks for it.
+    const withLazyUrl = (canvas, isWalk) => {
+      const entry = { canvas, isWalkSheet: isWalk };
+      let cached = null;
+      Object.defineProperty(entry, "dataUrl", {
+        enumerable: true, configurable: true,
+        get() { if (cached === null) cached = canvas.toDataURL("image/png"); return cached; },
+        set(v) { cached = v; }
+      });
+      return entry;
+    };
+    const jobs = Object.entries(manifest.sprites);
+    let next = 0;
+    const worker = async () => {
+      while (next < jobs.length) {
+        const [id, info] = jobs[next++];
+        try {
+          if (info.file) {
+            const img = await loadImageElement(versioned(info.file));
+            const c = document.createElement("canvas");
+            c.width = img.naturalWidth || img.width;
+            c.height = img.naturalHeight || img.height;
+            c.getContext("2d").drawImage(img, 0, 0);
+            processedSprites[id] = withLazyUrl(c, Boolean(info.isWalkSheet));
+          } else if (info.atlas && atlasImages[info.atlas]) {
+            const atlasImg = atlasImages[info.atlas];
+            const c = document.createElement("canvas");
+            c.width = info.w;
+            c.height = info.h;
+            c.getContext("2d").drawImage(atlasImg, info.x, info.y, info.w, info.h, 0, 0, info.w, info.h);
+            processedSprites[id] = withLazyUrl(c, false);
+          }
+        } catch (e) {
+          console.warn("Sprite skipped:", id, e && e.message);
+        }
       }
-    }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
   }
 
   Object.keys(hueCache).forEach((k) => delete hueCache[k]);
