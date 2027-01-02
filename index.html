@@ -8683,6 +8683,8 @@ function paintTerrainCell(cctx, c, r, x, y, tpx, skipUp) {
     return;
   }
   const o = OVERLAY_MAP[r][c];
+  // A cell under a building picture never shows the old tile-built building, in the flat view or the 3D view.
+  if (!activeInteriorId && BLDG_PIC.cells && BLDG_PIC.cells[r * MAP_COLS + c]) skipUp = true;
   if (skipUp && !activeInteriorId && (upClass[o] === 2 || upWallBase[BASE_MAP[r][c]] === 1)) {
     // A standing building wall replaces this cell in the 3D view, so the ground here shows the plain ground nearby.
     let br = r, bc = c;
