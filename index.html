@@ -307,6 +307,7 @@ body.touch-ui #zone-label{font-size:13.5px}
     <button class="menu-item" onclick="menuAction(openPartyModal)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.6-.2 4.2 1.4 4.5 4.3"/></svg>Party<kbd>P</kbd></button>
     <div class="menu-sep"></div>
     <label class="menu-zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/></svg>Zoom<input type="range" id="zoom-slider" min="0.40" max="1.05" step="0.03" value="0.62" /></label>
+    <button class="menu-item" id="sound-menu-btn" onclick="toggleSound()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span id="sound-menu-label">Sound: On</span></button>
     <button class="menu-item" onclick="menuAction(saveGameLocal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Save game</button>
     <div id="menu-workshop">
       <div class="menu-sep"></div>
@@ -8676,7 +8677,7 @@ function paintTerrainCell(cctx, c, r, x, y, tpx, skipUp) {
     cctx.drawImage(tCanvas, -tpx / 2, -tpx / 2, tpx, tpx);
     cctx.restore();
   };
-  if (!activeInteriorId && BLDG_PIC.cells && BLDG_PIC.cells[r * MAP_COLS + c]) {
+  if (BLDG_GRASS_GROUND && !activeInteriorId && BLDG_PIC.cells && BLDG_PIC.cells[r * MAP_COLS + c]) {
     // This cell belongs to a building that has a picture: show the plain ground the picture stands on.
     put(tileCanvases256[BLDG_PIC.ground[r * MAP_COLS + c]] || tileCanvases256[0], 0);
     return;
@@ -8700,6 +8701,7 @@ function paintTerrainCell(cctx, c, r, x, y, tpx, skipUp) {
 // A building can have one painted picture. It stands over the same tiles, the door tile still warps inside,
 // and a building with no picture keeps its tile-built look.
 const BUILDING_ART_META = {};   // slug -> { doorFx: where the door sits across the picture (0-1), scale }
+const BLDG_GRASS_GROUND = false;   // false: the ground behind a building picture is the original path/ground tiles
 const BLDG_PIC = { cells: null, ground: null, solid: null, list: [] };
 function bldgSlug(b) { return String(b.name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); }
 function bldgArtKey(b) { return "bldg_" + bldgSlug(b); }
@@ -14863,6 +14865,98 @@ function mpGiftOnMsg(m) {
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }
+</script>
+
+<script>
+/* ---------- Sound: soft button sounds and a gentle ambient bed, all made in the browser (no audio files) ---------- */
+(function () {
+  let ctx = null, master = null, sfxBus = null, ambBus = null, started = false, timer = null;
+  let on = true;
+  try { on = localStorage.getItem("PM_sound") !== "off"; } catch (e) {}
+  function label() { const l = document.getElementById("sound-menu-label"); if (l) l.textContent = "Sound: " + (on ? "On" : "Off"); }
+  function makeReverb(c) {
+    const len = c.sampleRate * 3.2, buf = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    const cv = c.createConvolver(); cv.buffer = buf; return cv;
+  }
+  function init() {
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = on ? 1 : 0; master.connect(ctx.destination);
+    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
+    ambBus = ctx.createGain(); ambBus.gain.value = 0.0; ambBus.connect(master);
+    const rv = makeReverb(ctx), rg = ctx.createGain(); rg.gain.value = 0.55; ambBus.connect(rv); rv.connect(rg); rg.connect(master);
+    return true;
+  }
+  function tone(freq, t, dur, vol, type, dest, attack) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    const a = attack || 0.01;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05); return o;
+  }
+  // soft button tick: a short rounded two-note blip
+  window.pmClick = function (kind) {
+    if (!on || !ctx || ctx.state !== "running") return;
+    const t = ctx.currentTime, lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2200; lp.connect(sfxBus);
+    if (kind === "open") { tone(392, t, 0.16, 0.05, "sine", lp); tone(587, t + 0.05, 0.2, 0.04, "sine", lp); }
+    else { tone(520 + Math.random() * 40, t, 0.09, 0.05, "sine", lp); tone(780, t + 0.02, 0.07, 0.02, "triangle", lp); }
+  };
+  // ambient: a low warm pad, a breath of wind, and a slow wandering pentatonic note every few seconds
+  const SCALE = [146.83, 164.81, 185.0, 220.0, 246.94, 293.66, 329.63, 369.99, 440.0]; // D major pentatonic-ish
+  function startAmbient() {
+    const t = ctx.currentTime;
+    [73.42, 110.0, 146.83].forEach((f, i) => {
+      [-3, 3].forEach(det => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+        o.type = "sine"; o.frequency.value = f; o.detune.value = det + i; g.gain.value = 0.035 / (1 + i * 0.4);
+        lp.type = "lowpass"; lp.frequency.value = 500;
+        const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.05 + i * 0.03; lg.gain.value = 0.012; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+        o.connect(g); g.connect(lp); lp.connect(ambBus); o.start();
+      });
+    });
+    // wind: filtered noise with a slow swell
+    const nb = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = 0.7;
+    const wg = ctx.createGain(); wg.gain.value = 0.02;
+    const wl = ctx.createOscillator(), wlg = ctx.createGain(); wl.frequency.value = 0.07; wlg.gain.value = 0.012; wl.connect(wlg); wlg.connect(wg.gain); wl.start();
+    ns.connect(bp); bp.connect(wg); wg.connect(ambBus); ns.start();
+    ambBus.gain.setValueAtTime(0, t); ambBus.gain.linearRampToValueAtTime(1, t + 6);
+    let last = 3;
+    const next = () => {
+      if (ctx.state === "running" && on && !document.hidden) {
+        last = Math.max(0, Math.min(SCALE.length - 1, last + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+        const f = SCALE[last], tt = ctx.currentTime + 0.05;
+        tone(f, tt, 5.5, 0.035, "sine", ambBus, 0.9);
+        tone(f * 2, tt, 3.5, 0.01, "triangle", ambBus, 1.2);
+        if (Math.random() < 0.3) tone(SCALE[Math.max(0, last - 3)], tt + 1.4, 5, 0.025, "sine", ambBus, 1.1);
+      }
+      timer = setTimeout(next, 5200 + Math.random() * 5200);
+    };
+    timer = setTimeout(next, 1500);
+  }
+  function wake() {
+    if (!init()) return;
+    if (ctx.state === "suspended") ctx.resume();
+    if (!started) { started = true; startAmbient(); }
+  }
+  document.addEventListener("pointerdown", function (e) {
+    wake();
+    const el = e.target && e.target.closest && e.target.closest("button, .menu-item, [role=button], .btn, select, summary");
+    if (el && !el.disabled) pmClick(el.id === "menu-btn" ? "open" : "tick");
+  }, true);
+  document.addEventListener("keydown", function () { wake(); }, { once: true, capture: true });
+  document.addEventListener("visibilitychange", function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
+  window.toggleSound = function () {
+    on = !on; try { localStorage.setItem("PM_sound", on ? "on" : "off"); } catch (e) {}
+    if (ctx && master) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.08);
+    label(); if (on) { wake(); setTimeout(() => pmClick("open"), 60); }
+  };
+  label();
+})();
 </script>
 </body>
 </html>
