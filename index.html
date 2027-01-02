@@ -723,7 +723,7 @@ async function collectPackedAssetFiles(onlyCustom = false) {
     files.push({ path, blob });
     manifest.sprites[key] = { file: `assets/${path}`, isWalkSheet: false };
     const m = BUILDING_ART_META[bldgSlug(b)];
-    if (m) manifest.buildings[bldgSlug(b)] = { doorFx: m.doorFx, scale: m.scale };
+    if (m) manifest.buildings[bldgSlug(b)] = { doorFx: m.doorFx, doorFy: m.doorFy, scale: m.scale };
   }
 
   files.push({
@@ -8103,6 +8103,11 @@ function isTileWalkable(tx, ty) {
   const rows = Array.isArray(BASE_MAP) ? BASE_MAP.length : 0;
   const cols = rows > 0 && Array.isArray(BASE_MAP[0]) ? BASE_MAP[0].length : 0;
   if (tx < 0 || ty < 0 || tx >= cols || ty >= rows) return false;
+  if (BLDG_PIC.solid && !activeInteriorId) {
+    const sv = BLDG_PIC.solid[ty * cols + tx];
+    if (sv === 1) return false;
+    if (sv === 2) return true;
+  }
 
   const overlayId = Array.isArray(OVERLAY_MAP) && Array.isArray(OVERLAY_MAP[ty])
     ? OVERLAY_MAP[ty][tx]
@@ -8695,7 +8700,7 @@ function paintTerrainCell(cctx, c, r, x, y, tpx, skipUp) {
 // A building can have one painted picture. It stands over the same tiles, the door tile still warps inside,
 // and a building with no picture keeps its tile-built look.
 const BUILDING_ART_META = {};   // slug -> { doorFx: where the door sits across the picture (0-1), scale }
-const BLDG_PIC = { cells: null, ground: null, list: [] };
+const BLDG_PIC = { cells: null, ground: null, solid: null, list: [] };
 function bldgSlug(b) { return String(b.name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); }
 function bldgArtKey(b) { return "bldg_" + bldgSlug(b); }
 function bldgArtEntry(b) { const e = processedSprites[bldgArtKey(b)]; return (e && e.canvas && e.canvas.width) ? e : null; }
@@ -8703,16 +8708,31 @@ function bldgPicRect(b, e) {
   const T = TILE_SIZE, meta = BUILDING_ART_META[bldgSlug(b)] || {};
   const fx = Number.isFinite(meta.doorFx) ? meta.doorFx : 0.5;
   const sc = (Number.isFinite(meta.scale) && meta.scale > 0) ? meta.scale : 1;
+  const fy = Number.isFinite(meta.doorFy) ? meta.doorFy : 0.97;
   const ar = e.canvas.height / e.canvas.width;
   let w = (b.w + 0.5) * T * sc;
   const maxH = (Math.max(b.h, 3) + 1.2) * T * sc;
   if (w * ar > maxH) w = maxH / ar;
-  return { x0: (b.doorX + 0.5) * T - fx * w, w, h: w * ar, yb: (b.doorY + 1) * T };
+  const h = w * ar, base = (b.doorY + 1) * T;
+  // The picture is pinned by its door: the point where the entrance meets the ground sits on the bottom edge of the door tile.
+  return { x0: (b.doorX + 0.5) * T - fx * w, w, h, base, yb: base + (1 - fy) * h };
+}
+// The tiles a picture really blocks: the front of the building, as wide as the picture is. Its roof
+// overhang, and any steps or ground drawn in front of the door, can be walked behind or onto.
+function bldgBodyCells(b, R) {
+  const T = TILE_SIZE, n = Math.max(1, Math.min(2, b.h - 1)), out = [];
+  const lo = R.x0 + 0.04 * R.w, hi = R.x0 + 0.96 * R.w;
+  for (let c = Math.floor(lo / T); c <= Math.floor(hi / T); c++) {
+    const cx = (c + 0.5) * T;
+    if (cx < lo || cx > hi) continue;
+    for (let r = b.doorY - n + 1; r <= b.doorY; r++) { if (c === b.doorX && r === b.doorY) continue; out.push([c, r]); }
+  }
+  return out;
 }
 function rebuildBuildingArt() {
   try { upInit(); } catch (e) {}
   const cols = MAP_COLS, rows = MAP_ROWS;
-  const cells = new Uint8Array(cols * rows), ground = new Int16Array(cols * rows), list = [];
+  const cells = new Uint8Array(cols * rows), ground = new Int16Array(cols * rows), solid = new Uint8Array(cols * rows), list = [];
   BUILDINGS.forEach(b => {
     const e = bldgArtEntry(b);
     if (!e) return;
@@ -8732,6 +8752,16 @@ function rebuildBuildingArt() {
     }
     list.push({ b, e });
   });
+  // Walking follows the picture: its body blocks, and old building tiles that no picture covers are free again.
+  for (const it of list) for (const [c, r] of bldgBodyCells(it.b, bldgPicRect(it.b, it.e))) if (c >= 0 && r >= 0 && c < cols && r < rows) solid[r * cols + c] = 1;
+  for (const it of list) {
+    const b = it.b, y0 = Math.max(0, b.doorY - b.h + 1);
+    for (let r = y0; r <= b.doorY; r++) for (let c = b.x; c < b.x + b.w; c++) {
+      if (c < 0 || c >= cols || !cells[r * cols + c] || solid[r * cols + c] || (c === b.doorX && r === b.doorY)) continue;
+      solid[r * cols + c] = 2;
+    }
+  }
+  BLDG_PIC.solid = list.length ? solid : null;
   BLDG_PIC.cells = list.length ? cells : null;
   BLDG_PIC.ground = ground;
   BLDG_PIC.list = list;
@@ -8938,12 +8968,12 @@ function pushUprightPieces(list, P3, vw, vh, interior) {
       if (xl > vw + 60 || xl + wpx < -60 || yb - hpx > vh + 60 || yb < -60) continue;
       const cvs = it.e.canvas;
       list.push({
-        y: gY - 28,
+        y: R.base - 28,
         up: () => {
           drawBldgShadow(xl + wpx / 2, yb - 2, wpx * 0.56, Math.max(4, wpx * 0.09));
           ctx.save();
           ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-          const hides = gY > feetY + 2 && xl < bx1 && xl + wpx > bx0 && yb - hpx < by1 && yb > by0;
+          const hides = R.base > feetY + 2 && xl < bx1 && xl + wpx > bx0 && yb - hpx < by1 && yb > by0;
           if (!hides) { ctx.drawImage(cvs, xl, yb - hpx, wpx, hpx); }
           else {
             // Something stands behind the building: cut a see-through window around the player.
@@ -13013,7 +13043,7 @@ function drawBuildingPreview(cv, b) {
   x.fillStyle = "#1d2636"; x.fillRect(0, 0, cv.width, cv.height);
   const wTiles = b.w + 2, hTiles = Math.max(b.h, 3) + 2;
   const R = e ? bldgPicRect(b, e) : { x0: b.x * T, w: b.w * T, h: 0, yb: (b.doorY + 1) * T };
-  const worldTop = Math.min((b.doorY - b.h + 1) * T, R.yb - R.h) - 0.3 * T, worldBot = (b.doorY + 1) * T + 0.6 * T;
+  const worldTop = Math.min((b.doorY - b.h + 1) * T, R.yb - R.h) - 0.3 * T, worldBot = Math.max((b.doorY + 1) * T, R.yb) + 0.5 * T;
   const worldL = Math.min(b.x * T, R.x0) - 0.4 * T, worldR = Math.max((b.x + b.w) * T, R.x0 + R.w) + 0.4 * T;
   const sc = Math.min(cv.width / (worldR - worldL), cv.height / (worldBot - worldTop));
   const ox = (cv.width - (worldR - worldL) * sc) / 2 - worldL * sc, oy = (cv.height - (worldBot - worldTop) * sc) / 2 - worldTop * sc;
@@ -13025,10 +13055,12 @@ function drawBuildingPreview(cv, b) {
   if (e) {
     x.imageSmoothingQuality = "high";
     x.drawImage(e.canvas, ox + R.x0 * sc, oy + (R.yb - R.h) * sc, R.w * sc, R.h * sc);
-    const dxp = ox + (b.doorX + 0.5) * T * sc;
-    x.strokeStyle = "#ff5d5d"; x.lineWidth = 1.5; x.setLineDash([4, 3]);
-    x.beginPath(); x.moveTo(dxp, oy + (R.yb - R.h) * sc); x.lineTo(dxp, oy + R.yb * sc); x.stroke();
-    x.setLineDash([]);
+    // red = tiles the picture blocks; the cross is where the door meets the ground
+    x.fillStyle = "rgba(255,70,70,0.30)";
+    for (const [c, r] of bldgBodyCells(b, R)) x.fillRect(ox + c * T * sc, oy + r * T * sc, T * sc, T * sc);
+    const dxp = ox + (b.doorX + 0.5) * T * sc, dyp = oy + (b.doorY + 1) * T * sc;
+    x.strokeStyle = "#ff3030"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(dxp - 9, dyp); x.lineTo(dxp + 9, dyp); x.moveTo(dxp, dyp - 9); x.lineTo(dxp, dyp + 9); x.stroke();
   }
   cv._map = { sc, ox, oy, R, b };
 }
@@ -13037,7 +13069,7 @@ function renderBuildingStudio(grid, subbar) {
   subbar.innerHTML = `<div style="background:var(--ink-2); padding:8px 12px; border-radius:3px; border:1px solid var(--line); font-size:12px; line-height:1.5;">
     <strong>${have} of ${BUILDINGS.length}</strong> buildings have a picture. The rest keep their tile-built look.<br>
     Load a picture (PNG or WebP with a see-through background works best; a flat light background is removed for you). The picture is trimmed and fitted to the building's width.
-    <b>Click the door in the preview</b> so the picture's door lines up with the game's door tile (the gold square; the red dashed line is the door). Use the size buttons to make it a little smaller or bigger.
+    <b>Click the spot where the door meets the ground</b> in the preview. The picture then lines up with the game's door tile (the gold square), and the tiles it blocks show in red: you can walk behind the roof and on the steps in front, but not through the red. Use the size buttons to make it a little smaller or bigger.
     Then export the assets folder as usual: the pictures are saved inside it.</div>`;
   BUILDINGS.forEach((b, idx) => {
     const key = bldgArtKey(b), slug = bldgSlug(b), e = bldgArtEntry(b);
@@ -13074,9 +13106,11 @@ function renderBuildingStudio(grid, subbar) {
         const m = cv._map; if (!m) return;
         const rc = cv.getBoundingClientRect();
         const px = (ev.clientX - rc.left) * (cv.width / rc.width);
-        const worldX = (px - m.ox) / m.sc;
+        const py = (ev.clientY - rc.top) * (cv.height / rc.height);
+        const worldX = (px - m.ox) / m.sc, worldY = (py - m.oy) / m.sc;
         const fx = Math.max(0.03, Math.min(0.97, (worldX - m.R.x0) / m.R.w));
-        BUILDING_ART_META[slug] = Object.assign(BUILDING_ART_META[slug] || {}, { doorFx: Math.round(fx * 1000) / 1000 });
+        const fy = Math.max(0.3, Math.min(1, (worldY - (m.R.yb - m.R.h)) / m.R.h));
+        BUILDING_ART_META[slug] = Object.assign(BUILDING_ART_META[slug] || {}, { doorFx: Math.round(fx * 1000) / 1000, doorFy: Math.round(fy * 1000) / 1000 });
         saveBuildingMeta(); rebuildBuildingArt(); drawBuildingPreview(cv, b);
       };
       const bump = (f) => () => {
