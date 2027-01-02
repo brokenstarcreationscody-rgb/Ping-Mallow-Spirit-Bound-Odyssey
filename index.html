@@ -11559,7 +11559,7 @@ function buildScaledEncounter(template, level, kind = "wild") {
     questId: template.questId || null,
     drop: template.drop,
     rareDrop: template.rareDrop || null,
-    rareDropChance: template.rareDropChance ?? 0.15,
+    rareDropChance: template.rareDropChance ?? 0.30,
     bonusDrops: template.bonusDrops ? { ...template.bonusDrops } : null,
     tags: getFoeTags(template),
     bonusGold: template.bonusGold || 0,
@@ -12328,8 +12328,12 @@ function handleBattleVictory() {
   Object.entries(foe.bonusDrops || {}).forEach(([id, qty]) => addLoot(getDropDef(id), Number(qty) || 1));
   const rareDef = getDropDef(foe.rareDrop);
   if (rareDef) {
-    const chance = Math.min(0.6, (foe.rareDropChance ?? 0.15) + (foe.isRareHue ? 0.10 : 0));
-    if (Math.random() < chance) addLoot(rareDef, 1, true);
+    // Rare drops start at 30%, and every miss in a row for that same drop adds 6% (up to 75% total) until it drops.
+    window.__rarePity = window.__rarePity || {};
+    const miss = window.__rarePity[rareDef.id] || 0;
+    const chance = Math.min(0.75, (foe.rareDropChance ?? 0.30) + (foe.isRareHue ? 0.10 : 0) + miss * 0.06);
+    if (Math.random() < chance) { addLoot(rareDef, 1, true); window.__rarePity[rareDef.id] = 0; }
+    else window.__rarePity[rareDef.id] = miss + 1;
   }
   const lootText = lootList.length
     ? " & " + lootList.map(l => `${l.qty > 1 ? l.qty + "x " : ""}${l.name}${l.isRareRoll ? " ★" : ""}`).join(", ")
