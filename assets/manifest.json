@@ -2050,239 +2050,298 @@
   "buildings": {
     "pippin_s_provisions": {
       "doorFx": 0.32,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "bramble_s_apothecary": {
       "doorFx": 0.28,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "barnaby_s_sanctum": {
       "doorFx": 0.39,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "fizz_s_trapworks": {
       "doorFx": 0.5,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "tusker_s_rest_camp": {
       "doorFx": 0.5,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "monster_collector_guild": {
       "doorFx": 0.51,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.96
     },
     "cutter_s_gatehouse": {
       "doorFx": 0.32,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "prism_s_hue_parlor": {
       "doorFx": 0.31,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "puddles_oddity_shop": {
       "doorFx": 0.35,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "wick_s_lamp_loft": {
       "doorFx": 0.32,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "bristle_s_lodge": {
       "doorFx": 0.49,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "ping_mallow_s_cabin": {
       "doorFx": 0.506,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "ruined_violet_chapel": {
       "doorFx": 0.497,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "fern_s_spore_apothecary": {
       "doorFx": 0.321,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "thornton_s_cedar_lodge": {
       "doorFx": 0.507,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.92
     },
     "hazel_s_grove_lodge": {
       "doorFx": 0.501,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "osric_s_relic_forge": {
       "doorFx": 0.278,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.9
     },
     "marina_s_harbor_galley": {
       "doorFx": 0.317,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.92
     },
     "coral_s_tidepool_curios": {
       "doorFx": 0.435,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "gulliver_s_guide_hall": {
       "doorFx": 0.501,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.96
     },
     "dory_s_dock_infirmary": {
       "doorFx": 0.408,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "pike_s_net_trap_shed": {
       "doorFx": 0.434,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "sunspire_curio_pavilion": {
       "doorFx": 0.503,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "sunspire_sanctuary": {
       "doorFx": 0.443,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "marigold_s_terrace_cafe": {
       "doorFx": 0.334,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.94
     },
     "brindle_s_ranger_supply": {
       "doorFx": 0.446,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "nettle_s_tonic_stall": {
       "doorFx": 0.317,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "vesper_s_lantern_archive": {
       "doorFx": 0.5,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "mordecai_s_sanctuary": {
       "doorFx": 0.494,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "maren_s_gravekeeper_lodge": {
       "doorFx": 0.305,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "duskhollow_cottage": {
       "doorFx": 0.311,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.86
     },
     "lamp_keeper_s_cottage": {
       "doorFx": 0.355,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "cinder_s_obsidian_forge": {
       "doorFx": 0.357,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "basalt_s_summit_camp": {
       "doorFx": 0.311,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.92
     },
     "kettle_s_forge_kitchen": {
       "doorFx": 0.253,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.82
     },
     "garnet_s_apothecary": {
       "doorFx": 0.455,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "ashspire_bunkhouse": {
       "doorFx": 0.233,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.85
     },
     "frostpine_provisioner": {
       "doorFx": 0.36,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "frostpine_rest_hearth": {
       "doorFx": 0.335,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "astrid_s_relic_forge": {
-      "doorFx": 0.467,
-      "scale": 1
+      "doorFx": 0.27,
+      "scale": 1,
+      "doorFy": 0.9
     },
     "spruce_s_tonic_house": {
       "doorFx": 0.433,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "sable_s_pelt_exchange": {
       "doorFx": 0.531,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "trapper_s_cottage": {
       "doorFx": 0.319,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "woodcutter_s_cottage": {
       "doorFx": 0.294,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "thornwick_trade_hall": {
       "doorFx": 0.508,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.97
     },
     "thornwick_wayfarer_inn": {
       "doorFx": 0.238,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "dobbin_s_caravan_kitchen": {
       "doorFx": 0.346,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "wren_s_crossroads_clinic": {
       "doorFx": 0.37,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "tamsin_s_salt_wards": {
       "doorFx": 0.726,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.88
     },
     "mirefen_herbalist_hut": {
       "doorFx": 0.332,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.72
     },
     "mirefen_causeway_camp": {
       "doorFx": 0.533,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.75
     },
     "moss_s_stilt_sickroom": {
       "doorFx": 0.59,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.7
     },
     "tuck_s_smokehouse": {
       "doorFx": 0.532,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.8
     },
     "heron_s_snare_shop": {
       "doorFx": 0.356,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.78
     },
     "cinderfall_armory": {
       "doorFx": 0.503,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "cinderfall_ward_post": {
       "doorFx": 0.658,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.93
     },
     "ashby_s_field_infirmary": {
       "doorFx": 0.329,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.85
     },
     "ladle_s_mess_hall": {
       "doorFx": 0.234,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.95
     },
     "malakor_s_slag_forge": {
       "doorFx": 0.359,
-      "scale": 1
+      "scale": 1,
+      "doorFy": 0.92
     }
   }
 }
