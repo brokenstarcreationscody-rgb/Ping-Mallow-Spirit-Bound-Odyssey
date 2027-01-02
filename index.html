@@ -711,6 +711,21 @@ async function collectPackedAssetFiles(onlyCustom = false) {
     }
   }
 
+  manifest.buildings = {};
+  for (const b of BUILDINGS) {
+    const key = bldgArtKey(b);
+    if (onlyCustom && !rawCustomDataUrls[key]) continue;
+    const sp = processedSprites[key];
+    if (!sp || !sp.canvas || !sp.canvas.width) continue;
+    const blob = await canvasToPngBlob(sp.canvas);
+    if (!blob) continue;
+    const path = `sprites/buildings/${key}.${blobExt(blob)}`;
+    files.push({ path, blob });
+    manifest.sprites[key] = { file: `assets/${path}`, isWalkSheet: false };
+    const m = BUILDING_ART_META[bldgSlug(b)];
+    if (m) manifest.buildings[bldgSlug(b)] = { doorFx: m.doorFx, scale: m.scale };
+  }
+
   files.push({
     path: "manifest.json",
     blob: new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" })
@@ -6247,6 +6262,10 @@ async function loadSavedAssetsFromDB() {
     });
   }
   if (PLAYER_MODE) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem("PM_bldg_meta") || "{}");
+    for (const [slug, m] of Object.entries(saved)) BUILDING_ART_META[slug] = Object.assign(BUILDING_ART_META[slug] || {}, m);
+  } catch (e) {}
 
   try {
     const db = await openAssetDB();
@@ -6361,6 +6380,10 @@ async function loadPackedAssetsFromManifest(manifestUrl = "assets/manifest.json"
     await Promise.all(Array.from({ length: 6 }, worker));
   }
 
+  if (manifest.buildings && typeof manifest.buildings === "object") {
+    for (const [slug, m] of Object.entries(manifest.buildings)) BUILDING_ART_META[slug] = Object.assign({}, m);
+  }
+  try { rebuildBuildingArt(); } catch (e) { console.warn("Building pictures skipped:", e && e.message); }
   Object.keys(hueCache).forEach((k) => delete hueCache[k]);
   return manifest;
 }
@@ -6373,6 +6396,48 @@ async function loadMapFromFile(mapUrl = "assets/map.json") {
   return mapData;
 }
 
+// A building picture keeps its own transparency. A picture with a flat light background (a JPG, say) has that
+// background knocked out from the edges in. The result is trimmed to the building.
+function processBuildingArt(img) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, w, h), px = d.data;
+  const A = (i) => px[i * 4 + 3];
+  const corners = [0, w - 1, (h - 1) * w, h * w - 1];
+  if (corners.every(i => A(i) > 200)) {
+    let br = 0, bg = 0, bb = 0;
+    corners.forEach(i => { br += px[i * 4]; bg += px[i * 4 + 1]; bb += px[i * 4 + 2]; });
+    br /= 4; bg /= 4; bb /= 4;
+    const near = (i) => Math.abs(px[i * 4] - br) <= 30 && Math.abs(px[i * 4 + 1] - bg) <= 30 && Math.abs(px[i * 4 + 2] - bb) <= 30;
+    const seen = new Uint8Array(w * h), stack = [];
+    const push = (xx, yy) => { if (xx < 0 || yy < 0 || xx >= w || yy >= h) return; const i = yy * w + xx; if (seen[i] || A(i) === 0 || !near(i)) return; seen[i] = 1; stack.push(i); };
+    for (let xx = 0; xx < w; xx++) { push(xx, 0); push(xx, h - 1); }
+    for (let yy = 0; yy < h; yy++) { push(0, yy); push(w - 1, yy); }
+    while (stack.length) {
+      const i = stack.pop(), xx = i % w, yy = (i - xx) / w;
+      px[i * 4 + 3] = 0;
+      push(xx + 1, yy); push(xx - 1, yy); push(xx, yy + 1); push(xx, yy - 1);
+    }
+    x.putImageData(d, 0, 0);
+  }
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    if (px[(yy * w + xx) * 4 + 3] > 12) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (yy < minY) minY = yy; if (yy > maxY) maxY = yy; }
+  }
+  if (maxX < 0) return c;
+  // Trim to the building, and keep it to a size a phone can hold (59 of them are in memory at once).
+  const cw = maxX - minX + 1, ch = maxY - minY + 1, k = Math.min(1, 768 / Math.max(cw, ch));
+  const out = document.createElement("canvas");
+  out.width = Math.max(1, Math.round(cw * k)); out.height = Math.max(1, Math.round(ch * k));
+  const ox = out.getContext("2d");
+  ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = "high";
+  ox.drawImage(c, minX, minY, cw, ch, 0, 0, out.width, out.height);
+  return out;
+}
+
 function applyCustomAssetKey(key, dataUrl, saveToDb = true) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -6381,6 +6446,10 @@ function applyCustomAssetKey(key, dataUrl, saveToDb = true) {
         const rangeKey = key.replace("sheet_", "");
         loadedSheetSources[rangeKey] = dataUrl;
         sliceAndNormalizeTileSheet(img, rangeKey);
+      } else if (key.startsWith("bldg_")) {
+        const bc = processBuildingArt(img);
+        processedSprites[key] = { canvas: bc, dataUrl: bc.toDataURL("image/png"), isWalkSheet: false };
+        try { rebuildBuildingArt(); } catch (e) {}
       } else {
         const enableKey = document.getElementById("opt-chromakey")?.checked ?? true;
         const tol = Number(document.getElementById("opt-tolerance")?.value ?? 52);
@@ -6648,6 +6717,7 @@ function initBuildingInteriors() {
       }
     }
   });
+  try { rebuildBuildingArt(); } catch (e) {}
 }
 
 function cloneGrid2D(grid) {
@@ -8579,12 +8649,14 @@ function tileIdOf(c) {
 }
 function terrainRegionHash(c0, r0, cols, rows) {
   let h = 17;
+  const bp = activeInteriorId ? null : BLDG_PIC.cells;
   for (let r = r0; r < r0 + rows; r++) {
     const br = BASE_MAP[r], orow = OVERLAY_MAP[r], brr = BASE_ROT_MAP[r], orr = OVERLAY_ROT_MAP[r];
     for (let c = c0; c < c0 + cols; c++) {
       const b = br[c], o = orow[c];
       h = (Math.imul(h, 31) + b * 7 + tileIdOf(tileCanvases256[b] || tileCanvases256[0])) | 0;
       h = (Math.imul(h, 31) + o * 13 + (o >= 0 ? tileIdOf(tileCanvases256[o]) : 0) + brr[c] * 3 + orr[c]) | 0;
+      if (bp) h = (Math.imul(h, 31) + bp[r * MAP_COLS + c]) | 0;
     }
   }
   return h;
@@ -8599,6 +8671,11 @@ function paintTerrainCell(cctx, c, r, x, y, tpx, skipUp) {
     cctx.drawImage(tCanvas, -tpx / 2, -tpx / 2, tpx, tpx);
     cctx.restore();
   };
+  if (!activeInteriorId && BLDG_PIC.cells && BLDG_PIC.cells[r * MAP_COLS + c]) {
+    // This cell belongs to a building that has a picture: show the plain ground the picture stands on.
+    put(tileCanvases256[BLDG_PIC.ground[r * MAP_COLS + c]] || tileCanvases256[0], 0);
+    return;
+  }
   const o = OVERLAY_MAP[r][c];
   if (skipUp && !activeInteriorId && (upClass[o] === 2 || upWallBase[BASE_MAP[r][c]] === 1)) {
     // A standing building wall replaces this cell in the 3D view, so the ground here shows the plain ground nearby.
@@ -8613,6 +8690,71 @@ function paintTerrainCell(cctx, c, r, x, y, tpx, skipUp) {
   }
   put(tileCanvases256[BASE_MAP[r][c]] || tileCanvases256[0], BASE_ROT_MAP[r][c]);
   if (o >= 0 && tileCanvases256[o] && !(skipUp && upClass[o] === 1)) put(tileCanvases256[o], OVERLAY_ROT_MAP[r][c]);
+}
+// ---------- Building pictures ----------
+// A building can have one painted picture. It stands over the same tiles, the door tile still warps inside,
+// and a building with no picture keeps its tile-built look.
+const BUILDING_ART_META = {};   // slug -> { doorFx: where the door sits across the picture (0-1), scale }
+const BLDG_PIC = { cells: null, ground: null, list: [] };
+function bldgSlug(b) { return String(b.name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); }
+function bldgArtKey(b) { return "bldg_" + bldgSlug(b); }
+function bldgArtEntry(b) { const e = processedSprites[bldgArtKey(b)]; return (e && e.canvas && e.canvas.width) ? e : null; }
+function bldgPicRect(b, e) {
+  const T = TILE_SIZE, meta = BUILDING_ART_META[bldgSlug(b)] || {};
+  const fx = Number.isFinite(meta.doorFx) ? meta.doorFx : 0.5;
+  const sc = (Number.isFinite(meta.scale) && meta.scale > 0) ? meta.scale : 1;
+  const ar = e.canvas.height / e.canvas.width;
+  let w = (b.w + 0.5) * T * sc;
+  const maxH = (Math.max(b.h, 3) + 1.2) * T * sc;
+  if (w * ar > maxH) w = maxH / ar;
+  return { x0: (b.doorX + 0.5) * T - fx * w, w, h: w * ar, yb: (b.doorY + 1) * T };
+}
+function rebuildBuildingArt() {
+  try { upInit(); } catch (e) {}
+  const cols = MAP_COLS, rows = MAP_ROWS;
+  const cells = new Uint8Array(cols * rows), ground = new Int16Array(cols * rows), list = [];
+  BUILDINGS.forEach(b => {
+    const e = bldgArtEntry(b);
+    if (!e) return;
+    const y0 = Math.max(0, b.doorY - b.h + 1), gr = Math.min(rows - 1, b.doorY + 1);
+    // The ground under and behind a picture is the grass (or other natural ground) growing around the building, not the path in front of it.
+    const votes = {};
+    for (let r = Math.max(0, b.doorY - b.h - 1); r <= Math.min(rows - 1, b.doorY + 2); r++) for (let c = Math.max(0, b.x - 2); c <= Math.min(cols - 1, b.x + b.w + 1); c++) {
+      const id = BASE_MAP[r][c], m = TILE_REGISTRY_500[id];
+      if (m && m.category === "terrain") votes[id] = (votes[id] || 0) + 1;
+    }
+    let gid = BASE_MAP[gr][b.doorX], best = 0;
+    for (const [id, n] of Object.entries(votes)) if (n > best) { best = n; gid = Number(id); }
+    for (let r = y0; r <= b.doorY; r++) for (let c = b.x; c < b.x + b.w; c++) {
+      if (c < 0 || c >= cols) continue;
+      const isDoor = (r === b.doorY && c === b.doorX);
+      if (isDoor || upClass[OVERLAY_MAP[r][c]] === 2 || upWallBase[BASE_MAP[r][c]] === 1) { cells[r * cols + c] = 1; ground[r * cols + c] = gid; }
+    }
+    list.push({ b, e });
+  });
+  BLDG_PIC.cells = list.length ? cells : null;
+  BLDG_PIC.ground = ground;
+  BLDG_PIC.list = list;
+}
+// Soft ground shadow under a picture (cx, cy = centre on screen/world, rx wide, ry tall).
+function drawBldgShadow(cx, cy, rx, ry) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, rx * 0.25, 0, 0, rx);
+  g.addColorStop(0, "rgba(8,10,22,0.42)");
+  g.addColorStop(1, "rgba(8,10,22,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function drawBldgPicFlat(it) {
+  const R = bldgPicRect(it.b, it.e);
+  drawBldgShadow(R.x0 + R.w / 2, R.yb - 2, R.w * 0.56, TILE_SIZE * 0.34);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(it.e.canvas, R.x0, R.yb - R.h, R.w, R.h);
+  ctx.restore();
 }
 const TERRAIN_MARGIN = 2;
 // The cache is a ring buffer: world tile (c, r) lives at slot (c mod cols, r mod rows). Walking one tile
@@ -8780,6 +8922,7 @@ function pushUprightPieces(list, P3, vw, vh, interior) {
   const T = TILE_SIZE, rows = BASE_MAP.length, cols = BASE_MAP[0].length;
   const wallish = (c, r) => {
     if (interior || r < 0 || c < 0 || r >= rows || c >= cols) return false;
+    if (BLDG_PIC.cells && BLDG_PIC.cells[r * cols + c]) return false;
     return upClass[OVERLAY_MAP[r][c]] === 2 || upWallBase[BASE_MAP[r][c]] === 1;
   };
   const feetY = state.player.y + 28;
@@ -8787,6 +8930,33 @@ function pushUprightPieces(list, P3, vw, vh, interior) {
   const bx0 = pg.x - 0.55 * T * pg.s, bx1 = pg.x + 0.55 * T * pg.s, by0 = pg.y - 1.2 * T * pg.s, by1 = pg.y;
   // Anything standing in front of the player that would hide them is drawn see-through.
   const alphaFor = (groundY, x, y, w, h) => (groundY > feetY + 2 && x < bx1 && x + w > bx0 && y < by1 && y + h > by0) ? 0.38 : 1;
+  if (!interior) {
+    for (const it of BLDG_PIC.list) {
+      const R = bldgPicRect(it.b, it.e), gY = R.yb;
+      const L = P3.project(R.x0, gY), Rt = P3.project(R.x0 + R.w, gY);
+      const wpx = Rt.x - L.x, hpx = wpx * R.h / R.w, yb = L.y, xl = L.x;
+      if (xl > vw + 60 || xl + wpx < -60 || yb - hpx > vh + 60 || yb < -60) continue;
+      const cvs = it.e.canvas;
+      list.push({
+        y: gY - 28,
+        up: () => {
+          drawBldgShadow(xl + wpx / 2, yb - 2, wpx * 0.56, Math.max(4, wpx * 0.09));
+          ctx.save();
+          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+          const hides = gY > feetY + 2 && xl < bx1 && xl + wpx > bx0 && yb - hpx < by1 && yb > by0;
+          if (!hides) { ctx.drawImage(cvs, xl, yb - hpx, wpx, hpx); }
+          else {
+            // Something stands behind the building: cut a see-through window around the player.
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, vw, vh); ctx.rect(bx0, by0, bx1 - bx0, by1 - by0); ctx.clip("evenodd");
+            ctx.drawImage(cvs, xl, yb - hpx, wpx, hpx); ctx.restore();
+            ctx.save(); ctx.beginPath(); ctx.rect(bx0, by0, bx1 - bx0, by1 - by0); ctx.clip(); ctx.globalAlpha = 0.38;
+            ctx.drawImage(cvs, xl, yb - hpx, wpx, hpx); ctx.restore();
+          }
+          ctx.restore();
+        }
+      });
+    }
+  }
   const rEnd = Math.min(rows - 1, P3.endRow + 1);
   for (let r = Math.max(0, P3.startRow - UP_WALL_MAX - 1); r <= rEnd; r++) {
     const orow = OVERLAY_MAP[r], brow = BASE_MAP[r];
@@ -9008,6 +9178,13 @@ function renderOverworld() {
     });
   });
 
+  if (!P3 && !painterActive && !activeInteriorId) {
+    for (const it of BLDG_PIC.list) {
+      const b = it.b;
+      if (b.x + b.w < startCol - 1 || b.x > endCol + 1 || b.doorY + 1 < startRow - 1 || b.doorY - b.h > endRow + 2) continue;
+      drawables.push({ x: (b.doorX + 0.5) * TILE_SIZE, y: (b.doorY + 1) * TILE_SIZE - 28, fn: () => drawBldgPicFlat(it) });
+    }
+  }
   if (typeof mpDrawables === "function") mpDrawables().forEach(d => drawables.push(d));
   if (P3) pushUprightPieces(drawables, P3, vw, vh, !!room);
   drawables.sort((a, b) => a.y - b.y).forEach(d => {
@@ -12632,6 +12809,7 @@ let studioTileSearch = "";
 
 const STUDIO_CATEGORIES = [
   { id: "tiles_500", label: "700-Tile Sheets (0–699)" },
+  { id: "buildings", label: `Buildings (${BUILDINGS.length})`, items: [] },
   { id: "leads", label: "Leads (2) + Wick", items: LEADS_DATA },
   { id: "npcs", label: "NPCs", items: NPCS_DATA },
   { id: "villagers", label: "Villager Sprites (shared, 8)", items: AMBIENT_SPRITES },
@@ -12676,6 +12854,8 @@ function renderStudioGrid() {
   const subbar = document.getElementById("studio-subbar");
   grid.innerHTML = "";
   subbar.innerHTML = "";
+
+  if (currentStudioTab === "buildings") { renderBuildingStudio(grid, subbar); return; }
 
   if (currentStudioTab === "tiles_500") {
     // 5 Sheet Slots (0-99, 100-199, 200-299, 300-399, 400-499)
@@ -12810,6 +12990,107 @@ function renderStudioGrid() {
         </label>
       ` : ""}
     `;
+    grid.appendChild(card);
+  });
+}
+
+
+// ---------- Buildings tab ----------
+function saveBuildingMeta() {
+  try { localStorage.setItem("PM_bldg_meta", JSON.stringify(BUILDING_ART_META)); } catch (e) {}
+}
+async function deleteRawAssetFromDB(key) {
+  delete rawCustomDataUrls[key];
+  try {
+    const db = await openAssetDB();
+    db.transaction(DB_STORE, "readwrite").objectStore(DB_STORE).delete(key);
+  } catch (e) {}
+}
+function drawBuildingPreview(cv, b) {
+  const e = bldgArtEntry(b), T = 128;
+  const x = cv.getContext("2d");
+  x.clearRect(0, 0, cv.width, cv.height);
+  x.fillStyle = "#1d2636"; x.fillRect(0, 0, cv.width, cv.height);
+  const wTiles = b.w + 2, hTiles = Math.max(b.h, 3) + 2;
+  const R = e ? bldgPicRect(b, e) : { x0: b.x * T, w: b.w * T, h: 0, yb: (b.doorY + 1) * T };
+  const worldTop = Math.min((b.doorY - b.h + 1) * T, R.yb - R.h) - 0.3 * T, worldBot = (b.doorY + 1) * T + 0.6 * T;
+  const worldL = Math.min(b.x * T, R.x0) - 0.4 * T, worldR = Math.max((b.x + b.w) * T, R.x0 + R.w) + 0.4 * T;
+  const sc = Math.min(cv.width / (worldR - worldL), cv.height / (worldBot - worldTop));
+  const ox = (cv.width - (worldR - worldL) * sc) / 2 - worldL * sc, oy = (cv.height - (worldBot - worldTop) * sc) / 2 - worldTop * sc;
+  // footprint tiles and door tile
+  for (let r = b.doorY - b.h + 1; r <= b.doorY; r++) for (let c = b.x; c < b.x + b.w; c++) {
+    x.fillStyle = (c === b.doorX && r === b.doorY) ? "#b8903a" : "#3a4658";
+    x.fillRect(ox + c * T * sc + 1, oy + r * T * sc + 1, T * sc - 2, T * sc - 2);
+  }
+  if (e) {
+    x.imageSmoothingQuality = "high";
+    x.drawImage(e.canvas, ox + R.x0 * sc, oy + (R.yb - R.h) * sc, R.w * sc, R.h * sc);
+    const dxp = ox + (b.doorX + 0.5) * T * sc;
+    x.strokeStyle = "#ff5d5d"; x.lineWidth = 1.5; x.setLineDash([4, 3]);
+    x.beginPath(); x.moveTo(dxp, oy + (R.yb - R.h) * sc); x.lineTo(dxp, oy + R.yb * sc); x.stroke();
+    x.setLineDash([]);
+  }
+  cv._map = { sc, ox, oy, R, b };
+}
+function renderBuildingStudio(grid, subbar) {
+  const have = BUILDINGS.filter(b => bldgArtEntry(b)).length;
+  subbar.innerHTML = `<div style="background:var(--ink-2); padding:8px 12px; border-radius:3px; border:1px solid var(--line); font-size:12px; line-height:1.5;">
+    <strong>${have} of ${BUILDINGS.length}</strong> buildings have a picture. The rest keep their tile-built look.<br>
+    Load a picture (PNG or WebP with a see-through background works best; a flat light background is removed for you). The picture is trimmed and fitted to the building's width.
+    <b>Click the door in the preview</b> so the picture's door lines up with the game's door tile (the gold square; the red dashed line is the door). Use the size buttons to make it a little smaller or bigger.
+    Then export the assets folder as usual: the pictures are saved inside it.</div>`;
+  BUILDINGS.forEach((b, idx) => {
+    const key = bldgArtKey(b), slug = bldgSlug(b), e = bldgArtEntry(b);
+    const meta = BUILDING_ART_META[slug] || {};
+    const card = document.createElement("div");
+    card.className = "studio-slot";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <strong style="font-size:13px;">${b.name}</strong>
+        <span class="badge ${e ? "rare" : ""}">${e ? "Picture" : "Tile look"}</span>
+      </div>
+      <div style="font-size:11px; color:var(--text-muted);">${b.town} &bull; ${b.w}&times;${b.h} tiles${e ? ` &bull; size ${Math.round((meta.scale || 1) * 100)}%` : ""}</div>
+      <canvas class="bldg-prev" width="300" height="230" style="width:100%; border-radius:3px; border:1px solid var(--line); ${e ? "cursor:crosshair;" : ""}"></canvas>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <label style="flex:1; text-align:center; padding:6px 8px; border-radius:3px; background:#1c3338; border:1px solid var(--teal); color:var(--accent); font-size:12px; font-weight:600; cursor:pointer;">
+          ${e ? "Replace" : "Load"} picture
+          <input type="file" accept="image/*" style="display:none;" />
+        </label>
+        ${e ? `<button class="bs-minus" style="padding:5px 9px;">&minus;</button><button class="bs-plus" style="padding:5px 9px;">+</button><button class="bs-del danger" style="padding:5px 9px;">Remove</button>` : ""}
+      </div>`;
+    const cv = card.querySelector("canvas");
+    drawBuildingPreview(cv, b);
+    card.querySelector("input[type=file]").onchange = async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const dataUrl = await readFileAsDataURL(f);
+      await applyCustomAssetKey(key, dataUrl, true);
+      if (!(BUILDING_ART_META[slug] && Number.isFinite(BUILDING_ART_META[slug].doorFx))) { BUILDING_ART_META[slug] = Object.assign(BUILDING_ART_META[slug] || {}, { doorFx: 0.5 }); saveBuildingMeta(); }
+      renderStudioGrid();
+      showToast(`Picture loaded for ${b.name}. Click its door in the preview.`);
+    };
+    if (e) {
+      cv.onclick = (ev) => {
+        const m = cv._map; if (!m) return;
+        const rc = cv.getBoundingClientRect();
+        const px = (ev.clientX - rc.left) * (cv.width / rc.width);
+        const worldX = (px - m.ox) / m.sc;
+        const fx = Math.max(0.03, Math.min(0.97, (worldX - m.R.x0) / m.R.w));
+        BUILDING_ART_META[slug] = Object.assign(BUILDING_ART_META[slug] || {}, { doorFx: Math.round(fx * 1000) / 1000 });
+        saveBuildingMeta(); rebuildBuildingArt(); drawBuildingPreview(cv, b);
+      };
+      const bump = (f) => () => {
+        const cur = (BUILDING_ART_META[slug] && BUILDING_ART_META[slug].scale) || 1;
+        BUILDING_ART_META[slug] = Object.assign(BUILDING_ART_META[slug] || {}, { scale: Math.max(0.5, Math.min(1.6, Math.round(cur * f * 100) / 100)) });
+        saveBuildingMeta(); rebuildBuildingArt(); renderStudioGrid();
+      };
+      card.querySelector(".bs-minus").onclick = bump(0.92);
+      card.querySelector(".bs-plus").onclick = bump(1.08);
+      card.querySelector(".bs-del").onclick = async () => {
+        delete processedSprites[key]; delete BUILDING_ART_META[slug];
+        await deleteRawAssetFromDB(key); saveBuildingMeta(); rebuildBuildingArt(); renderStudioGrid();
+      };
+    }
     grid.appendChild(card);
   });
 }
@@ -13371,7 +13652,7 @@ async function startGame() {
   }
 
   logEvent(`Spawned in Havenbrook at (12, 7)! Explore 10 connected towns & ${NPCS_DATA.length} residents.`, "#4fd1c5");
-  logEvent(document.body.classList.contains("touch-ui") ? "Drag on the left side to move. Tap Interact to talk. Menu is top right." : "Press Tab for the menu. Shortcuts: B Backpack, Q Quests, T Towns, P Party, G Map Painter, M Asset Studio.", "#f6ad55");
+  logEvent(document.body.classList.contains("touch-ui") ? "Drag on the left side to move. Tap Interact to talk. Menu is top right." : "Press Tab for the menu. Shortcuts: B Backpack, Q Quests, T Towns, P Party.", "#f6ad55");
 
   requestAnimationFrame(gameLoop);
 }
